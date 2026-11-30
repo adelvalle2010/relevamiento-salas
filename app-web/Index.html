@@ -231,7 +231,11 @@ function demoData() {
 let API = '', CLAVE = '';
 if (!ONLINE) {
   const h = new URLSearchParams(location.hash.slice(1));
-  if (h.get('conectar')) { ls.set('relev.api', h.get('conectar')); ls.set('relev.clave', h.get('clave') || ''); history.replaceState(null, '', location.pathname + location.search); }
+  if (h.get('conectar')) {
+    ls.set('relev.api', h.get('conectar')); ls.set('relev.clave', h.get('clave') || '');
+    const vista = [...h.keys()].find(k => k in { relevar: 1, mantenimiento: 1, pendientes: 1, reportes: 1, salas: 1, ayuda: 1 });
+    history.replaceState(null, '', location.pathname + location.search + (vista ? '#' + vista : ''));
+  }
   API = ls.get('relev.api', ''); CLAVE = ls.get('relev.clave', '');
 }
 const REAL = () => ONLINE || !!API;
@@ -545,7 +549,13 @@ function bindSalas() {
 /* ---------- QR DE CADA SALA ---------- */
 // El QR lleva escuela y sala en el enlace. La fecha y la hora se toman al escanearlo.
 function baseApp() { return ONLINE ? (DB.appUrl || '') : location.origin + location.pathname; }
-function enlaceSala(s) { return baseApp() + '?escuela=' + encodeURIComponent(s.escuela) + '&sala=' + encodeURIComponent(s.sala) + '#relevar'; }
+// Fuera de Apps Script, si la página está conectada, el QR lleva también la URL /exec (y la clave)
+// en el # del enlace, para que el celular que lo escanee quede conectado solo. El # no viaja al servidor.
+function enlaceSala(s) {
+  let u = baseApp() + '?escuela=' + encodeURIComponent(s.escuela) + '&sala=' + encodeURIComponent(s.sala) + '#relevar';
+  if (!ONLINE && API) u += '&conectar=' + encodeURIComponent(API) + (CLAVE ? '&clave=' + encodeURIComponent(CLAVE) : '');
+  return u;
+}
 let QR_ACTUAL = null;
 function mostrarQR(s) {
   if (!s) return;
@@ -554,7 +564,7 @@ function mostrarQR(s) {
   const d = new Date(), cuando = `Generado el ${fmtF(hoy())} a las ${ahora()}`;
   QR_ACTUAL = { s, url, qr, cuando };
   $('qr-card').innerHTML = `<img alt="Código QR de ${esc(s.sala)}" src="${qr.createDataURL(8, 2)}"><div class="esc">${esc(s.escuela)}</div><div class="sala">${esc(s.sala)}</div><div class="cuando">${esc(cuando)}</div>`;
-  $('qr-aviso').textContent = ONLINE ? 'Se abre en la app de la planilla.' : (API ? 'En cada celular, la primera vez tocá “Conectar mi planilla” para que guarde en tu planilla.' : 'Ojo: esta página está en vista previa. Conectá tu planilla para que el QR cargue datos reales.');
+  $('qr-aviso').textContent = ONLINE ? 'Se abre en la app de la planilla.' : (API ? 'Este QR incluye la dirección de tu planilla: el celular que lo escanee queda conectado solo. Pegalo solo donde lo vean personas de confianza.' : 'Ojo: esta página está en vista previa. Conectá tu planilla para que el QR cargue datos reales.');
   $('qr').showModal();
 }
 function canvasQR() {
