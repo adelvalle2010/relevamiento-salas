@@ -139,7 +139,7 @@ function obtenerDatos() {
       responsable: String(v[7] || ''), resuelto: fecha_(v[8])
     };
   });
-  return { salas: salas, rel: rel, mant: mant, pend: pend, url: SpreadsheetApp.getActive().getUrl() };
+  return { salas: salas, rel: rel, mant: mant, pend: pend, url: SpreadsheetApp.getActive().getUrl(), appUrl: ScriptApp.getService().getUrl() };
 }
 
 function guardarRelevamiento(d) {

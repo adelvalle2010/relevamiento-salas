@@ -124,9 +124,16 @@ dialog form{padding:22px;display:grid;gap:14px}
 dialog ol{margin:0;padding-left:20px;color:var(--muted);font-size:14px}
 dialog .err{background:var(--badbg);color:var(--bad);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600}
 dialog .acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.qr-card{display:grid;justify-items:center;gap:6px;text-align:center;padding:16px;border:1px dashed var(--line);border-radius:14px;background:#fff;color:#13213c}
+.qr-card img{width:min(240px,60vw);height:auto;image-rendering:pixelated}
+.qr-card .esc{font-size:14px;color:#56627c}
+.qr-card .sala{font-size:22px;font-weight:800;line-height:1.1}
+.qr-card .cuando{font-size:13px;color:#56627c}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.chk{grid-template-columns:minmax(0,1fr)}.hbar{grid-template-columns:minmax(0,7em) minmax(0,1fr) 2.4em}.months{height:150px}.mo span{font-size:11px}.bar .ring{width:48px;height:48px}.ring b{width:36px;height:36px;font-size:15px}}
 @media(prefers-reduced-motion:reduce){.pc .scr{transition:none}}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>if (typeof qrcode === 'undefined') document.write('<script src="qrcode.js"><\/script>');</script>
 </head>
 <body>
 <header>
@@ -153,6 +160,15 @@ dialog .acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
+<dialog id="qr" aria-labelledby="qr-t">
+  <form method="dialog">
+    <div><h2 id="qr-t">Código QR de la sala</h2>
+      <p class="sub" style="margin:0">Imprimilo y pegalo en la puerta. Al escanearlo se abre el relevamiento con esta sala, la fecha y la hora ya cargadas.</p></div>
+    <div class="qr-card" id="qr-card"></div>
+    <p class="small muted" id="qr-aviso" style="margin:0"></p>
+    <div class="acts"><button class="btn ghost" type="submit" value="cerrar">Cerrar</button><button class="btn ghost" type="button" id="qr-png">Descargar imagen</button><button class="btn" type="button" id="qr-print">Imprimir</button></div>
+  </form>
+</dialog>
 <dialog id="conectar" aria-labelledby="conectar-t">
   <form method="dialog" id="conectar-f">
     <div><h2 id="conectar-t">Conectar con tu planilla</h2>
@@ -503,7 +519,7 @@ function bindRep() {
 /* ---------- SALAS ---------- */
 function vSalas() {
   return `<h2>Escuelas y salas</h2><p class="sub">Lo que cargues acá alimenta las listas de todas las pantallas.</p>
-  ${DB.salas.length ? `<div class="scroll"><table><thead><tr><th>Escuela</th><th>Sala</th><th class="n">Equipos</th><th>Numeración</th><th>Referente</th></tr></thead><tbody>${DB.salas.map(s => `<tr><td>${esc(s.escuela)}</td><td>${esc(s.sala)}</td><td class="n">${s.equipos}</td><td>${esc(s.numeracion)}</td><td>${esc(s.referente)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Todavía no hay salas cargadas.</div>'}
+  ${DB.salas.length ? `<div class="scroll"><table><thead><tr><th>Escuela</th><th>Sala</th><th class="n">Equipos</th><th>Numeración</th><th>Referente</th><th>QR</th></tr></thead><tbody>${DB.salas.map((s, i) => `<tr><td>${esc(s.escuela)}</td><td>${esc(s.sala)}</td><td class="n">${s.equipos}</td><td>${esc(s.numeracion)}</td><td>${esc(s.referente)}</td><td><button class="btn ghost sm" type="button" data-qr="${i}" aria-label="Código QR de ${esc(s.sala)}">Ver QR</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Todavía no hay salas cargadas.</div>'}
   <form id="fs" class="panel" style="margin-top:22px;display:grid;gap:12px"><h2>Agregar o actualizar una sala</h2>
     <div class="row"><label class="f">Escuela<input name="escuela" list="dl-esc" required placeholder="Ej. Escuela N.º 12"><span class="hint">Escribila siempre igual para que se agrupe</span></label><datalist id="dl-esc">${escuelas().map(e => `<option value="${esc(e)}">`).join('')}</datalist>
     <label class="f">Sala<input name="sala" required placeholder="Ej. Sala 1 o Laboratorio"><span class="hint">Nombre con que la conocen</span></label><label class="f">Cantidad de equipos<input type="number" name="equipos" min="1" max="200" required placeholder="Ej. 20"><span class="hint">Computadoras de la sala</span></label>
@@ -512,10 +528,80 @@ function vSalas() {
     <div><button class="btn" type="submit">Guardar sala</button></div></form>`;
 }
 function bindSalas() {
-  const app = $('app'); app.onclick = null; app.onchange = null; app.oninput = null;
-  $('fs').onsubmit = async e => { e.preventDefault(); const fd = Object.fromEntries(new FormData(e.target)); try { DB = await call('guardarSala', fd); F = null; M = null; toast('Sala guardada'); render(); } catch (err) { toast('No se pudo guardar'); } };
+  const app = $('app'); app.onchange = null; app.oninput = null;
+  app.onclick = e => { const b = e.target.closest('[data-qr]'); if (b) mostrarQR(DB.salas[+b.dataset.qr]); };
+  $('fs').onsubmit = async e => {
+    e.preventDefault(); const fd = Object.fromEntries(new FormData(e.target));
+    fd.escuela = fd.escuela.trim(); fd.sala = fd.sala.trim();
+    const nueva = !DB.salas.some(x => x.escuela === fd.escuela && x.sala === fd.sala);
+    try {
+      DB = await call('guardarSala', fd); F = null; M = null; toast('Sala guardada'); render();
+      if (nueva) mostrarQR(DB.salas.find(x => x.escuela === fd.escuela && x.sala === fd.sala) || fd);
+    } catch (err) { toast('No se pudo guardar'); }
+  };
 }
 
+
+/* ---------- QR DE CADA SALA ---------- */
+// El QR lleva escuela y sala en el enlace. La fecha y la hora se toman al escanearlo.
+function baseApp() { return ONLINE ? (DB.appUrl || '') : location.origin + location.pathname; }
+function enlaceSala(s) { return baseApp() + '?escuela=' + encodeURIComponent(s.escuela) + '&sala=' + encodeURIComponent(s.sala) + '#relevar'; }
+let QR_ACTUAL = null;
+function mostrarQR(s) {
+  if (!s) return;
+  if (typeof qrcode === 'undefined') { toast('No se pudo cargar el generador de QR. Revisá la conexión.'); return; }
+  const url = enlaceSala(s), qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+  const d = new Date(), cuando = `Generado el ${fmtF(hoy())} a las ${ahora()}`;
+  QR_ACTUAL = { s, url, qr, cuando };
+  $('qr-card').innerHTML = `<img alt="Código QR de ${esc(s.sala)}" src="${qr.createDataURL(8, 2)}"><div class="esc">${esc(s.escuela)}</div><div class="sala">${esc(s.sala)}</div><div class="cuando">${esc(cuando)}</div>`;
+  $('qr-aviso').textContent = ONLINE ? 'Se abre en la app de la planilla.' : (API ? 'En cada celular, la primera vez tocá “Conectar mi planilla” para que guarde en tu planilla.' : 'Ojo: esta página está en vista previa. Conectá tu planilla para que el QR cargue datos reales.');
+  $('qr').showModal();
+}
+function canvasQR() {
+  const { s, qr, cuando } = QR_ACTUAL, n = qr.getModuleCount(), cell = 10, m = 4 * cell, w = n * cell + 2 * m, h = w + 120;
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#000';
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) g.fillRect(m + k * cell, m + r * cell, cell, cell);
+  g.textAlign = 'center'; g.fillStyle = '#13213c';
+  g.font = '600 18px Figtree, sans-serif'; g.fillText(s.escuela, w / 2, w + 10);
+  g.font = '800 28px Figtree, sans-serif'; g.fillText(s.sala, w / 2, w + 48);
+  g.font = '15px Figtree, sans-serif'; g.fillStyle = '#56627c'; g.fillText(cuando, w / 2, w + 80);
+  return c;
+}
+$('qr-png').onclick = () => {
+  if (!QR_ACTUAL) return;
+  const nombre = ('QR ' + QR_ACTUAL.s.escuela + ' - ' + QR_ACTUAL.s.sala).replace(/[\\/:*?"<>|]/g, '') + '.png';
+  canvasQR().toBlob(blob => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }, 'image/png');
+};
+$('qr-print').onclick = () => {
+  if (!QR_ACTUAL) return;
+  const img = canvasQR().toDataURL('image/png'), w = window.open('', '_blank');
+  if (!w) { toast('El navegador bloqueó la ventana. Usá “Descargar imagen”.'); return; }
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>QR ${esc(QR_ACTUAL.s.sala)}</title><style>body{margin:0;display:grid;place-items:center;min-height:100vh}img{width:9cm}</style><img src="${img}" onload="setTimeout(function(){print()},200)">`);
+  w.document.close();
+};
+// Al abrir el enlace de un QR: cargar la sala en Relevar con la fecha y hora de ese momento
+function leerParametros() {
+  return new Promise(ok => {
+    if (ONLINE) { try { google.script.url.getLocation(l => ok(l.parameter || {})); } catch (e) { ok({}); } return; }
+    const q = new URLSearchParams(location.search), p = { escuela: q.get('escuela'), sala: q.get('sala') };
+    if (p.sala) history.replaceState(null, '', location.pathname + location.hash);
+    ok(p);
+  });
+}
+async function abrirDesdeQR() {
+  const p = await leerParametros();
+  if (!p.sala) return;
+  const s = DB.salas.find(x => x.escuela === p.escuela && x.sala === p.sala);
+  if (!s) { toast(REAL() ? `No encontré la sala “${p.sala}” en la planilla` : 'Conectá tu planilla para relevar esta sala'); return; }
+  ls.set('ultimaSala', { escuela: s.escuela, sala: s.sala });
+  nuevoForm(); F.fecha = hoy(); F.hora = ahora();
+  if (location.hash !== '#relevar') location.hash = 'relevar'; else render();
+  toast(`${s.sala} lista para relevar`);
+}
 
 /* ---------- AYUDA ---------- */
 // IDs de Drive del video y el audio del manual (ver README, sección Ayuda)
@@ -525,7 +611,7 @@ const SIN_DRIVE = VIDEO_ID.startsWith('ID_') || AUDIO_ID.startsWith('ID_');
 function vAyuda() {
   const pasos = [
     ['Cargá tus salas', 'En <b>Salas</b> escribí la escuela, la sala, cuántos equipos tiene y cómo están numerados. Se hace una sola vez.'],
-    ['Elegí la sala', 'En <b>Relevar</b> elegí escuela y sala. La fecha y la hora se completan solas. Escribí tu nombre.'],
+    ['Elegí la sala', 'En <b>Relevar</b> elegí escuela y sala, o escaneá el QR de la puerta. La fecha y la hora se completan solas. Escribí tu nombre.'],
     ['Marcá los equipos que fallan', 'Tocá los monitores que no funcionan: quedan en rojo. Arriba ves cuántos funcionan.'],
     ['Revisá cada punto', 'Teclados y ratones con − y +, teclas faltantes, internet, cables, limpieza, orden y mobiliario.'],
     ['Mirá puntaje y pendientes', 'El puntaje de 0 a 100 se calcula solo. Destildá los pendientes sugeridos que no correspondan.'],
@@ -605,6 +691,7 @@ async function start() {
   }
   pintarStatus();
   render();
+  abrirDesdeQR();
 }
 start();
 }
