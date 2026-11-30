@@ -1,0 +1,16 @@
+# Copia main a la rama gh-pages en cada cambio, para que la página web se actualice sola.
+name: Publicar página
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git push --force origin HEAD:gh-pages
