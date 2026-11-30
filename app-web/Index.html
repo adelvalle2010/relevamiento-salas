@@ -108,7 +108,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .hint{font-size:13px;font-weight:500;color:var(--muted);line-height:1.35}
 .chk .h2{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-top:2px;line-height:1.35}
 .help-video{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
-.help-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.help-video iframe,.help-video video{position:absolute;inset:0;width:100%;height:100%;border:0}
 .help-steps{counter-reset:h;list-style:none;padding:0;margin:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
 .help-steps li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 52px;position:relative}
 .help-steps li::before{counter-increment:h;content:counter(h);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
@@ -475,6 +475,8 @@ function bindSalas() {
 /* ---------- AYUDA ---------- */
 // IDs de Drive del video y el audio del manual (ver README, sección Ayuda)
 const VIDEO_ID = 'ID_DEL_VIDEO_EN_DRIVE', AUDIO_ID = 'ID_DEL_AUDIO_EN_DRIVE';
+// Sin IDs (por ejemplo en GitHub Pages) se usan el video y el audio de la carpeta manual/
+const SIN_DRIVE = VIDEO_ID.startsWith('ID_') || AUDIO_ID.startsWith('ID_');
 function vAyuda() {
   const pasos = [
     ['Cargá tus salas', 'En <b>Salas</b> escribí la escuela, la sala, cuántos equipos tiene y cómo están numerados. Se hace una sola vez.'],
@@ -488,11 +490,12 @@ function vAyuda() {
     ['Sacá reportes', 'En <b>Reportes</b> elegí mes, semestre o año para ver promedios, problemas frecuentes, gastos y detalle por sala.']];
   return `<h2>Manual de ayuda</h2><p class="sub">Mirá el video de 2 minutos o seguí los pasos.</p>
   <div class="grid2" style="margin-top:0">
-    <section><div class="help-video"><iframe src="https://drive.google.com/file/d/${VIDEO_ID}/preview" allow="autoplay; fullscreen" allowfullscreen title="Video del manual"></iframe></div>
-      <p class="small muted">Si el video no carga, <a href="https://drive.google.com/file/d/${VIDEO_ID}/view" target="_blank" rel="noopener">abrilo en Drive</a>.</p></section>
+    <section>${SIN_DRIVE ? `<div class="help-video"><video controls preload="metadata" poster="../manual/img/poster.jpg" style="width:100%;height:100%;background:#000"><source src="../manual/manual-relevamiento.mp4" type="video/mp4"><track kind="subtitles" srclang="es" label="Español" src="../manual/manual-relevamiento.vtt" default></video></div>
+      <p class="small muted">También está el <a href="../manual/manual.html" target="_blank" rel="noopener">manual completo</a>.</p>` : `<div class="help-video"><iframe src="https://drive.google.com/file/d/${VIDEO_ID}/preview" allow="autoplay; fullscreen" allowfullscreen title="Video del manual"></iframe></div>
+      <p class="small muted">Si el video no carga, <a href="https://drive.google.com/file/d/${VIDEO_ID}/view" target="_blank" rel="noopener">abrilo en Drive</a>.</p>`}</section>
     <section class="panel"><h2>Solo audio</h2><p class="small muted" style="margin:0 0 10px">La misma explicación para escuchar mientras recorrés las salas.</p>
-      <div style="height:110px;border-radius:10px;overflow:hidden;background:#000"><iframe src="https://drive.google.com/file/d/${AUDIO_ID}/preview" style="width:100%;height:110px;border:0" allow="autoplay" title="Audio del manual"></iframe></div>
-      <p class="small muted">Si no se escucha, <a href="https://drive.google.com/file/d/${AUDIO_ID}/view" target="_blank" rel="noopener">abrilo en Drive</a>.</p>
+      ${SIN_DRIVE ? `<audio controls preload="none" src="../manual/manual-relevamiento.mp3" style="width:100%"></audio>` : `<div style="height:110px;border-radius:10px;overflow:hidden;background:#000"><iframe src="https://drive.google.com/file/d/${AUDIO_ID}/preview" style="width:100%;height:110px;border:0" allow="autoplay" title="Audio del manual"></iframe></div>
+      <p class="small muted">Si no se escucha, <a href="https://drive.google.com/file/d/${AUDIO_ID}/view" target="_blank" rel="noopener">abrilo en Drive</a>.</p>`}
       <h2 style="margin-top:16px">Qué significa el puntaje</h2>
       <p style="margin:6px 0"><span class="pill g">Bueno: 80 o más</span> <span class="pill y">Regular: 60 a 79</span> <span class="pill r">Crítico: menos de 60</span></p>
       <p class="small muted" style="margin:0">Se parte de 100 y se descuenta: hasta 30 por equipos que no funcionan, 2 por cada teclado o ratón faltante (máx. 10), 5 por teclas faltantes, 7 si internet es parcial o 15 si no hay, 4 o 8 por cada uno de cables de poder, cables de video, limpieza y orden en Regular o Malo, y 3 por mobiliario rayado.</p></section>

@@ -2,6 +2,9 @@
 
 Proyecto para relevar a diario las salas de informática, registrar mantenimiento y pendientes, y sacar reportes mensuales, semestrales y anuales. Los datos se guardan en Google Sheets.
 
+## Página web
+https://adelvalle2010.github.io/relevamiento-salas/ : vista previa de la app con datos de ejemplo, manual con video y descarga de la planilla.
+
 ## Cómo funciona
 - La planilla de Google Sheets tiene las hojas Instrucciones, Relevamiento, Mantenimiento, Pendientes, Reportes y Salas, con desplegables, puntaje automático (0 a 100) y reportes por mes, semestre y año.
 - La app web es un proyecto de Google Apps Script vinculado a esa planilla: lee y escribe directamente en sus hojas.

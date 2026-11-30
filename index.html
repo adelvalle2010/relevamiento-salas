@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relevamiento de salas informáticas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--ink:#13213c;--muted:#56627c;--line:#dce3ef;--panel:#f3f6fc;--blue:#1d4ed8;--band:#1d3fa8}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1424;--ink:#e6ecfa;--muted:#a3b2d0;--line:#27334d;--panel:#141e35;--blue:#7aa2ff;--band:#142a72}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,sans-serif;line-height:1.5}
+header{background:var(--band);color:#fff;padding:48px 16px 56px}
+.wrap{max-width:960px;margin:0 auto}
+h1{font-size:clamp(28px,5vw,44px);font-weight:800;margin:0 0 8px;line-height:1.1}
+header p{margin:0;max-width:620px;opacity:.9;font-size:18px}
+main{padding:0 16px 48px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:-28px}
+a.card{display:block;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:22px;text-decoration:none;color:inherit;box-shadow:0 6px 20px rgba(0,0,0,.08)}
+a.card:hover{border-color:var(--blue)}
+.card h2{margin:0 0 6px;font-size:20px;color:var(--blue)}
+.card p{margin:0;color:var(--muted)}
+section{margin-top:40px}
+section h2{font-size:22px;margin:0 0 10px}
+ul{padding-left:20px;margin:0}
+li{margin:4px 0}
+code{background:var(--panel);padding:1px 6px;border-radius:6px}
+footer{border-top:1px solid var(--line);padding:20px 16px;color:var(--muted);font-size:14px}
+a{color:var(--blue)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Relevamiento de salas informáticas</h1>
+  <p>Registrá en pocos toques el estado de cada sala: equipos, teclados y ratones, internet, cables, limpieza, orden y mobiliario. Con pendientes, mantenimiento y reportes por mes, semestre y año.</p>
+</div></header>
+<main><div class="wrap">
+  <div class="cards">
+    <a class="card" href="app-web/Index.html"><h2>Probar la app</h2><p>Vista previa con datos de ejemplo. Lo que cargues acá no se guarda.</p></a>
+    <a class="card" href="manual/manual.html"><h2>Manual de uso</h2><p>Video narrado de 2 minutos, audio y paso a paso con capturas.</p></a>
+    <a class="card" href="planilla/Relevamiento%20de%20salas%20informaticas.xlsx"><h2>Descargar la planilla</h2><p>Archivo .xlsx para abrir en Google Sheets.</p></a>
+  </div>
+  <section>
+    <h2>Usarla con tu propia planilla</h2>
+    <ul>
+      <li>Subí la planilla a Google Drive y abrila como Hoja de cálculo de Google.</li>
+      <li>En la planilla, andá a <b>Extensiones &gt; Apps Script</b> y pegá <code>Codigo.gs</code> e <code>Index.html</code> de la carpeta <a href="https://github.com/adelvalle2010/relevamiento-salas/tree/main/app-web">app-web</a>.</li>
+      <li>Implementala como app web. Los pasos completos están en <a href="https://github.com/adelvalle2010/relevamiento-salas/blob/main/app-web/INSTALAR.md">INSTALAR.md</a>.</li>
+    </ul>
+  </section>
+</div></main>
+<footer><div class="wrap">Código en <a href="https://github.com/adelvalle2010/relevamiento-salas">GitHub</a>.</div></footer>
+</body>
+</html>
