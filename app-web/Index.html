@@ -553,7 +553,9 @@ function baseApp() { return ONLINE ? (DB.appUrl || '') : location.origin + locat
 // en el # del enlace, para que el celular que lo escanee quede conectado solo. El # no viaja al servidor.
 function enlaceSala(s) {
   let u = baseApp() + '?escuela=' + encodeURIComponent(s.escuela) + '&sala=' + encodeURIComponent(s.sala) + '#relevar';
-  if (!ONLINE && API) u += '&conectar=' + encodeURIComponent(API) + (CLAVE ? '&clave=' + encodeURIComponent(CLAVE) : '');
+  // La URL va legible (sin %2F) para que se vea al escanear; solo se escapan los caracteres que cortarían el enlace.
+  const legible = t => String(t).replace(/[%&#+ ]/g, c => encodeURIComponent(c));
+  if (!ONLINE && API) u += '&conectar=' + legible(API) + (CLAVE ? '&clave=' + legible(CLAVE) : '');
   return u;
 }
 let QR_ACTUAL = null;
