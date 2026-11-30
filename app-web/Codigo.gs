@@ -11,11 +11,49 @@ const HOJAS = {
   pend: 'Pendientes'
 };
 
-function doGet() {
+function doGet(e) {
+  // ?api=1 devuelve los datos en JSON (lo usa la página publicada fuera de Apps Script, por ejemplo GitHub Pages)
+  if (e && e.parameter && e.parameter.api) return api_('obtenerDatos', [], e.parameter.clave);
   return HtmlService.createHtmlOutputFromFile('Index')
     .setTitle('Relevamiento de salas')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+/* ---------- API para la página publicada fuera de Apps Script ----------
+ * La página envía un POST con {fn, args, clave} y recibe {ok, data} o {ok:false, error}.
+ * Para que funcione, la implementación tiene que tener acceso "Cualquier usuario".
+ * Opcional pero recomendado: en Configuración del proyecto > Propiedades de la secuencia de comandos,
+ * agregá la propiedad CLAVE con una palabra secreta. Sin esa clave nadie puede leer ni escribir.
+ */
+function apiFunciones_() {
+  return {
+    obtenerDatos: obtenerDatos, guardarRelevamiento: guardarRelevamiento, guardarMantenimiento: guardarMantenimiento,
+    guardarPendiente: guardarPendiente, cambiarEstadoPendiente: cambiarEstadoPendiente, guardarSala: guardarSala
+  };
+}
+
+function doPost(e) {
+  let req = {};
+  try { req = JSON.parse((e && e.postData && e.postData.contents) || '{}'); }
+  catch (err) { return json_({ ok: false, error: 'Pedido inválido' }); }
+  return api_(req.fn, Array.isArray(req.args) ? req.args : [], req.clave);
+}
+
+function api_(fn, args, clave) {
+  try {
+    const esperada = PropertiesService.getScriptProperties().getProperty('CLAVE');
+    if (esperada && String(clave || '') !== esperada) return json_({ ok: false, error: 'Clave incorrecta' });
+    const f = apiFunciones_()[fn];
+    if (!f) return json_({ ok: false, error: 'Función no permitida: ' + fn });
+    return json_({ ok: true, data: f.apply(null, args) });
+  } catch (err) {
+    return json_({ ok: false, error: String(err && err.message || err) });
+  }
+}
+
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
 
 function hoja_(nombre) {

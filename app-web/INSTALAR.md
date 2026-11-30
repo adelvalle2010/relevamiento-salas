@@ -14,6 +14,18 @@ Se hace una sola vez y lleva unos 5 minutos.
 7. **Implementar** y luego **Autorizar acceso** con tu cuenta. Si aparece "Google no verificó esta app", tocá **Configuración avanzada > Ir a … (no seguro)**: es tu propio script y solo accede a esta planilla.
 8. Copiá la **URL de la aplicación web** (termina en `/exec`). Abrila en el celular y guardala en la pantalla de inicio.
 
+## Usarla desde la página de GitHub (o cualquier otra web)
+
+La página publicada en GitHub Pages es la misma app. Al abrirla está en vista previa; para que guarde en tu planilla:
+
+1. En Apps Script, **Implementar > Administrar implementaciones >** lápiz. En *Quién tiene acceso* elegí **Cualquier usuario** y en *Versión* **Nueva versión**. **Implementar**. La URL `/exec` no cambia.
+2. Recomendado: poné una clave. En Apps Script, **Configuración del proyecto** (engranaje) **> Propiedades de la secuencia de comandos > Agregar propiedad**. Nombre `CLAVE`, valor la palabra secreta que quieras. Guardá.
+3. En la página, tocá **Conectar mi planilla**, pegá la URL `/exec` y la clave. Queda guardado solo en ese navegador (en cada celular o PC se conecta una vez).
+
+Por qué: con acceso *Cualquier usuario* la URL `/exec` sirve sin iniciar sesión, así que quien la tenga puede leer y cargar datos. Por eso la URL **no** va escrita en el código público, y la clave agrega un segundo candado. La planilla en sí sigue privada en tu Drive.
+
+Atajo para compartir con otro docente: `https://…/app-web/Index.html#conectar=URL_EXEC&clave=TU_CLAVE` conecta su navegador de una vez (mandalo por un canal privado).
+
 ## Uso
 - **Salas**: cargá primero cada escuela y sala con su cantidad de equipos.
 - **Relevar**: elegís la sala, tocás los equipos que no funcionan y marcás cada punto. Al guardar se agrega una fila en la hoja *Relevamiento* y los pendientes que tildes en la hoja *Pendientes*.

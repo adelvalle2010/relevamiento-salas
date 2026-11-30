@@ -115,7 +115,15 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 details{border-top:1px solid var(--line);padding:12px 0}
 summary{cursor:pointer;font-weight:700}
 .empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
-.demo-note{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600;margin-bottom:16px}
+.demo-note{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.status button{appearance:none;background:none;border:1px solid rgba(255,255,255,.45);color:#fff;font:inherit;font-weight:600;border-radius:8px;padding:4px 10px;cursor:pointer}
+.status button:hover{background:rgba(255,255,255,.12)}
+dialog{border:1px solid var(--line);border-radius:16px;padding:0;width:min(560px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(8,14,30,.55)}
+dialog form{padding:22px;display:grid;gap:14px}
+dialog ol{margin:0;padding-left:20px;color:var(--muted);font-size:14px}
+dialog .err{background:var(--badbg);color:var(--bad);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600}
+dialog .acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.chk{grid-template-columns:minmax(0,1fr)}.hbar{grid-template-columns:minmax(0,7em) minmax(0,1fr) 2.4em}.months{height:150px}.mo span{font-size:11px}.bar .ring{width:48px;height:48px}.ring b{width:36px;height:36px;font-size:15px}}
 @media(prefers-reduced-motion:reduce){.pc .scr{transition:none}}
 </style>
@@ -145,6 +153,23 @@ summary{cursor:pointer;font-weight:700}
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
+<dialog id="conectar" aria-labelledby="conectar-t">
+  <form method="dialog" id="conectar-f">
+    <div><h2 id="conectar-t">Conectar con tu planilla</h2>
+      <p class="sub" style="margin:0">Pegá la URL de tu app de Apps Script. Queda guardada solo en este navegador.</p></div>
+    <label class="f">URL de la app web (termina en /exec)
+      <input id="c-url" type="url" required placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+    <label class="f">Clave (si configuraste una en Apps Script)
+      <input id="c-clave" type="password" placeholder="Dejalo vacío si no usás clave" autocomplete="off"></label>
+    <div class="err" id="c-err" hidden></div>
+    <details><summary>¿De dónde saco la URL?</summary>
+      <ol><li>En la planilla: Extensiones &gt; Apps Script.</li>
+        <li>Implementar &gt; Administrar implementaciones.</li>
+        <li>En “Quién tiene acceso” tiene que decir <b>Cualquier usuario</b> (si no, la página no puede conectarse).</li>
+        <li>Copiá la URL de la aplicación web.</li></ol></details>
+    <div class="acts"><button class="btn ghost" value="cancel" formnovalidate type="submit">Cancelar</button><button class="btn" id="c-ok" type="submit" value="ok">Conectar</button></div>
+  </form>
+</dialog>
 <script>
 {
 const ONLINE = typeof google !== 'undefined' && google.script && google.script.run;
@@ -185,8 +210,28 @@ function demoData() {
     { fila: 3, fecha: y + '-' + pad(mNow + 1) + '-09', escuela: 'Escuela N.º 12', sala: 'Sala 1', equipo: '', tarea: 'Ordenar cableado con precintos', prioridad: 'Baja', estado: 'En curso', responsable: '', resuelto: '' }];
   return { salas, rel, mant, pend, url: '' };
 }
+/* Fuera de Apps Script (GitHub Pages, etc.) la página puede conectarse a la planilla
+   con la URL /exec de la app. La URL y la clave se guardan solo en este navegador. */
+let API = '', CLAVE = '';
+if (!ONLINE) {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('conectar')) { ls.set('relev.api', h.get('conectar')); ls.set('relev.clave', h.get('clave') || ''); history.replaceState(null, '', location.pathname + location.search); }
+  API = ls.get('relev.api', ''); CLAVE = ls.get('relev.clave', '');
+}
+const REAL = () => ONLINE || !!API;
+async function apiCall(url, clave, fn, args) {
+  let r;
+  try { r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args, clave }) }); }
+  catch (e) { throw new Error('No pude comunicarme con la app. Revisá la URL y que el acceso sea “Cualquier usuario”.'); }
+  let j;
+  try { j = await r.json(); }
+  catch (e) { throw new Error('La URL no respondió como la app de relevamiento. Revisá que sea la de /exec y que el acceso sea “Cualquier usuario”.'); }
+  if (!j.ok) throw new Error(j.error || 'Error desconocido');
+  return j.data;
+}
 function call(fn, ...args) {
   if (ONLINE) return new Promise((ok, ko) => google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[fn](...args));
+  if (API) return apiCall(API, CLAVE, fn, args);
   return new Promise(ok => setTimeout(() => ok(demoCall(fn, args)), 250));
 }
 function demoCall(fn, a) {
@@ -504,6 +549,7 @@ function vAyuda() {
   <ol class="help-steps" style="margin-top:12px">${pasos.map(([t, d]) => `<li><b>${t}</b><div class="small">${d}</div></li>`).join('')}</ol>
   <h2 style="margin-top:28px">Preguntas frecuentes</h2>
   <details><summary>¿Puedo corregir un relevamiento ya guardado?</summary><p>Sí, en la hoja <i>Relevamiento</i> de la planilla. No borres las columnas grises (Puntaje y Estado): tienen fórmulas.</p></details>
+  <details><summary>¿Puedo usar la página de GitHub con mi planilla?</summary><p>Sí. Tocá <b>Conectar mi planilla</b> y pegá la URL de tu app de Apps Script (termina en /exec). La implementación tiene que tener acceso <b>Cualquier usuario</b>. La URL queda guardada solo en tu navegador, no en la página pública. Si le ponés una clave (propiedad CLAVE en Apps Script), escribila también.</p></details>
   <details><summary>¿Pueden cargar otros docentes?</summary><p>Sí, si la app está publicada con acceso para cualquier cuenta de Google. Para que vean el video y el audio de esta ayuda, compartí esos dos archivos de Drive con quien tenga el enlace.</p></details>
   <details><summary>¿Cómo la uso en el celular?</summary><p>Abrí el enlace de la app en el navegador del celular y elegí “Agregar a la pantalla de inicio”.</p></details>
   <details><summary>Aparece “No pude leer la planilla”</summary><p>Revisá que las hojas se sigan llamando Salas, Relevamiento, Mantenimiento y Pendientes.</p></details>`;
@@ -515,17 +561,49 @@ const VIEWS = { relevar: [vRelevar, bindRelevar], mantenimiento: [vMant, bindMan
 function render() {
   const v = (location.hash.slice(1) in VIEWS) ? location.hash.slice(1) : 'relevar';
   document.querySelectorAll('#tabs a').forEach(a => { if (a.getAttribute('href') === '#' + v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  $('app').innerHTML = (ONLINE ? '' : '<div class="demo-note">Vista previa con datos de ejemplo: lo que cargues acá no se guarda en la planilla.</div>') + VIEWS[v][0]();
+  $('app').innerHTML = (REAL() ? '' : '<div class="demo-note"><span>Vista previa con datos de ejemplo: lo que cargues acá no se guarda en la planilla.</span><button class="btn sm" type="button" data-conectar>Conectar mi planilla</button></div>') + VIEWS[v][0]();
   VIEWS[v][1]();
   $('bar').hidden = !(v === 'relevar' && DB.salas.length);
   if (v === 'relevar') pintarRelevar();
 }
 window.addEventListener('hashchange', render);
 $('save').onclick = guardarRel;
+function pintarStatus() {
+  $('status').innerHTML = REAL()
+    ? `<span><span class="dot"></span>Conectado a la planilla</span>${DB.url ? `<a href="${esc(DB.url)}" target="_blank" rel="noopener">Abrir planilla</a>` : ''}${ONLINE ? '' : '<button type="button" data-desconectar>Desconectar</button>'}`
+    : '<span><span class="dot demo"></span>Vista previa</span><button type="button" data-conectar>Conectar mi planilla</button>';
+}
+function abrirConectar() {
+  $('c-url').value = API; $('c-clave').value = CLAVE; $('c-err').hidden = true;
+  $('conectar').showModal();
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-conectar]')) abrirConectar();
+  if (e.target.closest('[data-desconectar]')) {
+    API = ''; CLAVE = ''; ls.set('relev.api', ''); ls.set('relev.clave', ''); DB = demoData(); pintarStatus(); render();
+  }
+});
+$('conectar-f').addEventListener('submit', async e => {
+  if (e.submitter && e.submitter.value === 'cancel') return;
+  e.preventDefault();
+  const url = $('c-url').value.trim(), clave = $('c-clave').value;
+  if (!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec\b/.test(url)) { $('c-err').textContent = 'La URL tiene que ser la de la app web de Apps Script y terminar en /exec.'; $('c-err').hidden = false; return; }
+  $('c-ok').disabled = true; $('c-ok').textContent = 'Conectando…'; $('c-err').hidden = true;
+  try {
+    DB = await apiCall(url, clave, 'obtenerDatos', []);
+    API = url; CLAVE = clave; ls.set('relev.api', url); ls.set('relev.clave', clave);
+    $('conectar').close(); pintarStatus(); render(); toast('Conectado a tu planilla');
+  } catch (err) { $('c-err').textContent = err.message || String(err); $('c-err').hidden = false; }
+  finally { $('c-ok').disabled = false; $('c-ok').textContent = 'Conectar'; }
+});
 async function start() {
-  try { DB = ONLINE ? await call('obtenerDatos') : demoData(); }
-  catch (err) { $('app').innerHTML = `<div class="empty">No pude leer la planilla: ${esc(err.message || err)}</div>`; return; }
-  $('status').innerHTML = ONLINE ? `<span><span class="dot"></span>Conectado a la planilla</span>${DB.url ? `<a href="${esc(DB.url)}" target="_blank" rel="noopener">Abrir planilla</a>` : ''}` : '<span><span class="dot demo"></span>Vista previa</span>';
+  try { DB = REAL() ? await call('obtenerDatos') : demoData(); }
+  catch (err) {
+    $('app').innerHTML = `<div class="empty">No pude leer la planilla: ${esc(err.message || err)}${ONLINE ? '' : '<p><button class="btn sm" type="button" data-conectar>Revisar la conexión</button></p>'}</div>`;
+    $('status').innerHTML = ONLINE ? '' : '<span><span class="dot demo"></span>Sin conexión</span><button type="button" data-desconectar>Usar vista previa</button>';
+    return;
+  }
+  pintarStatus();
   render();
 }
 start();
