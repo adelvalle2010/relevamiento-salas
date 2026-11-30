@@ -1,0 +1,180 @@
+/**
+ * Relevamiento de salas informáticas — app web conectada a la planilla.
+ * Pegá este archivo en Extensiones > Apps Script (como Código.gs)
+ * y el archivo Index.html como un archivo HTML llamado "Index".
+ */
+
+const HOJAS = {
+  salas: 'Salas',
+  rel: 'Relevamiento',
+  mant: 'Mantenimiento',
+  pend: 'Pendientes'
+};
+
+function doGet() {
+  return HtmlService.createHtmlOutputFromFile('Index')
+    .setTitle('Relevamiento de salas')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+function hoja_(nombre) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(nombre);
+  if (!sh) throw new Error('No encuentro la hoja "' + nombre + '"');
+  return sh;
+}
+
+function fecha_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  return v === '' || v == null ? '' : String(v);
+}
+function hora_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), 'HH:mm');
+  return v === '' || v == null ? '' : String(v);
+}
+function aFecha_(s) {
+  if (!s) return '';
+  const p = String(s).split('-');
+  return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+}
+
+/** Filas con datos (según una columna clave), sin contar las filas que solo tienen fórmulas. */
+function filas_(sh, nCols, colClave) {
+  const last = sh.getLastRow();
+  if (last < 2) return [];
+  const vals = sh.getRange(2, 1, last - 1, nCols).getValues();
+  const out = [];
+  vals.forEach((r, i) => { if (r[colClave] !== '' && r[colClave] != null) out.push({ fila: i + 2, v: r }); });
+  return out;
+}
+
+/** Primera fila libre (columna clave vacía), respetando las fórmulas ya cargadas. */
+function filaLibre_(sh, colClave) {
+  const last = Math.max(sh.getLastRow(), 1);
+  if (last >= 2) {
+    const vals = sh.getRange(2, colClave + 1, last - 1, 1).getValues();
+    for (let i = 0; i < vals.length; i++) if (vals[i][0] === '' || vals[i][0] == null) return i + 2;
+  }
+  return last + 1;
+}
+
+/** Copia fórmulas de la fila anterior si se escribe más allá de las filas preparadas. */
+function asegurarFormulas_(sh, fila, desdeCol, nCols) {
+  if (fila <= 2) return;
+  const destino = sh.getRange(fila, desdeCol, 1, nCols);
+  if (destino.getFormulas()[0].every(f => f === '')) {
+    sh.getRange(fila - 1, 1, 1, sh.getLastColumn()).copyTo(sh.getRange(fila, 1, 1, sh.getLastColumn()), SpreadsheetApp.CopyPasteType.PASTE_FORMULA, false);
+    sh.getRange(fila - 1, 1, 1, sh.getLastColumn()).copyTo(sh.getRange(fila, 1, 1, sh.getLastColumn()), SpreadsheetApp.CopyPasteType.PASTE_DATA_VALIDATION, false);
+    sh.getRange(fila, 1, 1, desdeCol - 1).clearContent();
+  }
+}
+
+function obtenerDatos() {
+  const salas = filas_(hoja_(HOJAS.salas), 6, 1).map(x => ({
+    escuela: String(x.v[0]), sala: String(x.v[1]), equipos: Number(x.v[2]) || 0,
+    numeracion: String(x.v[3] || ''), referente: String(x.v[4] || '')
+  }));
+  const rel = filas_(hoja_(HOJAS.rel), 21, 3).map(x => {
+    const v = x.v;
+    return {
+      fila: x.fila, fecha: fecha_(v[0]), hora: hora_(v[1]), escuela: String(v[2]), sala: String(v[3]),
+      responsable: String(v[4] || ''), total: Number(v[5]) || 0, funcionan: Number(v[6]) || 0,
+      problemas: String(v[7] || ''), teclados: Number(v[8]) || 0, ratones: Number(v[9]) || 0,
+      faltanTeclas: String(v[10] || ''), teclas: Number(v[11]) || 0, internet: String(v[12] || ''),
+      poder: String(v[13] || ''), video: String(v[14] || ''), limpieza: String(v[15] || ''),
+      orden: String(v[16] || ''), rayado: String(v[17] || ''), obs: String(v[18] || '')
+    };
+  });
+  const mant = filas_(hoja_(HOJAS.mant), 11, 0).map(x => {
+    const v = x.v;
+    return {
+      fila: x.fila, fecha: fecha_(v[0]), escuela: String(v[1]), sala: String(v[2]), tipo: String(v[3]),
+      elemento: String(v[4] || ''), equipo: String(v[5] || ''), descripcion: String(v[6] || ''),
+      cantidad: Number(v[7]) || 0, costo: Number(v[8]) || 0, por: String(v[9] || ''), obs: String(v[10] || '')
+    };
+  });
+  const pend = filas_(hoja_(HOJAS.pend), 9, 4).map(x => {
+    const v = x.v;
+    return {
+      fila: x.fila, fecha: fecha_(v[0]), escuela: String(v[1]), sala: String(v[2]), equipo: String(v[3] || ''),
+      tarea: String(v[4]), prioridad: String(v[5] || ''), estado: String(v[6] || ''),
+      responsable: String(v[7] || ''), resuelto: fecha_(v[8])
+    };
+  });
+  return { salas: salas, rel: rel, mant: mant, pend: pend, url: SpreadsheetApp.getActive().getUrl() };
+}
+
+function guardarRelevamiento(d) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = hoja_(HOJAS.rel);
+    const f = filaLibre_(sh, 3);
+    asegurarFormulas_(sh, f, 20, 2);
+    sh.getRange(f, 1, 1, 19).setValues([[
+      aFecha_(d.fecha), d.hora || '', d.escuela, d.sala, d.responsable || '',
+      Number(d.total) || 0, Number(d.funcionan) || 0, d.problemas || '',
+      Number(d.teclados) || 0, Number(d.ratones) || 0, d.faltanTeclas || 'No', Number(d.teclas) || 0,
+      d.internet, d.poder, d.video, d.limpieza, d.orden, d.rayado || 'No', d.obs || ''
+    ]]);
+    // Tareas pendientes creadas desde el relevamiento
+    (d.pendientes || []).forEach(p => guardarPendiente_(p));
+    return obtenerDatos();
+  } finally { lock.releaseLock(); }
+}
+
+function guardarMantenimiento(d) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = hoja_(HOJAS.mant);
+    const f = filaLibre_(sh, 0);
+    sh.getRange(f, 1, 1, 11).setValues([[
+      aFecha_(d.fecha), d.escuela, d.sala, d.tipo, d.elemento || '', d.equipo || '', d.descripcion || '',
+      Number(d.cantidad) || 1, Number(d.costo) || 0, d.por || '', d.obs || ''
+    ]]);
+    if (d.cerrarFila) marcarResuelto_(Number(d.cerrarFila), d.fecha);
+    return obtenerDatos();
+  } finally { lock.releaseLock(); }
+}
+
+function guardarPendiente_(d) {
+  const sh = hoja_(HOJAS.pend);
+  const f = filaLibre_(sh, 4);
+  asegurarFormulas_(sh, f, 10, 1);
+  sh.getRange(f, 1, 1, 9).setValues([[
+    aFecha_(d.fecha), d.escuela, d.sala, d.equipo || '', d.tarea, d.prioridad || 'Media',
+    d.estado || 'Pendiente', d.responsable || '', ''
+  ]]);
+}
+
+function guardarPendiente(d) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { guardarPendiente_(d); return obtenerDatos(); } finally { lock.releaseLock(); }
+}
+
+function marcarResuelto_(fila, fecha) {
+  const sh = hoja_(HOJAS.pend);
+  sh.getRange(fila, 7).setValue('Resuelto');
+  sh.getRange(fila, 9).setValue(aFecha_(fecha));
+}
+
+function cambiarEstadoPendiente(fila, estado, fecha) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = hoja_(HOJAS.pend);
+    if (estado === 'Resuelto') marcarResuelto_(fila, fecha);
+    else { sh.getRange(fila, 7).setValue(estado); sh.getRange(fila, 9).setValue(''); }
+    return obtenerDatos();
+  } finally { lock.releaseLock(); }
+}
+
+function guardarSala(d) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = hoja_(HOJAS.salas);
+    const existentes = filas_(sh, 6, 1);
+    const ya = existentes.find(x => String(x.v[0]) === d.escuela && String(x.v[1]) === d.sala);
+    const f = ya ? ya.fila : filaLibre_(sh, 1);
+    sh.getRange(f, 1, 1, 5).setValues([[d.escuela, d.sala, Number(d.equipos) || 0, d.numeracion || '', d.referente || '']]);
+    return obtenerDatos();
+  } finally { lock.releaseLock(); }
+}

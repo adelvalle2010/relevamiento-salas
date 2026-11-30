@@ -1,0 +1,25 @@
+# Relevamiento de salas informáticas
+
+Proyecto para relevar a diario las salas de informática, registrar mantenimiento y pendientes, y sacar reportes mensuales, semestrales y anuales. Los datos se guardan en Google Sheets.
+
+## Cómo funciona
+- La planilla de Google Sheets tiene las hojas Instrucciones, Relevamiento, Mantenimiento, Pendientes, Reportes y Salas, con desplegables, puntaje automático (0 a 100) y reportes por mes, semestre y año.
+- La app web es un proyecto de Google Apps Script vinculado a esa planilla: lee y escribe directamente en sus hojas.
+
+## Carpetas
+- `app-web/`: código de la app. `Codigo.gs` e `Index.html` son los dos archivos del proyecto Apps Script. `INSTALAR.md` explica cómo instalarla en una planilla nueva. Si abrís Index.html directo en el navegador, funciona en modo de vista previa con datos de ejemplo.
+- `planilla/`: copia en Excel de la planilla original, vacía, con hojas, desplegables, fórmulas y reportes.
+- `manual/`: manual de usuario (`manual.html`, abrir en el navegador), video narrado, audio, subtítulos, capturas y guion de la narración.
+- `herramientas/`: script en Python (openpyxl) que genera la planilla desde cero.
+
+## Para actualizar la app
+1. Editá `app-web/Index.html` o `Codigo.gs`.
+2. Pegá el contenido en el archivo del mismo nombre en Apps Script y guardá.
+3. Implementar > Gestionar implementaciones > lápiz > Versión nueva > Implementar. La URL no cambia.
+
+## Pestaña Ayuda (video y audio)
+Subí `manual/manual-relevamiento.mp4` y `manual/manual-relevamiento.mp3` a Google Drive y reemplazá `ID_DEL_VIDEO_EN_DRIVE` e `ID_DEL_AUDIO_EN_DRIVE` en `app-web/Index.html` por los IDs de esos archivos (la parte de la URL entre `/d/` y `/view`). Para que otros los vean, compartilos con cualquiera que tenga el enlace.
+
+## Crear tu propia copia
+1. Subí `planilla/Relevamiento de salas informaticas.xlsx` a Google Drive y abrilo como Hoja de cálculo de Google (o generalo con `python herramientas/generar_planilla.py salida.xlsx`).
+2. Seguí `app-web/INSTALAR.md`.

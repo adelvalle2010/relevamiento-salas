@@ -1,0 +1,34 @@
+WEBVTT
+
+00:00:01.109 --> 00:00:13.969
+Bienvenido al manual de la app de relevamiento de salas informáticas. En este video, con datos de ejemplo, vas a ver cómo registrar el estado de una sala, anotar los arreglos, seguir los pendientes y sacar los reportes.
+
+00:00:14.674 --> 00:00:25.084
+Lo primero es cargar tus salas. En la pestaña Salas escribís la escuela, el nombre de la sala y cuántos equipos tiene. Con eso se arman las listas de todas las pantallas.
+
+00:00:25.784 --> 00:00:36.914
+Para relevar, entrá en Relevar y elegí la escuela y la sala. La fecha y la hora se completan solas. Escribí tu nombre como responsable: la próxima vez la app lo recuerda.
+
+00:00:37.614 --> 00:00:46.174
+Cada monitor es un equipo de la sala, con su número. Tocá los que no funcionan y quedan marcados en rojo. Arriba ves cuántos funcionan.
+
+00:00:46.878 --> 00:01:03.228
+Después marcás cada punto. Teclados y ratones faltantes, con los botones de más y de menos. Si faltan teclas, y cuántas. Internet, cables de poder, cables de video, limpieza, orden de sillas y equipos, y mobiliario rayado.
+
+00:01:03.932 --> 00:01:17.492
+Abajo, el puntaje de cero a cien se calcula mientras completás: verde es bueno, amarillo es regular y rojo es crítico. Debajo de los equipos aparecen los pendientes que la app propone crear. Destildá los que no quieras.
+
+00:01:18.197 --> 00:01:25.637
+Tocá Guardar relevamiento. La fila se agrega en la hoja Relevamiento de tu planilla, y los pendientes en la hoja Pendientes.
+
+00:01:26.342 --> 00:01:41.312
+Cuando se repone, se repara o se mejora algo, andá a Mantenimiento. Elegí el tipo, la sala y el elemento, y describí qué se hizo, con el costo si lo hubo. Si el arreglo resuelve un pendiente, elegilo en la lista y queda cerrado.
+
+00:01:42.014 --> 00:01:49.244
+En Pendientes está todo lo que falta hacer, ordenado por prioridad. Desde cada tarea cambiás el estado a En curso o a Resuelto.
+
+00:01:49.947 --> 00:02:02.357
+En Reportes elegís mes, semestre o año. Ves el puntaje promedio, los días sin internet, los arreglos y el gasto, la evolución mes a mes, los problemas más frecuentes y el detalle de cada sala.
+
+00:02:03.060 --> 00:02:13.920
+Un consejo: relevá cada sala al empezar o al terminar el turno. Para usar la app en el celular, guardá su enlace en la pantalla de inicio. ¡Listo, ya podés empezar!

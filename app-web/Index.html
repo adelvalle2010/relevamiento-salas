@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Relevamiento de salas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool, everyday use by a teacher walking the rooms
+   IDEA the paper "parte diario" of a computer room: the room's machines drawn as a bank of numbered monitors you tick
+   PICTURE the live grid of the room's numbered computers, tap to mark failures, with the room score beside it
+   COLOUR white ground, school-blue band #1d3fa8, ink navy, green / amber / red for estado
+   TYPE Figtree 800 + Figtree
+   LAYOUT laptop: blue header with tabs, then grid + score left, checks right; phone: header, grid, checks, sticky save bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1424);--ink:light-dark(#13213c,#e6ecfa);--muted:light-dark(#56627c,#a3b2d0);--line:light-dark(#dce3ef,#27334d);--panel:light-dark(#f3f6fc,#141e35);--blue:light-dark(#1d4ed8,#7aa2ff);--band:light-dark(#1d3fa8,#142a72);--ok:light-dark(#157a45,#4fd08c);--warn:light-dark(#a86f00,#f4c04a);--bad:light-dark(#c4362b,#ff7266);--okbg:light-dark(#e3f5ea,#123426);--warnbg:light-dark(#fdf1d2,#3a2e0f);--badbg:light-dark(#fde3e0,#41191a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px)}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px;padding-bottom:16px}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
+.status{font-size:14px;color:#d6e0ff;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.status a{color:#fff}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#7ef0ad;margin-right:6px}
+.dot.demo{background:#ffd166}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:#dbe4ff;text-decoration:none;font-weight:600;padding:10px 14px;border-radius:10px 10px 0 0;white-space:nowrap}
+nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+main{padding-block:24px 120px}
+h2{font-size:24px;line-height:1.15;letter-spacing:-.01em;margin:0 0 4px;font-weight:800}
+.sub{color:var(--muted);margin:0 0 18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:1px}
+textarea{min-height:80px;resize:vertical}
+.grid2{display:grid;gap:20px;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);margin-top:18px;align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.pcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:10px 8px;margin-top:12px}
+.pc{appearance:none;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;font:inherit;color:var(--ink)}
+.pc .scr{width:100%;aspect-ratio:4/3;border-radius:6px;border:3px solid #2a3550;background:linear-gradient(160deg,#d7e6ff,#9ebcf5);display:grid;place-items:center;font-weight:800;font-size:17px;color:#13213c;transition:transform .12s}
+.pc::after{content:"";width:34%;height:7px;background:#2a3550;border-radius:0 0 4px 4px;margin-top:-1px}
+.pc:hover .scr{transform:translateY(-2px)}
+.pc:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:6px}
+.pc.off .scr{background:repeating-linear-gradient(135deg,#ff8d82 0 6px,#f26b5f 6px 12px);color:#fff}
+.pcbar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;justify-content:space-between}
+.big{font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.checks{display:grid;gap:10px}
+.chk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.chk:last-child{border-bottom:0}
+.chk .t{font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.seg button{appearance:none;border:0;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--muted);padding:9px 12px;min-height:42px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true].g{background:var(--okbg);color:var(--ok)}
+.seg button[aria-pressed=true].y{background:var(--warnbg);color:var(--warn)}
+.seg button[aria-pressed=true].r{background:var(--badbg);color:var(--bad)}
+.seg button[aria-pressed=true].b{background:var(--blue);color:#fff}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.step button{appearance:none;border:0;background:none;font:inherit;font-size:20px;font-weight:700;width:42px;height:42px;cursor:pointer;color:var(--ink)}
+.step output{min-width:30px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+.sugg{margin-top:14px}
+.sugg label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:15px}
+.sugg input{width:20px;height:20px;min-height:0;margin-top:2px;flex:none}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));padding-top:12px;z-index:5;box-shadow:0 -6px 18px rgba(10,20,50,.06)}
+.bar .wrap{display:flex;align-items:center;gap:16px;justify-content:space-between}
+.score{display:flex;align-items:center;gap:14px}
+.ring{--p:0;width:58px;height:58px;border-radius:50%;background:conic-gradient(var(--c,var(--ok)) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;flex:none}
+.ring b{width:44px;height:44px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:18px;font-weight:800}
+.btn{appearance:none;border:0;border-radius:12px;background:var(--blue);color:#fff;font:inherit;font-weight:700;font-size:16px;padding:12px 22px;min-height:48px;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.ghost{background:none;color:var(--blue);border:1px solid var(--line)}
+.btn.sm{padding:6px 12px;min-height:36px;font-size:14px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.pill.g{background:var(--okbg);color:var(--ok)}.pill.y{background:var(--warnbg);color:var(--warn)}.pill.r{background:var(--badbg);color:var(--bad)}.pill.n{background:var(--panel);color:var(--muted);border:1px solid var(--line)}
+.toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:9;max-width:92vw}
+.list{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.item .h{font-weight:700}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:700}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));margin:16px 0 22px}
+.kpi{border-top:3px solid var(--blue);padding-top:8px}
+.kpi .v{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+.kpi .l{font-size:14px;color:var(--muted)}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:190px;margin-top:10px;border-bottom:1px solid var(--line)}
+.mo{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px;font-size:13px}
+.mo i{display:block;width:100%;max-width:38px;border-radius:5px 5px 0 0;background:var(--blue)}
+.mo i.sel{background:var(--warn)}
+.mo span{font-weight:700;font-variant-numeric:tabular-nums}
+.mlab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;font-size:13px;color:var(--muted);text-align:center;margin-top:4px}
+.hbar{display:grid;grid-template-columns:minmax(8em,14em) minmax(0,1fr) 3em;gap:10px;align-items:center;padding:5px 0;font-size:15px}
+.hbar div{height:14px;border-radius:4px;background:var(--bad)}
+.hbar span:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.hint{font-size:13px;font-weight:500;color:var(--muted);line-height:1.35}
+.chk .h2{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-top:2px;line-height:1.35}
+.help-video{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
+.help-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.help-steps{counter-reset:h;list-style:none;padding:0;margin:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.help-steps li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 52px;position:relative}
+.help-steps li::before{counter-increment:h;content:counter(h);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
+details{border-top:1px solid var(--line);padding:12px 0}
+summary{cursor:pointer;font-weight:700}
+.empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.demo-note{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600;margin-bottom:16px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.chk{grid-template-columns:minmax(0,1fr)}.hbar{grid-template-columns:minmax(0,7em) minmax(0,1fr) 2.4em}.months{height:150px}.mo span{font-size:11px}.bar .ring{width:48px;height:48px}.ring b{width:36px;height:36px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){.pc .scr{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <h1>Relevamiento de salas</h1>
+      <div class="status" id="status"><span><span class="dot demo"></span>Cargando…</span></div>
+    </div>
+    <nav id="tabs">
+      <a href="#relevar">Relevar</a>
+      <a href="#mantenimiento">Mantenimiento</a>
+      <a href="#pendientes">Pendientes</a>
+      <a href="#reportes">Reportes</a>
+      <a href="#salas">Salas</a>
+      <a href="#ayuda">Ayuda</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="app"></main>
+<div class="bar" id="bar" hidden>
+  <div class="wrap">
+    <div class="score"><div class="ring" id="ring"><b id="ringv">–</b></div><div><div style="font-weight:800" id="estado">Estado</div><div class="small muted" id="resumen">Elegí una sala</div></div></div>
+    <button class="btn" id="save" type="button">Guardar relevamiento</button>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script>
+{
+const ONLINE = typeof google !== 'undefined' && google.script && google.script.run;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+const hoy = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const ahora = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const fmtF = s => s ? s.split('-').reverse().join('/') : '';
+const money = n => '$ ' + Math.round(n).toLocaleString('es-UY');
+const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Set','Oct','Nov','Dic'];
+const MESES_L = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
+const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+/* ---------- datos ---------- */
+let DB = { salas: [], rel: [], mant: [], pend: [], url: '' };
+function demoData() {
+  let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+  const salas = [
+    { escuela: 'Escuela N.º 12', sala: 'Sala 1', equipos: 20, numeracion: '1 a 20', referente: 'Prof. García' },
+    { escuela: 'Escuela N.º 12', sala: 'Sala 2', equipos: 16, numeracion: '1 a 16', referente: 'Prof. García' },
+    { escuela: 'Liceo N.º 3', sala: 'Laboratorio', equipos: 24, numeracion: '1 a 24', referente: 'Prof. Silva' }];
+  const pick = (a, w) => { const r = rnd(); let acc = 0; for (let i = 0; i < a.length; i++) { acc += w[i]; if (r < acc) return a[i]; } return a[a.length - 1]; };
+  const rel = []; const y = new Date().getFullYear(); const mNow = new Date().getMonth();
+  for (let m = 2; m <= mNow; m++) for (let d = 3; d <= 26; d += 6) salas.forEach((x, i) => {
+    const off = Math.floor(rnd() * (i === 2 ? 5 : 3)); const prob = [];
+    for (let k = 0; k < off; k++) prob.push(1 + Math.floor(rnd() * x.equipos));
+    const ft = rnd() < .3;
+    rel.push({ fecha: y + '-' + pad(m + 1) + '-' + pad(d), hora: '08:' + pad(Math.floor(rnd() * 50)), escuela: x.escuela, sala: x.sala, responsable: x.referente, total: x.equipos, funcionan: x.equipos - new Set(prob).size, problemas: [...new Set(prob)].sort((a, b) => a - b).join(', '), teclados: rnd() < .2 ? 1 : 0, ratones: rnd() < .25 ? 1 : 0, faltanTeclas: ft ? 'Sí' : 'No', teclas: ft ? 1 + Math.floor(rnd() * 4) : 0, internet: pick(['Sí', 'Parcial', 'No'], [.75, .17, .08]), poder: pick(['Bueno', 'Regular', 'Malo'], [.75, .2, .05]), video: pick(['Bueno', 'Regular', 'Malo'], [.65, .27, .08]), limpieza: pick(['Bueno', 'Regular', 'Malo'], [.6, .32, .08]), orden: pick(['Bueno', 'Regular', 'Malo'], [.6, .32, .08]), rayado: i === 2 ? 'Sí' : 'No', obs: '' });
+  });
+  const mant = [
+    { fecha: y + '-04-08', escuela: 'Escuela N.º 12', sala: 'Sala 1', tipo: 'Reposición', elemento: 'Ratón', equipo: '7', descripcion: 'Ratón USB nuevo', cantidad: 1, costo: 450, por: 'Prof. García' },
+    { fecha: y + '-06-15', escuela: 'Liceo N.º 3', sala: 'Laboratorio', tipo: 'Reparación', elemento: 'Cable de poder', equipo: '', descripcion: 'Cambio de zapatilla de la fila 3', cantidad: 1, costo: 900, por: 'Técnico CeibalT' },
+    { fecha: y + '-08-20', escuela: 'Liceo N.º 3', sala: 'Laboratorio', tipo: 'Mejora', elemento: 'Red / internet', equipo: '', descripcion: 'Repetidor wifi al fondo de la sala', cantidad: 1, costo: 2500, por: 'Dirección' },
+    { fecha: y + '-' + pad(mNow + 1) + '-05', escuela: 'Escuela N.º 12', sala: 'Sala 2', tipo: 'Reposición', elemento: 'Teclado', equipo: '3', descripcion: 'Teclado de repuesto', cantidad: 1, costo: 600, por: 'Prof. García' }];
+  const pend = [
+    { fila: 2, fecha: y + '-' + pad(mNow + 1) + '-03', escuela: 'Liceo N.º 3', sala: 'Laboratorio', equipo: '4, 11', tarea: 'Revisar equipos que no encienden', prioridad: 'Alta', estado: 'Pendiente', responsable: 'Prof. Silva', resuelto: '' },
+    { fila: 3, fecha: y + '-' + pad(mNow + 1) + '-09', escuela: 'Escuela N.º 12', sala: 'Sala 1', equipo: '', tarea: 'Ordenar cableado con precintos', prioridad: 'Baja', estado: 'En curso', responsable: '', resuelto: '' }];
+  return { salas, rel, mant, pend, url: '' };
+}
+function call(fn, ...args) {
+  if (ONLINE) return new Promise((ok, ko) => google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[fn](...args));
+  return new Promise(ok => setTimeout(() => ok(demoCall(fn, args)), 250));
+}
+function demoCall(fn, a) {
+  const d = a[0];
+  if (fn === 'guardarRelevamiento') { DB.rel.push(d); (d.pendientes || []).forEach(p => DB.pend.push({ ...p, fila: DB.pend.length + 2 })); }
+  if (fn === 'guardarMantenimiento') { DB.mant.push(d); if (d.cerrarFila) { const p = DB.pend.find(x => x.fila == d.cerrarFila); if (p) { p.estado = 'Resuelto'; p.resuelto = d.fecha; } } }
+  if (fn === 'guardarPendiente') DB.pend.push({ ...d, fila: DB.pend.length + 2 });
+  if (fn === 'cambiarEstadoPendiente') { const p = DB.pend.find(x => x.fila == a[0]); if (p) { p.estado = a[1]; p.resuelto = a[1] === 'Resuelto' ? a[2] : ''; } }
+  if (fn === 'guardarSala') { const i = DB.salas.findIndex(x => x.escuela === d.escuela && x.sala === d.sala); if (i >= 0) DB.salas[i] = d; else DB.salas.push(d); }
+  return JSON.parse(JSON.stringify(DB));
+}
+
+/* ---------- puntaje (igual que la planilla) ---------- */
+const PEN = { Regular: 4, Malo: 8 };
+function puntaje(r) {
+  let p = 100;
+  if (r.total > 0) p -= 30 * Math.max(0, r.total - r.funcionan) / r.total;
+  p -= Math.min(10, 2 * ((+r.teclados || 0) + (+r.ratones || 0)));
+  if (r.faltanTeclas === 'Sí') p -= 5;
+  p -= r.internet === 'No' ? 15 : r.internet === 'Parcial' ? 7 : 0;
+  ['poder', 'video', 'limpieza', 'orden'].forEach(k => p -= PEN[r[k]] || 0);
+  if (r.rayado === 'Sí') p -= 3;
+  return Math.max(0, Math.round(p));
+}
+const estadoDe = p => p >= 80 ? ['Bueno', 'g'] : p >= 60 ? ['Regular', 'y'] : ['Crítico', 'r'];
+
+/* ---------- utilidades de UI ---------- */
+function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2600); }
+function escuelas() { return [...new Set(DB.salas.map(s => s.escuela))]; }
+function optEsc(sel) { return escuelas().map(e => `<option${e === sel ? ' selected' : ''}>${esc(e)}</option>`).join(''); }
+function optSala(esc_, sel) { return DB.salas.filter(s => s.escuela === esc_).map(s => `<option${s.sala === sel ? ' selected' : ''}>${esc(s.sala)}</option>`).join(''); }
+function seg(name, opts, val) {
+  return `<div class="seg" role="group" data-seg="${name}">` + opts.map(([v, c]) => `<button type="button" class="${c}" data-v="${esc(v)}" aria-pressed="${v === val}">${esc(v)}</button>`).join('') + '</div>';
+}
+function stepper(name, val) { return `<div class="step" data-step="${name}"><button type="button" data-d="-1" aria-label="menos">−</button><output>${val}</output><button type="button" data-d="1" aria-label="más">+</button></div>`; }
+const BRM = [['Bueno', 'g'], ['Regular', 'y'], ['Malo', 'r']];
+const SN = [['No', 'g'], ['Sí', 'y']];
+
+/* ---------- RELEVAR ---------- */
+let F = null;
+function nuevoForm() {
+  const ult = ls.get('ultimaSala', null);
+  const s = DB.salas.find(x => ult && x.escuela === ult.escuela && x.sala === ult.sala) || DB.salas[0];
+  F = { fecha: hoy(), hora: ahora(), escuela: s ? s.escuela : '', sala: s ? s.sala : '', responsable: ls.get('responsable', ''), total: s ? s.equipos : 0, off: [], teclados: 0, ratones: 0, faltanTeclas: 'No', teclas: 0, internet: 'Sí', poder: 'Bueno', video: 'Bueno', limpieza: 'Bueno', orden: 'Bueno', rayado: 'No', obs: '', noSug: [] };
+}
+function datosForm() {
+  const off = [...new Set(F.off)].filter(n => n <= F.total).sort((a, b) => a - b);
+  return { fecha: F.fecha, hora: F.hora, escuela: F.escuela, sala: F.sala, responsable: F.responsable, total: F.total, funcionan: F.total - off.length, problemas: off.join(', '), teclados: F.teclados, ratones: F.ratones, faltanTeclas: F.faltanTeclas, teclas: F.faltanTeclas === 'Sí' ? F.teclas : 0, internet: F.internet, poder: F.poder, video: F.video, limpieza: F.limpieza, orden: F.orden, rayado: F.rayado, obs: F.obs };
+}
+function sugerencias(d) {
+  const s = [];
+  if (d.problemas) s.push(['Alta', d.problemas, `Revisar equipo${d.total - d.funcionan > 1 ? 's' : ''} que no funciona${d.total - d.funcionan > 1 ? 'n' : ''}: ${d.problemas}`]);
+  if (d.teclados) s.push(['Alta', '', `Reponer ${d.teclados} teclado${d.teclados > 1 ? 's' : ''}`]);
+  if (d.ratones) s.push(['Alta', '', `Reponer ${d.ratones} ratón${d.ratones > 1 ? 'es' : ''}`]);
+  if (d.faltanTeclas === 'Sí') s.push(['Media', '', `Cambiar teclado(s) con ${d.teclas || 'algunas'} tecla${d.teclas == 1 ? '' : 's'} faltante${d.teclas == 1 ? '' : 's'}`]);
+  if (d.internet !== 'Sí') s.push([d.internet === 'No' ? 'Alta' : 'Media', '', d.internet === 'No' ? 'Sala sin internet: avisar a soporte' : 'Internet parcial: revisar conexión de los equipos']);
+  if (d.poder !== 'Bueno') s.push([d.poder === 'Malo' ? 'Alta' : 'Media', '', 'Revisar cables de poder y zapatillas']);
+  if (d.video !== 'Bueno') s.push(['Media', '', 'Revisar o cambiar cables VGA / HDMI / DisplayPort']);
+  if (d.limpieza !== 'Bueno') s.push(['Baja', '', 'Coordinar limpieza de teclados, pantallas y mesas']);
+  if (d.orden !== 'Bueno') s.push(['Baja', '', 'Ordenar sillas, equipos y cableado']);
+  if (d.rayado === 'Sí') s.push(['Baja', '', 'Registrar mobiliario rayado y pedir reparación']);
+  return s;
+}
+function vRelevar() {
+  if (!F) nuevoForm();
+  if (!DB.salas.length) return `<h2>Primero, cargá tus salas</h2><p class="sub">Con la escuela, el nombre de la sala y cuántos equipos tiene.</p><a class="btn" href="#salas">Agregar una sala</a>`;
+  return `<div class="row panel">
+    <label class="f">Escuela<select id="f-esc">${optEsc(F.escuela)}</select><span class="hint">Las escuelas se cargan en la pestaña Salas</span></label>
+    <label class="f">Sala<select id="f-sala">${optSala(F.escuela, F.sala)}</select><span class="hint">La sala que estás revisando ahora</span></label>
+    <label class="f">Fecha<input type="date" id="f-fecha" value="${F.fecha}"><span class="hint">Día del relevamiento (hoy, si no la cambiás)</span></label>
+    <label class="f">Hora<input type="time" id="f-hora" value="${F.hora}"><span class="hint">Hora en que revisaste la sala</span></label>
+    <label class="f">Responsable<input id="f-resp" value="${esc(F.responsable)}" placeholder="Ej. Prof. Ana Pérez"><span class="hint">Quién hace el relevamiento. Se recuerda para la próxima vez</span></label>
+  </div>
+  <div class="grid2">
+    <section class="panel">
+      <div class="pcbar"><div><h2>Equipos de la sala</h2><div class="small muted">Tocá los que no encienden o fallan; se marcan en rojo. Tocá otra vez para desmarcar</div></div>
+      <div style="text-align:right"><span class="big" id="nfunc"></span><span class="muted"> de </span><input id="f-total" type="number" min="0" max="200" value="${F.total}" style="width:5.5em;display:inline-block;min-height:38px;padding:6px 8px" aria-label="Equipos totales" placeholder="Ej. 20" title="Equipos que hay hoy en la sala"><div class="small muted">funcionan · cambiá el total si hoy hay otra cantidad</div></div></div>
+      <div class="pcs" id="pcs"></div>
+      <div class="sugg" id="sugg"></div>
+    </section>
+    <section class="panel">
+      <h2>Estado de la sala</h2>
+      <div class="checks">
+        <div class="chk"><span class="t">Teclados faltantes<span class="h2">Equipos que no tienen teclado</span></span>${stepper('teclados', F.teclados)}</div>
+        <div class="chk"><span class="t">Ratones faltantes<span class="h2">Equipos que no tienen ratón</span></span>${stepper('ratones', F.ratones)}</div>
+        <div class="chk"><span class="t">¿Faltan teclas en algún teclado?<span class="h2">Si hay teclas arrancadas, indicá cuántas en total</span></span><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${seg('faltanTeclas', SN, F.faltanTeclas)}<span id="teclasBox" ${F.faltanTeclas === 'Sí' ? '' : 'hidden'}>${stepper('teclas', F.teclas)}</span></div></div>
+        <div class="chk"><span class="t">Internet<span class="h2">Sí: todos navegan · Parcial: solo algunos · No: ninguno</span></span>${seg('internet', [['Sí', 'g'], ['Parcial', 'y'], ['No', 'r']], F.internet)}</div>
+        <div class="chk"><span class="t">Cables de poder<span class="h2">Cables de corriente, enchufes y zapatillas</span></span>${seg('poder', BRM, F.poder)}</div>
+        <div class="chk"><span class="t">Cables VGA / HDMI / DisplayPort<span class="h2">Cable entre monitor y CPU: flojo, dañado o faltante</span></span>${seg('video', BRM, F.video)}</div>
+        <div class="chk"><span class="t">Limpieza<span class="h2">Polvo, basura, pantallas y teclados sucios</span></span>${seg('limpieza', BRM, F.limpieza)}</div>
+        <div class="chk"><span class="t">Orden de sillas y equipos<span class="h2">Sillas en su lugar, equipos alineados, cables prolijos</span></span>${seg('orden', BRM, F.orden)}</div>
+        <div class="chk"><span class="t">Mobiliario rayado<span class="h2">Mesas o sillas rayadas, escritas o dañadas</span></span>${seg('rayado', SN, F.rayado)}</div>
+      </div>
+      <label class="f" style="margin-top:12px">Observaciones<span class="hint">Detalles que no entran en los puntos anteriores</span><textarea id="f-obs" placeholder="Ej. El equipo 4 no enciende; al 11 le falta el cable HDMI">${esc(F.obs)}</textarea></label>
+    </section>
+  </div>
+  <section style="margin-top:28px"><h2>Últimos relevamientos</h2><div id="ultimos"></div></section>`;
+}
+function pintarRelevar() {
+  const grid = $('pcs'); if (!grid) return;
+  grid.innerHTML = Array.from({ length: F.total }, (_, i) => { const n = i + 1, o = F.off.includes(n); return `<button type="button" class="pc${o ? ' off' : ''}" data-pc="${n}" aria-pressed="${o}" aria-label="Equipo ${n}${o ? ', no funciona' : ''}"><span class="scr">${n}</span></button>`; }).join('') || '<div class="empty" style="grid-column:1/-1">Indicá cuántos equipos tiene la sala</div>';
+  const d = datosForm();
+  $('nfunc').textContent = d.funcionan;
+  const sg = sugerencias(d);
+  $('sugg').innerHTML = sg.length ? `<div class="t" style="font-weight:700;margin-bottom:4px">Se van a crear estos pendientes</div>` + sg.map((x, i) => `<label><input type="checkbox" data-sug="${i}" ${F.noSug.includes(x[2]) ? '' : 'checked'}><span>${esc(x[2])} <span class="pill ${x[0] === 'Alta' ? 'r' : x[0] === 'Media' ? 'y' : 'n'}">${x[0]}</span></span></label>`).join('') : '<p class="small muted" style="margin:0">Todo en orden: no hay pendientes que crear.</p>';
+  const p = puntaje(d), [e, c] = estadoDe(p);
+  $('ring').style.setProperty('--p', p); $('ring').style.setProperty('--c', `var(--${c === 'g' ? 'ok' : c === 'y' ? 'warn' : 'bad'})`);
+  $('ringv').textContent = p; $('estado').textContent = e; $('resumen').textContent = `${F.sala} · ${d.funcionan}/${d.total} equipos`;
+  const ult = DB.rel.slice().sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora)).slice(0, 6);
+  $('ultimos').innerHTML = ult.length ? `<div class="scroll"><table><thead><tr><th>Fecha</th><th>Sala</th><th class="n">Funcionan</th><th>Internet</th><th class="n">Puntaje</th></tr></thead><tbody>` + ult.map(r => { const q = puntaje(r), [e2, c2] = estadoDe(q); return `<tr><td>${fmtF(r.fecha)}</td><td>${esc(r.sala)}<div class="small muted">${esc(r.escuela)}</div></td><td class="n">${r.funcionan}/${r.total}</td><td>${esc(r.internet)}</td><td class="n"><span class="pill ${c2}">${q} · ${e2}</span></td></tr>`; }).join('') + '</tbody></table></div>' : '<div class="empty">Todavía no hay relevamientos.</div>';
+}
+function bindRelevar() {
+  const app = $('app');
+  app.onclick = e => {
+    const pc = e.target.closest('[data-pc]');
+    if (pc) { const n = +pc.dataset.pc; F.off = F.off.includes(n) ? F.off.filter(x => x !== n) : [...F.off, n]; return pintarRelevar(); }
+    const b = e.target.closest('[data-seg] button');
+    if (b) { const g = b.parentElement; F[g.dataset.seg] = b.dataset.v; g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (g.dataset.seg === 'faltanTeclas') { $('teclasBox').hidden = b.dataset.v !== 'Sí'; if (b.dataset.v === 'Sí' && !F.teclas) { F.teclas = 1; $('teclasBox').querySelector('output').textContent = 1; } } return pintarRelevar(); }
+    const st = e.target.closest('[data-step] button');
+    if (st) { const w = st.parentElement, k = w.dataset.step; F[k] = Math.max(0, Math.min(99, F[k] + +st.dataset.d)); w.querySelector('output').textContent = F[k]; return pintarRelevar(); }
+  };
+  app.onchange = e => {
+    const t = e.target;
+    if (t.id === 'f-esc') { F.escuela = t.value; const s = DB.salas.find(x => x.escuela === F.escuela); F.sala = s ? s.sala : ''; F.total = s ? s.equipos : 0; F.off = []; render(); }
+    else if (t.id === 'f-sala') { F.sala = t.value; const s = DB.salas.find(x => x.escuela === F.escuela && x.sala === F.sala); F.total = s ? s.equipos : 0; F.off = []; render(); }
+    else if (t.dataset.sug != null) { const sg = sugerencias(datosForm())[+t.dataset.sug][2]; F.noSug = t.checked ? F.noSug.filter(x => x !== sg) : [...F.noSug, sg]; }
+  };
+  app.oninput = e => {
+    const t = e.target;
+    if (t.id === 'f-fecha') F.fecha = t.value; else if (t.id === 'f-hora') F.hora = t.value;
+    else if (t.id === 'f-resp') F.responsable = t.value; else if (t.id === 'f-obs') F.obs = t.value;
+    else if (t.id === 'f-total') { F.total = Math.max(0, Math.min(200, parseInt(t.value) || 0)); pintarRelevar(); }
+  };
+}
+async function guardarRel() {
+  const d = datosForm();
+  if (!d.escuela || !d.sala || !d.fecha) return toast('Falta elegir la sala o la fecha');
+  d.pendientes = sugerencias(d).filter(x => !F.noSug.includes(x[2])).map(x => ({ fecha: d.fecha, escuela: d.escuela, sala: d.sala, equipo: x[1], tarea: x[2], prioridad: x[0], estado: 'Pendiente', responsable: d.responsable }));
+  const btn = $('save'); btn.disabled = true; btn.textContent = 'Guardando…';
+  try {
+    DB = await call('guardarRelevamiento', d);
+    ls.set('responsable', d.responsable); ls.set('ultimaSala', { escuela: d.escuela, sala: d.sala });
+    toast(`Guardado: ${d.sala}, puntaje ${puntaje(d)}` + (d.pendientes.length ? ` y ${d.pendientes.length} pendiente${d.pendientes.length > 1 ? 's' : ''}` : ''));
+    F = null; render(); scrollTo(0, 0);
+  } catch (err) { toast('No se pudo guardar: ' + (err.message || err)); }
+  btn.disabled = false; btn.textContent = 'Guardar relevamiento';
+}
+
+/* ---------- MANTENIMIENTO ---------- */
+const ELEM = ['Teclado', 'Ratón', 'Monitor', 'CPU / gabinete', 'Cable de poder', 'Cable de video', 'Red / internet', 'Software', 'Mobiliario', 'Limpieza', 'Otro'];
+let M = null;
+function vMant() {
+  if (!M) { const s = DB.salas[0] || {}; M = { tipo: 'Reposición', escuela: s.escuela || '', sala: s.sala || '' }; }
+  const abiertos = DB.pend.filter(p => p.estado !== 'Resuelto' && p.escuela === M.escuela && p.sala === M.sala);
+  const lista = DB.mant.slice().sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 12);
+  return `<h2>Repuesto, reparado o mejorado</h2><p class="sub">Cada arreglo queda en la planilla y suma al reporte del período.</p>
+  <form id="fm" class="panel" style="display:grid;gap:14px">
+    <div>${seg('tipo', [['Reposición', 'b'], ['Reparación', 'b'], ['Mejora', 'b']], M.tipo)}<div class="hint" style="margin-top:6px">Reposición: se cambió por uno nuevo · Reparación: se arregló lo que había · Mejora: algo que la sala no tenía</div></div>
+    <div class="row">
+      <label class="f">Fecha<input type="date" name="fecha" value="${hoy()}" required><span class="hint">Cuándo se hizo</span></label>
+      <label class="f">Escuela<select name="escuela" id="m-esc">${optEsc(M.escuela)}</select></label>
+      <label class="f">Sala<select name="sala" id="m-sala">${optSala(M.escuela, M.sala)}</select></label>
+      <label class="f">Elemento<select name="elemento">${ELEM.map(x => `<option>${x}</option>`).join('')}</select><span class="hint">Qué se cambió o arregló</span></label>
+      <label class="f">Equipo n.º<input name="equipo" placeholder="Ej. 7"><span class="hint">Vacío si es de toda la sala</span></label>
+    </div>
+    <label class="f">Descripción<input name="descripcion" required placeholder="Ej. Se cambió el ratón por uno USB nuevo"><span class="hint">Qué se hizo, en pocas palabras</span></label>
+    <div class="row">
+      <label class="f">Cantidad<input type="number" name="cantidad" min="1" value="1" placeholder="Ej. 1"><span class="hint">Unidades repuestas o arregladas</span></label>
+      <label class="f">Costo ($)<input type="number" name="costo" min="0" step="1" placeholder="Ej. 450"><span class="hint">En pesos; vacío si no tuvo costo</span></label>
+      <label class="f">Realizado por<input name="por" value="${esc(ls.get('responsable', ''))}" placeholder="Ej. Técnico de Ceibal"><span class="hint">Persona o empresa que lo hizo</span></label>
+      <label class="f">Resuelve el pendiente<select name="cerrarFila"><option value="">Ninguno</option>${abiertos.map(p => `<option value="${p.fila}">${esc(p.tarea)}</option>`).join('')}</select><span class="hint">Si corresponde, ese pendiente queda Resuelto</span></label>
+    </div>
+    <div><button class="btn" type="submit">Guardar en la planilla</button></div>
+  </form>
+  <section style="margin-top:28px"><h2>Últimos registros</h2>${lista.length ? `<div class="scroll"><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Qué</th><th>Sala</th><th class="n">Costo</th></tr></thead><tbody>${lista.map(m => `<tr><td>${fmtF(m.fecha)}</td><td><span class="pill n">${esc(m.tipo)}</span></td><td>${esc(m.elemento)}${m.equipo ? ' · eq. ' + esc(m.equipo) : ''}<div class="small muted">${esc(m.descripcion)}</div></td><td>${esc(m.sala)}<div class="small muted">${esc(m.escuela)}</div></td><td class="n">${m.costo ? money(m.costo) : '–'}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Sin registros todavía.</div>'}</section>`;
+}
+function bindMant() {
+  const app = $('app');
+  app.onclick = e => { const b = e.target.closest('[data-seg] button'); if (b) { M.tipo = b.dataset.v; b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); } };
+  app.onchange = e => { if (e.target.id === 'm-esc') { M.escuela = e.target.value; M.sala = (DB.salas.find(x => x.escuela === M.escuela) || {}).sala || ''; render(); } else if (e.target.id === 'm-sala') { M.sala = e.target.value; render(); } };
+  app.oninput = null;
+  $('fm').onsubmit = async e => {
+    e.preventDefault(); const fd = Object.fromEntries(new FormData(e.target)); fd.tipo = M.tipo;
+    const b = e.target.querySelector('button[type=submit]'); b.disabled = true;
+    try { DB = await call('guardarMantenimiento', fd); toast(`${fd.tipo} guardada`); render(); } catch (err) { toast('No se pudo guardar: ' + (err.message || err)); b.disabled = false; }
+  };
+}
+
+/* ---------- PENDIENTES ---------- */
+let filtroP = 'abiertos';
+function vPend() {
+  const ord = { Alta: 0, Media: 1, Baja: 2 };
+  const l = DB.pend.filter(p => filtroP === 'todos' || (filtroP === 'abiertos' ? p.estado !== 'Resuelto' : p.estado === 'Resuelto')).sort((a, b) => (ord[a.prioridad] ?? 3) - (ord[b.prioridad] ?? 3) || a.fecha.localeCompare(b.fecha));
+  const s = DB.salas[0] || {};
+  const dias = f => Math.max(0, Math.round((new Date(hoy()) - new Date(f)) / 864e5));
+  return `<div class="pcbar"><div><h2>Lo que hay que hacer</h2><p class="sub">${DB.pend.filter(p => p.estado !== 'Resuelto').length} abiertos. Los relevamientos agregan pendientes solos.</p></div>${seg('filtro', [['abiertos', 'b'], ['resueltos', 'b'], ['todos', 'b']], filtroP)}</div>
+  <div class="list">${l.length ? l.map(p => `<div class="item"><div><div class="h">${esc(p.tarea)}</div><div class="small muted">${esc(p.sala)} · ${esc(p.escuela)}${p.equipo ? ' · eq. ' + esc(p.equipo) : ''} · ${fmtF(p.fecha)}${p.estado !== 'Resuelto' ? ' · hace ' + dias(p.fecha) + ' días' : ' · resuelto ' + fmtF(p.resuelto)}</div></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><span class="pill ${p.prioridad === 'Alta' ? 'r' : p.prioridad === 'Media' ? 'y' : 'n'}">${esc(p.prioridad)}</span>
+    <select data-fila="${p.fila}" style="width:auto;min-height:36px;padding:4px 8px;font-size:15px">${['Pendiente', 'En curso', 'Resuelto'].map(x => `<option${x === p.estado ? ' selected' : ''}>${x}</option>`).join('')}</select></div></div>`).join('') : '<div class="empty">Nada por aquí.</div>'}</div>
+  <form id="fp" class="panel" style="margin-top:24px;display:grid;gap:12px"><h2>Agregar pendiente</h2>
+    <label class="f">Qué hay que hacer<input name="tarea" required placeholder="Ej. Cambiar el cable HDMI del equipo 3"><span class="hint">Una tarea concreta, que se pueda marcar como hecha</span></label>
+    <div class="row"><label class="f">Escuela<select name="escuela" id="p-esc">${optEsc(s.escuela)}</select></label><label class="f">Sala<select name="sala" id="p-sala">${optSala(s.escuela)}</select></label>
+    <label class="f">Equipo n.º<input name="equipo" placeholder="Ej. 3"><span class="hint">Vacío si es de toda la sala</span></label><label class="f">Prioridad<select name="prioridad"><option>Alta</option><option selected>Media</option><option>Baja</option></select><span class="hint">Alta: impide usar equipos · Baja: puede esperar</span></label><label class="f">Responsable<input name="responsable" placeholder="Ej. Prof. García"><span class="hint">Quién se encarga</span></label></div>
+    <div><button class="btn" type="submit">Agregar</button></div></form>`;
+}
+function bindPend() {
+  const app = $('app');
+  app.onclick = e => { const b = e.target.closest('[data-seg] button'); if (b) { filtroP = b.dataset.v; render(); } };
+  app.oninput = null;
+  app.onchange = async e => {
+    const t = e.target;
+    if (t.id === 'p-esc') { $('p-sala').innerHTML = optSala(t.value); return; }
+    if (t.dataset.fila) { t.disabled = true; try { DB = await call('cambiarEstadoPendiente', +t.dataset.fila, t.value, hoy()); toast('Estado actualizado'); render(); } catch (err) { toast('No se pudo actualizar'); t.disabled = false; } }
+  };
+  $('fp').onsubmit = async e => { e.preventDefault(); const fd = Object.fromEntries(new FormData(e.target)); fd.fecha = hoy(); fd.estado = 'Pendiente'; try { DB = await call('guardarPendiente', fd); toast('Pendiente agregado'); render(); } catch (err) { toast('No se pudo guardar'); } };
+}
+
+/* ---------- REPORTES ---------- */
+let R = { tipo: 'Mes', anio: new Date().getFullYear(), mes: new Date().getMonth() + 1, sem: new Date().getMonth() < 6 ? 1 : 2 };
+function rango() {
+  if (R.tipo === 'Mes') return [`${R.anio}-${pad(R.mes)}-01`, `${R.anio}-${pad(R.mes)}-31`];
+  if (R.tipo === 'Semestre') return R.sem === 1 ? [`${R.anio}-01-01`, `${R.anio}-06-31`] : [`${R.anio}-07-01`, `${R.anio}-12-31`];
+  return [`${R.anio}-01-01`, `${R.anio}-12-31`];
+}
+function vRep() {
+  const [d0, d1] = rango(); const dentro = f => f >= d0 && f <= d1;
+  const rel = DB.rel.filter(r => dentro(r.fecha)), mant = DB.mant.filter(m => dentro(m.fecha));
+  const avg = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length * 10) / 10 : null;
+  const prom = avg(rel.map(puntaje)); const sinNet = rel.filter(r => r.internet === 'No').length;
+  const gasto = mant.reduce((a, m) => a + (+m.costo || 0), 0);
+  const abiertos = DB.pend.filter(p => p.estado !== 'Resuelto').length;
+  const titulo = R.tipo === 'Mes' ? `${MESES_L[R.mes - 1]} ${R.anio}` : R.tipo === 'Semestre' ? `${R.sem === 1 ? 'Primer' : 'Segundo'} semestre ${R.anio}` : `Año ${R.anio}`;
+  const filas = DB.salas.map(s => { const r = rel.filter(x => x.escuela === s.escuela && x.sala === s.sala), m = mant.filter(x => x.escuela === s.escuela && x.sala === s.sala); return { s, n: r.length, p: avg(r.map(puntaje)), min: r.length ? Math.min(...r.map(puntaje)) : null, nf: avg(r.map(x => x.total - x.funcionan)), net: r.filter(x => x.internet !== 'Sí').length, rep: m.length, gasto: m.reduce((a, x) => a + (+x.costo || 0), 0), pend: DB.pend.filter(p => p.estado !== 'Resuelto' && p.escuela === s.escuela && p.sala === s.sala).length }; });
+  const probs = [['Equipos que no funcionan', r => r.funcionan < r.total], ['Internet parcial o sin internet', r => r.internet !== 'Sí'], ['Cables de video Regular/Malo', r => r.video !== 'Bueno'], ['Limpieza Regular/Mala', r => r.limpieza !== 'Bueno'], ['Orden Regular/Malo', r => r.orden !== 'Bueno'], ['Teclas faltantes', r => r.faltanTeclas === 'Sí'], ['Cables de poder Regular/Malo', r => r.poder !== 'Bueno'], ['Faltan teclados o ratones', r => r.teclados + r.ratones > 0], ['Mobiliario rayado', r => r.rayado === 'Sí']].map(([l, f]) => [l, rel.filter(f).length]).sort((a, b) => b[1] - a[1]);
+  const maxP = Math.max(1, ...probs.map(x => x[1]));
+  const porMes = MESES.map((_, i) => { const r = DB.rel.filter(x => x.fecha.startsWith(`${R.anio}-${pad(i + 1)}`)); return avg(r.map(puntaje)); });
+  const selM = i => R.tipo === 'Mes' ? i === R.mes - 1 : R.tipo === 'Semestre' ? (R.sem === 1 ? i < 6 : i >= 6) : true;
+  const anios = [...new Set([new Date().getFullYear(), ...DB.rel.map(r => +r.fecha.slice(0, 4))])].sort();
+  const tipos = mant.reduce((a, m) => (a[m.tipo] = (a[m.tipo] || 0) + 1, a), {});
+  return `<div class="panel row" style="align-items:end">
+    <div><div class="small muted" style="font-weight:600;margin-bottom:4px">Período <span class="hint">· elegí qué lapso querés ver</span></div>${seg('rtipo', [['Mes', 'b'], ['Semestre', 'b'], ['Año', 'b']], R.tipo)}</div>
+    <label class="f">Año<select id="r-anio">${anios.map(a => `<option${a === R.anio ? ' selected' : ''}>${a}</option>`).join('')}</select></label>
+    ${R.tipo === 'Mes' ? `<label class="f">Mes<select id="r-mes">${MESES_L.map((m, i) => `<option value="${i + 1}"${i + 1 === R.mes ? ' selected' : ''}>${m}</option>`).join('')}</select></label>` : ''}
+    ${R.tipo === 'Semestre' ? `<label class="f">Semestre<select id="r-sem"><option value="1"${R.sem === 1 ? ' selected' : ''}>Primero (ene–jun)</option><option value="2"${R.sem === 2 ? ' selected' : ''}>Segundo (jul–dic)</option></select></label>` : ''}
+  </div>
+  <h2 style="margin-top:22px;font-size:clamp(26px,3.4vw,36px)">${titulo}: ${prom == null ? 'sin relevamientos' : `puntaje promedio ${prom}, ${estadoDe(prom)[0].toLowerCase()}`}</h2>
+  <div class="kpis">
+    <div class="kpi"><div class="v">${rel.length}</div><div class="l">relevamientos</div></div>
+    <div class="kpi"><div class="v">${prom ?? '–'}</div><div class="l">puntaje promedio</div></div>
+    <div class="kpi"><div class="v">${rel.length ? Math.round(sinNet / rel.length * 100) + '%' : '–'}</div><div class="l">días sin internet</div></div>
+    <div class="kpi"><div class="v">${mant.length}</div><div class="l">${tipos['Reposición'] || 0} repos. · ${tipos['Reparación'] || 0} repar. · ${tipos['Mejora'] || 0} mejoras</div></div>
+    <div class="kpi"><div class="v">${money(gasto)}</div><div class="l">gasto del período</div></div>
+    <div class="kpi"><div class="v">${abiertos}</div><div class="l">pendientes abiertos hoy</div></div>
+  </div>
+  <div class="grid2" style="margin-top:0">
+    <section class="panel"><h2>Puntaje promedio por mes, ${R.anio}</h2><div class="months">${porMes.map((v, i) => `<div class="mo">${v == null ? '<span class="muted">–</span>' : `<span>${Math.round(v)}</span><i class="${selM(i) ? 'sel' : ''}" style="height:${v}%"></i>`}</div>`).join('')}</div><div class="mlab">${MESES.map(m => `<span>${m}</span>`).join('')}</div></section>
+    <section class="panel"><h2>Problemas más frecuentes</h2><p class="small muted" style="margin:0 0 8px">Días con el problema, en el período</p>${rel.length ? probs.map(([l, n]) => `<div class="hbar"><span>${l}</span><div style="width:${n / maxP * 100}%;opacity:${n ? 1 : .2}"></div><span>${n}</span></div>`).join('') : '<div class="empty">Sin datos en el período.</div>'}</section>
+  </div>
+  <section style="margin-top:24px"><h2>Por sala</h2><div class="scroll"><table><thead><tr><th>Sala</th><th class="n">Relev.</th><th class="n">Puntaje</th><th class="n">Mínimo</th><th class="n">Equipos sin func. (prom.)</th><th class="n">Días con internet con fallas</th><th class="n">Arreglos</th><th class="n">Gasto</th><th class="n">Pend.</th></tr></thead><tbody>${filas.map(f => `<tr><td>${esc(f.s.sala)}<div class="small muted">${esc(f.s.escuela)}</div></td><td class="n">${f.n}</td><td class="n">${f.p == null ? '–' : `<span class="pill ${estadoDe(f.p)[1]}">${f.p}</span>`}</td><td class="n">${f.min ?? '–'}</td><td class="n">${f.nf ?? '–'}</td><td class="n">${f.n ? f.net : '–'}</td><td class="n">${f.rep}</td><td class="n">${money(f.gasto)}</td><td class="n">${f.pend}</td></tr>`).join('')}</tbody></table></div></section>
+  ${DB.url ? `<p class="small muted" style="margin-top:18px">La hoja «Reportes» de la <a href="${esc(DB.url)}" target="_blank" rel="noopener">planilla</a> tiene las mismas cifras para imprimir o descargar.</p>` : ''}`;
+}
+function bindRep() {
+  const app = $('app');
+  app.onclick = e => { const b = e.target.closest('[data-seg] button'); if (b) { R.tipo = b.dataset.v; render(); } };
+  app.oninput = null;
+  app.onchange = e => { const t = e.target; if (t.id === 'r-anio') R.anio = +t.value; if (t.id === 'r-mes') R.mes = +t.value; if (t.id === 'r-sem') R.sem = +t.value; render(); };
+}
+
+/* ---------- SALAS ---------- */
+function vSalas() {
+  return `<h2>Escuelas y salas</h2><p class="sub">Lo que cargues acá alimenta las listas de todas las pantallas.</p>
+  ${DB.salas.length ? `<div class="scroll"><table><thead><tr><th>Escuela</th><th>Sala</th><th class="n">Equipos</th><th>Numeración</th><th>Referente</th></tr></thead><tbody>${DB.salas.map(s => `<tr><td>${esc(s.escuela)}</td><td>${esc(s.sala)}</td><td class="n">${s.equipos}</td><td>${esc(s.numeracion)}</td><td>${esc(s.referente)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Todavía no hay salas cargadas.</div>'}
+  <form id="fs" class="panel" style="margin-top:22px;display:grid;gap:12px"><h2>Agregar o actualizar una sala</h2>
+    <div class="row"><label class="f">Escuela<input name="escuela" list="dl-esc" required placeholder="Ej. Escuela N.º 12"><span class="hint">Escribila siempre igual para que se agrupe</span></label><datalist id="dl-esc">${escuelas().map(e => `<option value="${esc(e)}">`).join('')}</datalist>
+    <label class="f">Sala<input name="sala" required placeholder="Ej. Sala 1 o Laboratorio"><span class="hint">Nombre con que la conocen</span></label><label class="f">Cantidad de equipos<input type="number" name="equipos" min="1" max="200" required placeholder="Ej. 20"><span class="hint">Computadoras de la sala</span></label>
+    <label class="f">Numeración<input name="numeracion" placeholder="Ej. 1 a 20 o PC01 a PC20"><span class="hint">Cómo están etiquetados los equipos</span></label><label class="f">Referente<input name="referente" placeholder="Ej. Prof. García"><span class="hint">Docente a cargo de la sala</span></label></div>
+    <p class="small muted" style="margin:0">Si la escuela y la sala ya existen, se actualizan sus datos.</p>
+    <div><button class="btn" type="submit">Guardar sala</button></div></form>`;
+}
+function bindSalas() {
+  const app = $('app'); app.onclick = null; app.onchange = null; app.oninput = null;
+  $('fs').onsubmit = async e => { e.preventDefault(); const fd = Object.fromEntries(new FormData(e.target)); try { DB = await call('guardarSala', fd); F = null; M = null; toast('Sala guardada'); render(); } catch (err) { toast('No se pudo guardar'); } };
+}
+
+
+/* ---------- AYUDA ---------- */
+// IDs de Drive del video y el audio del manual (ver README, sección Ayuda)
+const VIDEO_ID = 'ID_DEL_VIDEO_EN_DRIVE', AUDIO_ID = 'ID_DEL_AUDIO_EN_DRIVE';
+function vAyuda() {
+  const pasos = [
+    ['Cargá tus salas', 'En <b>Salas</b> escribí la escuela, la sala, cuántos equipos tiene y cómo están numerados. Se hace una sola vez.'],
+    ['Elegí la sala', 'En <b>Relevar</b> elegí escuela y sala. La fecha y la hora se completan solas. Escribí tu nombre.'],
+    ['Marcá los equipos que fallan', 'Tocá los monitores que no funcionan: quedan en rojo. Arriba ves cuántos funcionan.'],
+    ['Revisá cada punto', 'Teclados y ratones con − y +, teclas faltantes, internet, cables, limpieza, orden y mobiliario.'],
+    ['Mirá puntaje y pendientes', 'El puntaje de 0 a 100 se calcula solo. Destildá los pendientes sugeridos que no correspondan.'],
+    ['Guardá', 'Tocá <b>Guardar relevamiento</b>: se agrega una fila en la planilla y los pendientes en su hoja.'],
+    ['Anotá los arreglos', 'En <b>Mantenimiento</b> registrá lo repuesto, reparado o mejorado, con su costo. Puede cerrar un pendiente.'],
+    ['Seguí los pendientes', 'En <b>Pendientes</b> cambiá cada tarea a En curso o Resuelto.'],
+    ['Sacá reportes', 'En <b>Reportes</b> elegí mes, semestre o año para ver promedios, problemas frecuentes, gastos y detalle por sala.']];
+  return `<h2>Manual de ayuda</h2><p class="sub">Mirá el video de 2 minutos o seguí los pasos.</p>
+  <div class="grid2" style="margin-top:0">
+    <section><div class="help-video"><iframe src="https://drive.google.com/file/d/${VIDEO_ID}/preview" allow="autoplay; fullscreen" allowfullscreen title="Video del manual"></iframe></div>
+      <p class="small muted">Si el video no carga, <a href="https://drive.google.com/file/d/${VIDEO_ID}/view" target="_blank" rel="noopener">abrilo en Drive</a>.</p></section>
+    <section class="panel"><h2>Solo audio</h2><p class="small muted" style="margin:0 0 10px">La misma explicación para escuchar mientras recorrés las salas.</p>
+      <div style="height:110px;border-radius:10px;overflow:hidden;background:#000"><iframe src="https://drive.google.com/file/d/${AUDIO_ID}/preview" style="width:100%;height:110px;border:0" allow="autoplay" title="Audio del manual"></iframe></div>
+      <p class="small muted">Si no se escucha, <a href="https://drive.google.com/file/d/${AUDIO_ID}/view" target="_blank" rel="noopener">abrilo en Drive</a>.</p>
+      <h2 style="margin-top:16px">Qué significa el puntaje</h2>
+      <p style="margin:6px 0"><span class="pill g">Bueno: 80 o más</span> <span class="pill y">Regular: 60 a 79</span> <span class="pill r">Crítico: menos de 60</span></p>
+      <p class="small muted" style="margin:0">Se parte de 100 y se descuenta: hasta 30 por equipos que no funcionan, 2 por cada teclado o ratón faltante (máx. 10), 5 por teclas faltantes, 7 si internet es parcial o 15 si no hay, 4 o 8 por cada uno de cables de poder, cables de video, limpieza y orden en Regular o Malo, y 3 por mobiliario rayado.</p></section>
+  </div>
+  <h2 style="margin-top:28px">Paso a paso</h2>
+  <ol class="help-steps" style="margin-top:12px">${pasos.map(([t, d]) => `<li><b>${t}</b><div class="small">${d}</div></li>`).join('')}</ol>
+  <h2 style="margin-top:28px">Preguntas frecuentes</h2>
+  <details><summary>¿Puedo corregir un relevamiento ya guardado?</summary><p>Sí, en la hoja <i>Relevamiento</i> de la planilla. No borres las columnas grises (Puntaje y Estado): tienen fórmulas.</p></details>
+  <details><summary>¿Pueden cargar otros docentes?</summary><p>Sí, si la app está publicada con acceso para cualquier cuenta de Google. Para que vean el video y el audio de esta ayuda, compartí esos dos archivos de Drive con quien tenga el enlace.</p></details>
+  <details><summary>¿Cómo la uso en el celular?</summary><p>Abrí el enlace de la app en el navegador del celular y elegí “Agregar a la pantalla de inicio”.</p></details>
+  <details><summary>Aparece “No pude leer la planilla”</summary><p>Revisá que las hojas se sigan llamando Salas, Relevamiento, Mantenimiento y Pendientes.</p></details>`;
+}
+function bindAyuda() { const app = $('app'); app.onclick = null; app.onchange = null; app.oninput = null; }
+
+/* ---------- ruteo ---------- */
+const VIEWS = { relevar: [vRelevar, bindRelevar], mantenimiento: [vMant, bindMant], pendientes: [vPend, bindPend], reportes: [vRep, bindRep], salas: [vSalas, bindSalas], ayuda: [vAyuda, bindAyuda] };
+function render() {
+  const v = (location.hash.slice(1) in VIEWS) ? location.hash.slice(1) : 'relevar';
+  document.querySelectorAll('#tabs a').forEach(a => { if (a.getAttribute('href') === '#' + v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  $('app').innerHTML = (ONLINE ? '' : '<div class="demo-note">Vista previa con datos de ejemplo: lo que cargues acá no se guarda en la planilla.</div>') + VIEWS[v][0]();
+  VIEWS[v][1]();
+  $('bar').hidden = !(v === 'relevar' && DB.salas.length);
+  if (v === 'relevar') pintarRelevar();
+}
+window.addEventListener('hashchange', render);
+$('save').onclick = guardarRel;
+async function start() {
+  try { DB = ONLINE ? await call('obtenerDatos') : demoData(); }
+  catch (err) { $('app').innerHTML = `<div class="empty">No pude leer la planilla: ${esc(err.message || err)}</div>`; return; }
+  $('status').innerHTML = ONLINE ? `<span><span class="dot"></span>Conectado a la planilla</span>${DB.url ? `<a href="${esc(DB.url)}" target="_blank" rel="noopener">Abrir planilla</a>` : ''}` : '<span><span class="dot demo"></span>Vista previa</span>';
+  render();
+}
+start();
+}
+</script>
+</body>
+</html>

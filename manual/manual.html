@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual de relevamiento de salas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday how-to for teachers
+   IDEA the app's own blue header continued into a printed instruction sheet
+   PICTURE the narrated walkthrough video, large, right under the title
+   COLOUR white ground, school blue band #1d3fa8, navy ink, amber accent for tips
+   TYPE Figtree 800 + Figtree
+   LAYOUT laptop: blue band with title, video and audio side panel; then numbered steps image beside text. phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1424);--ink:light-dark(#13213c,#e6ecfa);--muted:light-dark(#56627c,#a3b2d0);--line:light-dark(#dce3ef,#27334d);--panel:light-dark(#f3f6fc,#141e35);--blue:light-dark(#1d4ed8,#7aa2ff);--band:light-dark(#1d3fa8,#142a72);--tip:light-dark(#fdf1d2,#3a2e0f);--tipink:light-dark(#7a5200,#f4c04a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip;margin:0}
+.in{max-width:1180px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 34px);padding-bottom:34px}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;font-weight:800}
+.lead{color:#d9e3ff;margin:0 0 22px;max-width:62ch}
+.hero{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+video{width:100%;display:block;border-radius:12px;background:#000;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.side{background:rgba(255,255,255,.1);border-radius:12px;padding:18px}
+.side h2{font-size:19px;margin:0 0 6px}
+.side p{margin:0 0 12px;color:#d9e3ff;font-size:15px}
+audio{width:100%}
+.side ol{margin:12px 0 0;padding-left:20px;font-size:15px;color:#eef2ff}
+.side a{color:#fff}
+.side li{margin:2px 0}
+.side li button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.side li button:focus-visible{outline:2px solid #fff}
+main{padding-block:40px 64px}
+h2.sec{font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:48px 0 6px;font-weight:800}
+h2.sec:first-child{margin-top:0}
+.sub{color:var(--muted);margin:0 0 20px}
+.step{display:grid;grid-template-columns:3.2em minmax(0,1fr) minmax(0,1.15fr);gap:20px;padding:24px 0;border-top:1px solid var(--line);align-items:start}
+.n{font-size:30px;font-weight:800;color:var(--blue);line-height:1}
+.step h3{font-size:22px;margin:0 0 6px;line-height:1.2}
+.step p{margin:0 0 10px}
+.step ul{margin:0 0 10px;padding-left:20px}
+.step img{width:100%;border-radius:10px;border:1px solid var(--line);display:block}
+@media(max-width:820px){.step{grid-template-columns:2.4em minmax(0,1fr)}.step img{grid-column:1/-1}}
+.tip{background:var(--tip);color:var(--tipink);border-radius:10px;padding:10px 14px;font-size:15px;font-weight:600}
+.install{counter-reset:i;list-style:none;padding:0;margin:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.install li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px 14px 56px;position:relative;font-size:16px}
+.install li::before{counter-increment:i;content:counter(i);position:absolute;left:16px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:14px;color:var(--muted)}
+td.n2{text-align:right;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
+.chips span{display:inline-block;padding:2px 10px;border-radius:999px;font-size:14px;font-weight:700;margin-right:6px}
+.g{background:light-dark(#e3f5ea,#123426);color:light-dark(#157a45,#4fd08c)}.y{background:light-dark(#fdf1d2,#3a2e0f);color:light-dark(#a86f00,#f4c04a)}.r{background:light-dark(#fde3e0,#41191a);color:light-dark(#c4362b,#ff7266)}
+details{border-top:1px solid var(--line);padding:12px 0}
+summary{cursor:pointer;font-weight:700}
+details p{margin:8px 0 0}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="in">
+    <h1>Manual de relevamiento de salas</h1>
+    <p class="lead">Cómo usar la app para registrar el estado de las salas informáticas, anotar los arreglos, seguir los pendientes y sacar los reportes. Mirá el video de 2 minutos o seguí los pasos de abajo.</p>
+    <div class="hero">
+      <video id="vid" controls preload="metadata" poster="img/poster.jpg" playsinline>
+        <source src="manual-relevamiento.mp4" type="video/mp4">
+        <track id="trk" kind="subtitles" srclang="es" label="Español" default>
+      </video>
+      <aside class="side">
+        <h2>Solo audio</h2>
+        <p>La misma explicación para escuchar mientras recorrés las salas.</p>
+        <audio controls preload="none" src="manual-relevamiento.mp3"></audio>
+        <ol id="chap">
+          <li><button data-t="1">Presentación</button></li>
+          <li><button data-t="14.7">Cargar las salas</button></li>
+          <li><button data-t="25.8">Elegir sala y responsable</button></li>
+          <li><button data-t="37.6">Marcar equipos que no funcionan</button></li>
+          <li><button data-t="46.9">Marcar cada punto</button></li>
+          <li><button data-t="63.9">Puntaje y pendientes</button></li>
+          <li><button data-t="78.2">Guardar</button></li>
+          <li><button data-t="86.3">Mantenimiento</button></li>
+          <li><button data-t="102">Pendientes</button></li>
+          <li><button data-t="110">Reportes</button></li>
+        </ol>
+      </aside>
+    </div>
+  </div>
+</header>
+
+<main class="in">
+  <h2 class="sec">Paso a paso</h2>
+  <p class="sub">Tocá un título del índice de arriba para ir a esa parte del video.</p>
+
+  <div class="step"><div class="n">1</div><div><h3>Cargá tus salas</h3><p>En la pestaña <b>Salas</b> escribí la escuela, el nombre de la sala, cuántos equipos tiene, cómo están numerados y quién es el referente. Tocá <b>Guardar sala</b>.</p><p>Si la escuela y la sala ya existen, se actualizan sus datos (por ejemplo, si cambia la cantidad de equipos).</p><div class="tip">Se hace una sola vez. Con esto se llenan las listas de todas las pantallas.</div></div><img src="img/salas.jpg" alt="Pestaña Salas con el formulario para agregar una sala" loading="lazy"></div>
+
+  <div class="step"><div class="n">2</div><div><h3>Elegí la sala que vas a relevar</h3><p>En <b>Relevar</b> elegí la escuela y la sala. La fecha y la hora se completan solas y las podés cambiar. Escribí tu nombre en <b>Responsable</b>.</p><div class="tip">La app recuerda la última sala y tu nombre para la próxima vez.</div></div><img src="img/relevar.jpg" alt="Pantalla Relevar con escuela, sala, fecha, hora y responsable" loading="lazy"></div>
+
+  <div class="step"><div class="n">3</div><div><h3>Tocá los equipos que no funcionan</h3><p>Cada monitor es un equipo de la sala con su número. Tocá los que no encienden o tienen fallas: quedan rayados en rojo. Arriba se ve cuántos funcionan.</p><p>Si la sala tiene otra cantidad de equipos ese día, cambiá el número al lado de “de”.</p></div><img src="img/equipos.jpg" alt="Grilla de equipos numerados con el 4 y el 11 marcados en rojo" loading="lazy"></div>
+
+  <div class="step"><div class="n">4</div><div><h3>Marcá cada punto</h3><ul><li><b>Teclados y ratones faltantes</b>: con − y +.</li><li><b>¿Faltan teclas?</b>: Sí o No, y cuántas.</li><li><b>Internet</b>: Sí, Parcial o No.</li><li><b>Cables de poder</b> y <b>cables VGA / HDMI / DisplayPort</b>: Bueno, Regular o Malo.</li><li><b>Limpieza</b> y <b>orden de sillas y equipos</b>: Bueno, Regular o Malo.</li><li><b>Mobiliario rayado</b>: Sí o No.</li></ul><p>En <b>Observaciones</b> anotá cualquier detalle.</p></div><img src="img/checks.jpg" alt="Lista de puntos a revisar con botones Bueno, Regular y Malo" loading="lazy"></div>
+
+  <div class="step"><div class="n">5</div><div><h3>Revisá el puntaje y los pendientes</h3><p>La barra de abajo muestra el puntaje de la sala, de 0 a 100, mientras completás.</p><p class="chips"><span class="g">Bueno: 80 o más</span><span class="y">Regular: 60 a 79</span><span class="r">Crítico: menos de 60</span></p><p>Debajo de los equipos aparecen los <b>pendientes que la app propone crear</b> según lo que marcaste. Destildá los que no correspondan.</p></div><img src="img/puntaje.jpg" alt="Pendientes sugeridos con casillas y prioridad" loading="lazy"></div>
+
+  <div class="step"><div class="n">6</div><div><h3>Guardá</h3><p>Tocá <b>Guardar relevamiento</b>. Se agrega una fila en la hoja <i>Relevamiento</i> de la planilla y los pendientes tildados en la hoja <i>Pendientes</i>. Un aviso arriba confirma lo guardado.</p></div><img src="img/guardar.jpg" alt="Aviso de relevamiento guardado" loading="lazy"></div>
+
+  <div class="step"><div class="n">7</div><div><h3>Anotá lo repuesto, reparado o mejorado</h3><p>En <b>Mantenimiento</b> elegí el tipo (Reposición, Reparación o Mejora), la sala, el elemento, el número de equipo, qué se hizo, la cantidad, el costo y quién lo hizo.</p><p>Si el arreglo resuelve un pendiente, elegilo en <b>Resuelve el pendiente</b> y queda cerrado solo.</p></div><img src="img/mant.jpg" alt="Formulario de mantenimiento con tipo, elemento, descripción y costo" loading="lazy"></div>
+
+  <div class="step"><div class="n">8</div><div><h3>Seguí los pendientes</h3><p>En <b>Pendientes</b> está lo que falta hacer, con las prioridades Alta primero. Cambiá el estado de cada tarea a <b>En curso</b> o <b>Resuelto</b>. Arriba filtrás abiertos, resueltos o todos. También podés agregar uno a mano.</p></div><img src="img/pend.jpg" alt="Lista de pendientes con prioridad y estado" loading="lazy"></div>
+
+  <div class="step"><div class="n">9</div><div><h3>Sacá los reportes</h3><p>En <b>Reportes</b> elegí <b>Mes</b>, <b>Semestre</b> o <b>Año</b>. Vas a ver la cantidad de relevamientos, el puntaje promedio, el porcentaje de días sin internet, los arreglos y el gasto, el puntaje mes a mes, los problemas más frecuentes y una tabla por sala.</p><div class="tip">Para imprimir o mandar el reporte, usá la hoja «Reportes» de la planilla: tiene las mismas cifras.</div></div><img src="img/rep.jpg" alt="Reporte anual con gráfica mensual y problemas más frecuentes" loading="lazy"></div>
+
+  <h2 class="sec">Cómo se calcula el puntaje</h2>
+  <p class="sub">Cada sala parte de 100 y se descuenta así:</p>
+  <div class="scroll"><table><thead><tr><th>Problema</th><th style="text-align:right">Descuento</th></tr></thead><tbody>
+    <tr><td>Equipos que no funcionan (proporcional: 5 de 20 descuentan 7,5)</td><td class="n2">hasta 30</td></tr>
+    <tr><td>Cada teclado o ratón faltante</td><td class="n2">2 (máx. 10)</td></tr>
+    <tr><td>Teclados con teclas faltantes</td><td class="n2">5</td></tr>
+    <tr><td>Internet parcial / sin internet</td><td class="n2">7 / 15</td></tr>
+    <tr><td>Cables de poder, cables de video, limpieza y orden: Regular / Malo (cada uno)</td><td class="n2">4 / 8</td></tr>
+    <tr><td>Mobiliario rayado</td><td class="n2">3</td></tr>
+  </tbody></table></div>
+
+  <h2 class="sec">Instalar la app en tu planilla</h2>
+  <p class="sub">Se hace una vez, en unos 5 minutos.</p>
+  <ol class="install">
+    <li>Abrí la planilla <b>Relevamiento de salas informáticas</b> y entrá a <b>Extensiones &gt; Apps Script</b>.</li>
+    <li>En <b>Código.gs</b> borrá lo que haya y pegá el contenido de <b>Codigo.gs</b>.</li>
+    <li>Tocá <b>+ &gt; HTML</b>, llamalo <b>Index</b> y pegá el contenido de <b>Index.html</b>. Guardá.</li>
+    <li><b>Implementar &gt; Nueva implementación &gt; Aplicación web</b>. Ejecutar como <b>Yo</b>; acceso <b>Solo yo</b> (o cualquier cuenta de Google si cargan otros docentes).</li>
+    <li>Autorizá con tu cuenta. Si aparece “Google no verificó esta app”: <b>Configuración avanzada &gt; Ir a… (no seguro)</b>. Es tu propio script.</li>
+    <li>Copiá la URL que termina en <b>/exec</b>, abrila en el celular y agregala a la pantalla de inicio.</li>
+  </ol>
+
+  <h2 class="sec">Preguntas frecuentes</h2>
+  <details><summary>¿Puedo corregir un relevamiento ya guardado?</summary><p>Sí, directamente en la hoja <i>Relevamiento</i> de la planilla. No borres las columnas grises (Puntaje y Estado): tienen fórmulas.</p></details>
+  <details><summary>¿Pueden cargar otros docentes?</summary><p>Sí. Al implementar elegí acceso “Cualquier usuario con una cuenta de Google” y compartiles la URL de la app. Los datos se guardan en tu planilla.</p></details>
+  <details><summary>Cambié algo en el código y no se ve</summary><p>En Apps Script: <b>Implementar &gt; Administrar implementaciones</b>, lápiz, <b>Versión: Nueva versión</b> e Implementar. La URL no cambia.</p></details>
+  <details><summary>Dice “No pude leer la planilla”</summary><p>Revisá que las hojas se sigan llamando Salas, Relevamiento, Mantenimiento y Pendientes, sin cambios de nombre.</p></details>
+</main>
+
+<script type="text/plain" id="vtt">
+WEBVTT
+
+00:00:01.109 --> 00:00:13.969
+Bienvenido al manual de la app de relevamiento de salas informáticas. En este video, con datos de ejemplo, vas a ver cómo registrar el estado de una sala, anotar los arreglos, seguir los pendientes y sacar los reportes.
+
+00:00:14.674 --> 00:00:25.084
+Lo primero es cargar tus salas. En la pestaña Salas escribís la escuela, el nombre de la sala y cuántos equipos tiene. Con eso se arman las listas de todas las pantallas.
+
+00:00:25.784 --> 00:00:36.914
+Para relevar, entrá en Relevar y elegí la escuela y la sala. La fecha y la hora se completan solas. Escribí tu nombre como responsable: la próxima vez la app lo recuerda.
+
+00:00:37.614 --> 00:00:46.174
+Cada monitor es un equipo de la sala, con su número. Tocá los que no funcionan y quedan marcados en rojo. Arriba ves cuántos funcionan.
+
+00:00:46.878 --> 00:01:03.228
+Después marcás cada punto. Teclados y ratones faltantes, con los botones de más y de menos. Si faltan teclas, y cuántas. Internet, cables de poder, cables de video, limpieza, orden de sillas y equipos, y mobiliario rayado.
+
+00:01:03.932 --> 00:01:17.492
+Abajo, el puntaje de cero a cien se calcula mientras completás: verde es bueno, amarillo es regular y rojo es crítico. Debajo de los equipos aparecen los pendientes que la app propone crear. Destildá los que no quieras.
+
+00:01:18.197 --> 00:01:25.637
+Tocá Guardar relevamiento. La fila se agrega en la hoja Relevamiento de tu planilla, y los pendientes en la hoja Pendientes.
+
+00:01:26.342 --> 00:01:41.312
+Cuando se repone, se repara o se mejora algo, andá a Mantenimiento. Elegí el tipo, la sala y el elemento, y describí qué se hizo, con el costo si lo hubo. Si el arreglo resuelve un pendiente, elegilo en la lista y queda cerrado.
+
+00:01:42.014 --> 00:01:49.244
+En Pendientes está todo lo que falta hacer, ordenado por prioridad. Desde cada tarea cambiás el estado a En curso o a Resuelto.
+
+00:01:49.947 --> 00:02:02.357
+En Reportes elegís mes, semestre o año. Ves el puntaje promedio, los días sin internet, los arreglos y el gasto, la evolución mes a mes, los problemas más frecuentes y el detalle de cada sala.
+
+00:02:03.060 --> 00:02:13.920
+Un consejo: relevá cada sala al empezar o al terminar el turno. Para usar la app en el celular, guardá su enlace en la pantalla de inicio. ¡Listo, ya podés empezar!
+
+</script>
+<script>
+{
+const v = document.getElementById('vid');
+try { const t = document.getElementById('trk'); t.src = URL.createObjectURL(new Blob([document.getElementById('vtt').textContent.trim()], { type: 'text/vtt' })); t.track.mode = 'showing'; } catch (err) {}
+document.getElementById('chap').addEventListener('click', e => {
+  const b = e.target.closest('button[data-t]'); if (!b) return;
+  try { v.currentTime = +b.dataset.t; v.play().catch(() => {}); v.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (err) {}
+});
+}
+</script>
+</body>
+</html>
