@@ -1,4 +1,8 @@
 /**
+ * Relevamiento de Salas — versión 3.0.0
+ * Autor: Prof. Andrés del Valle. © 2026 Prof. Andrés del Valle. Todos los derechos reservados.
+ * Prohibida su copia, reproducción, modificación o distribución, total o parcial, sin autorización escrita del autor.
+ *
  * Relevamiento de salas informáticas — app web conectada a la planilla.
  * Pegá este archivo en Extensiones > Apps Script (como Código.gs)
  * y el archivo Index.html como un archivo HTML llamado "Index".
@@ -10,9 +14,12 @@ const HOJAS = {
   mant: 'Mantenimiento',
   pend: 'Pendientes',
   eq: 'Equipos',
-  fotos: 'Fotos'
+  fotos: 'Fotos',
+  apps: 'Aplicaciones'
 };
-const FOTOS_COLS = ['Fecha', 'Hora', 'Escuela', 'Sala', 'Equipo', 'Foto', 'Responsable'];
+const VERSION = '3.0.0';
+const FOTOS_COLS = ['Fecha', 'Hora', 'Escuela', 'Sala', 'Equipo', 'Foto', 'Responsable', 'ID archivo'];
+const APPS_COLS = ['Escuela', 'Sala', 'Aplicación', 'Versión', 'Categoría', 'Equipos', 'Observación', 'Actualizado'];
 const CARPETA_FOTOS = 'Relevamiento de salas - Fotos';
 
 /* Hoja Equipos: una fila por equipo en cada relevamiento. Se crea sola si no existe. */
@@ -42,7 +49,8 @@ function autorizarFotos() {
 function apiFunciones_() {
   return {
     obtenerDatos: obtenerDatos, guardarRelevamiento: guardarRelevamiento, guardarMantenimiento: guardarMantenimiento,
-    guardarPendiente: guardarPendiente, cambiarEstadoPendiente: cambiarEstadoPendiente, guardarSala: guardarSala
+    guardarPendiente: guardarPendiente, cambiarEstadoPendiente: cambiarEstadoPendiente, guardarSala: guardarSala,
+    guardarAplicacion: guardarAplicacion, borrarAplicacion: borrarAplicacion, obtenerFotos: obtenerFotos
   };
 }
 
@@ -164,17 +172,83 @@ function guardarFotos_(d) {
       sh.setFrozenRows(1); sh.getRange('A:A').setNumberFormat('dd/mm/yyyy'); sh.getRange('B:B').setNumberFormat('@');
       sh.setColumnWidths(1, FOTOS_COLS.length, 120);
     }
+    if (sh.getRange(1, 8).getValue() === '') sh.getRange(1, 8).setValue('ID archivo').setFontWeight('bold').setBackground('#1d3fa8').setFontColor('#ffffff');
     const filas = fotos.map((f, i) => {
       const nombre = [d.fecha, String(d.hora || '').replace(':', '.'), d.escuela, d.sala, f.equipo ? 'equipo ' + f.equipo : 'sala', i + 1].join(' - ') + '.jpg';
       const archivo = carpeta.createFile(Utilities.newBlob(Utilities.base64Decode(String(f.data || '')), 'image/jpeg', nombre));
       return [aFecha_(d.fecha), d.hora || '', d.escuela, d.sala, f.equipo ? Number(f.equipo) : 'Sala',
-        '=HYPERLINK("' + archivo.getUrl() + '","Ver foto")', d.responsable || ''];
+        '=HYPERLINK("' + archivo.getUrl() + '","Ver foto")', d.responsable || '', archivo.getId()];
     });
     sh.getRange(sh.getLastRow() + 1, 1, filas.length, FOTOS_COLS.length).setValues(filas);
     return '';
   } catch (err) {
     return 'El relevamiento se guardó, pero las fotos no: ' + (err && err.message || err) + '. Abrí Apps Script y autorizá el acceso a Drive.';
   }
+}
+
+/** Fotos guardadas (las más recientes primero), con una miniatura para mostrarlas en la app. */
+function obtenerFotos(f) {
+  f = f || {};
+  const sh = SpreadsheetApp.getActive().getSheetByName(HOJAS.fotos);
+  if (!sh || sh.getLastRow() < 2) return [];
+  const n = sh.getLastRow() - 1, cols = Math.max(8, Math.min(sh.getLastColumn(), 8));
+  const vals = sh.getRange(2, 1, n, cols).getValues(), forms = sh.getRange(2, 6, n, 1).getFormulas();
+  const out = [];
+  for (let i = vals.length - 1; i >= 0 && out.length < 40; i--) {
+    const v = vals[i];
+    if (f.escuela && String(v[2]) !== f.escuela) continue;
+    if (f.sala && String(v[3]) !== f.sala) continue;
+    const url = (String(forms[i][0]).match(/HYPERLINK\("([^"]+)"/i) || [])[1] || '';
+    const id = String(v[7] || '') || (url.match(/\/d\/([\w-]+)/) || url.match(/id=([\w-]+)/) || [])[1] || '';
+    let thumb = '';
+    try { const t = id && DriveApp.getFileById(id).getThumbnail(); if (t) thumb = 'data:' + (t.getContentType() || 'image/png') + ';base64,' + Utilities.base64Encode(t.getBytes()); } catch (e) {}
+    out.push({ fecha: fecha_(v[0]), hora: hora_(v[1]), escuela: String(v[2]), sala: String(v[3]), equipo: String(v[4]), url: url || (id ? 'https://drive.google.com/file/d/' + id + '/view' : ''), thumb: thumb });
+  }
+  return out;
+}
+
+/* ---------- Aplicaciones instaladas por sala ---------- */
+function hojaApps_() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(HOJAS.apps);
+  if (!sh) {
+    sh = ss.insertSheet(HOJAS.apps);
+    sh.getRange(1, 1, 1, APPS_COLS.length).setValues([APPS_COLS]).setFontWeight('bold').setBackground('#1d3fa8').setFontColor('#ffffff');
+    sh.setFrozenRows(1); sh.getRange('H:H').setNumberFormat('dd/mm/yyyy'); sh.setColumnWidths(1, APPS_COLS.length, 130); sh.setColumnWidth(7, 260);
+  }
+  return sh;
+}
+function aplicaciones_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName(HOJAS.apps);
+  if (!sh) return [];
+  return filas_(sh, APPS_COLS.length, 2).map(x => ({
+    fila: x.fila, escuela: String(x.v[0]), sala: String(x.v[1]), nombre: String(x.v[2]), version: String(x.v[3] || ''),
+    categoria: String(x.v[4] || 'Otra'), equipos: String(x.v[5] || ''), obs: String(x.v[6] || ''), fecha: fecha_(x.v[7])
+  }));
+}
+function guardarAplicacion(d) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = hojaApps_();
+    const nombre = String(d.nombre || '').trim();
+    if (!nombre) throw new Error('Falta el nombre de la aplicación');
+    const lista = filas_(sh, APPS_COLS.length, 2);
+    let fila = null;
+    if (d.fila) { const x = lista.find(r => r.fila === Number(d.fila)); if (x && String(x.v[0]) === d.escuela && String(x.v[1]) === d.sala) fila = x.fila; }
+    if (!fila) { const x = lista.find(r => String(r.v[0]) === d.escuela && String(r.v[1]) === d.sala && String(r.v[2]).toLowerCase() === nombre.toLowerCase()); if (x) fila = x.fila; }
+    if (!fila) fila = filaLibre_(sh, 2);
+    sh.getRange(fila, 1, 1, APPS_COLS.length).setValues([[d.escuela, d.sala, nombre, d.version || '', d.categoria || 'Otra', d.equipos || '', d.obs || '', aFecha_(d.fecha)]]);
+    return obtenerDatos();
+  } finally { lock.releaseLock(); }
+}
+function borrarAplicacion(fila) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = hojaApps_();
+    fila = Number(fila);
+    if (fila >= 2 && fila <= sh.getLastRow()) sh.deleteRow(fila);
+    return obtenerDatos();
+  } finally { lock.releaseLock(); }
 }
 
 /** Filas de la hoja Equipos con algún problema u observación (el resto es "todo bien" y no hace falta mandarlo). */
@@ -223,7 +297,9 @@ function obtenerDatos() {
       responsable: String(v[7] || ''), resuelto: fecha_(v[8])
     };
   });
-  return { salas: salas, rel: rel, mant: mant, pend: pend, eq: equiposConFallas_(), url: SpreadsheetApp.getActive().getUrl(), appUrl: ScriptApp.getService().getUrl() };
+  const carpeta = PropertiesService.getScriptProperties().getProperty('CARPETA_FOTOS');
+  return { salas: salas, rel: rel, mant: mant, pend: pend, eq: equiposConFallas_(), apps: aplicaciones_(), version: VERSION,
+    fotosCarpeta: carpeta ? 'https://drive.google.com/drive/folders/' + carpeta : '', url: SpreadsheetApp.getActive().getUrl(), appUrl: ScriptApp.getService().getUrl() };
 }
 
 function guardarRelevamiento(d) {

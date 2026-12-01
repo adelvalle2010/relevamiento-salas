@@ -32,7 +32,11 @@ Atajo para compartir con otro docente: `https://…/app-web/Index.html#conectar=
 - **Fotos y voz**: en Relevar podés tocar *Dictar* y hablar, o *Sacar foto*. Para que las fotos se guarden en Drive, ejecutá una vez la función `autorizarFotos` desde el editor de Apps Script (elegila arriba y tocá *Ejecutar*) y aceptá los permisos.
 - **QR**: en Salas, *Ver QR*. Lleva el docente y abre en el celular la vista de esa sala.
 - **Mantenimiento**: lo repuesto, reparado o mejorado. Puede cerrar un pendiente.
-- **Reportes**: mes, semestre o año, por sala.
+- **Reportes**: semana, mes, semestre o año, por sala. *Imprimir* abre el reporte en formato A4 (elegí *Guardar como PDF* si lo querés en archivo).
+- **Pendientes**: botones *Excel* (descarga CSV que abre Excel o Sheets) y *PDF*.
+- **Aplicaciones**: programas instalados por sala; se guardan en la hoja *Aplicaciones* (se crea sola).
+- **Fotos**: galería de las fotos guardadas en Drive. Si no aparece ninguna, falta ejecutar `autorizarFotos`.
+- **Salas > Para imprimir**: horarios, numeración y reglamento de cada sala.
 
 ## Si cambiás el código más adelante
 **Implementar > Administrar implementaciones >** lápiz **> Versión: Nueva versión > Implementar**. La URL no cambia.
