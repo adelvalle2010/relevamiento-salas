@@ -10,6 +10,10 @@ https://adelvalle2010.github.io/relevamiento-salas/ : vista previa de la app con
 - Relevamiento por equipo: en la app se toca cada equipo y se marca si enciende, monitor, teclado (y teclas faltantes), ratón, internet, cable de poder y cable de video, con una observación. Se guarda en la hoja **Equipos** (una fila por equipo en cada relevamiento; la app la crea sola la primera vez). Los totales de la sala en *Relevamiento* se calculan desde los equipos, así que la hoja Reportes sigue igual.
 - Desde el celular: el QR de cada sala lleva escuela, sala y docente, y abre una vista solo para relevar esa sala. Se puede dictar por voz (“equipo 5 no enciende”, “limpieza regular”) y sacar fotos de la sala o de cada equipo. Las fotos van a la carpeta de Drive «Relevamiento de salas - Fotos» y quedan enlazadas en la hoja **Fotos**. La primera vez hay que autorizar el acceso a Drive (en Apps Script, ejecutar la función `autorizarFotos`).
 - El QR generado desde la app de Apps Script abre la página pública (`PAGINA_PUBLICA` en `Index.html`), donde funcionan el micrófono y la cámara, y la conecta sola con la planilla. Si la dejás vacía, el QR abre la app de Apps Script.
+- Pestaña **Fotos**: muestra las fotos guardadas en Drive (miniaturas traídas desde tu Drive) con enlace a cada archivo y a la carpeta.
+- Pestaña **Aplicaciones**: registra los programas instalados en cada sala (versión, categoría, en qué equipos, observación). Se guarda en la hoja **Aplicaciones** (se crea sola). Se puede imprimir o exportar a Excel.
+- **Reportes** por semana, mes, semestre o año, con botón *Imprimir* (formato A4 claro, sirve para guardar como PDF). **Pendientes** se exporta a Excel (CSV) o PDF.
+- En **Salas** cada sala tiene enlaces al material para imprimir (horarios, numeración de equipos y reglamento, en `imprimibles/`) con sus datos ya cargados.
 - La app web es un proyecto de Google Apps Script vinculado a esa planilla: lee y escribe directamente en sus hojas.
 
 ## Carpetas
@@ -30,3 +34,6 @@ Subí `manual/manual-relevamiento.mp4` y `manual/manual-relevamiento.mp3` a Goog
 ## Crear tu propia copia
 1. Subí `planilla/Relevamiento de salas informaticas.xlsx` a Google Drive y abrilo como Hoja de cálculo de Google (o generalo con `python herramientas/generar_planilla.py salida.xlsx`).
 2. Seguí `app-web/INSTALAR.md`.
+
+## Versión y derechos
+Versión 3.0.0. Autor: Prof. Andrés del Valle. © 2026. Todos los derechos reservados: prohibida su copia, reproducción, modificación o distribución, total o parcial, sin autorización escrita del autor. Ver `LICENSE`.
