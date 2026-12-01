@@ -37,12 +37,30 @@
     arrow: '<path d="M7 17 17 7M8 7h9v9"/>',
     scissors: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M8.1 15.9 20 4"/>',
     back: '<path d="M15 18l-6-6 6-6"/>',
-    reset: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'
+    reset: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+    auto: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
+    grip: '<g fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></g>',
+    up: '<path d="m6 15 6-6 6 6"/>',
+    down: '<path d="m6 9 6 6 6-6"/>',
+    palette: '<path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.7-.9 1.4-1.9-.3-1 .4-2.1 1.5-2.1H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/>',
+    ext: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+    minus: '<path d="M5 12h14"/>',
+    sort: '<path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/>'
   };
   const icon = (n) => P(ICON[n] || '');
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+
+  // Modo claro / oscuro de la pantalla: auto (sistema), claro u oscuro
+  const TK = 'relev.imp.tema', TEMAS = ['auto', 'light', 'dark'];
+  let tema = 'auto';
+  try { tema = localStorage.getItem(TK) || 'auto'; } catch (e) {}
+  const aplicarTema = () => { if (tema === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', tema); };
+  aplicarTema();
+  const temaInfo = () => ({ auto: ['auto', 'Modo automático (según el sistema)'], light: ['sun', 'Modo claro'], dark: ['moon', 'Modo oscuro'] })[tema];
 
   const K = 'relev.imp';
   const base = { escuela: '', sala: '', docentes: '', anio: String(new Date().getFullYear()), turno: '', equipos: 20, logo: '' };
@@ -83,7 +101,7 @@
     const t = iniciales(S.escuela);
     const fs = t.length > 3 ? 30 : t.length > 2 ? 36 : 44;
     return `<svg viewBox="0 0 100 100" width="100%" height="100%" role="img" aria-label="Logo del centro educativo">
-      <rect x="3" y="3" width="94" height="94" rx="16" fill="#012624"/>
+      <rect x="3" y="3" width="94" height="94" rx="16" fill="#012624" stroke="#00827c" stroke-width="2"/>
       <rect x="3" y="78" width="94" height="19" rx="0" fill="#003734"/><rect x="3" y="78" width="94" height="3" fill="#00827c"/>
       <text x="50" y="${58 + (44 - fs) / 4}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="500" font-size="${fs}" letter-spacing="-1.5" fill="#edfffe">${esc(t)}</text>
     </svg>`;
@@ -119,6 +137,7 @@
     return `<header class="bar"><div class="in">
       <a class="brand" href="index.html"><span class="mk">${icon('printer')}</span><span><small>Relevamiento de salas</small>Imprimibles de la sala</span></a>
       <nav class="tabs" aria-label="Imprimibles">${PAGINAS.map(([id, t, i]) => `<a href="${id}.html"${id === actual ? ' aria-current="page"' : ''}>${icon(i)}${t}</a>`).join('')}</nav>
+      <button class="tema" type="button" id="tema" title="${temaInfo()[1]}" aria-label="${temaInfo()[1]}">${icon(temaInfo()[0])}</button>
       <button class="btn pri" type="button" id="imprimir">${icon('printer')}Imprimir</button>
     </div></header>`;
   }
@@ -194,9 +213,58 @@
     $('#c-logo').addEventListener('change', (e) => { leerLogo(e.target.files[0]); e.target.value = ''; });
     $('#c-logo-x').addEventListener('click', () => { S.logo = ''; guardar(); pintarComun(); $('#c-logo-x').hidden = true; if (IMP.onCambio) IMP.onCambio('logo'); });
     $('#imprimir').addEventListener('click', () => window.print());
+    $('#tema').addEventListener('click', (e) => {
+      tema = TEMAS[(TEMAS.indexOf(tema) + 1) % 3]; aplicarTema();
+      try { localStorage.setItem(TK, tema); } catch (er) {}
+      const b = e.currentTarget, [ic, t] = temaInfo(); b.innerHTML = icon(ic); b.title = t; b.setAttribute('aria-label', t); aviso(t + '.');
+    });
+    zoomBarra();
     if (q.toString()) guardar();
     salasDePlanilla();
   }
 
-  window.IMP = { S, icon, esc, $, $$, guardar, aviso, docentes, logoHTML, cabecera, pintarComun, init, iniciales, onCambio: null };
+  // Zoom de la vista previa (la impresión siempre sale al 100 %)
+  let Z = null;
+  function zoomBarra() {
+    const pv = $('#hojas'); if (!pv) return;
+    const el = document.createElement('div'); el.className = 'zoom'; el.setAttribute('role', 'toolbar'); el.setAttribute('aria-label', 'Zoom de la vista previa');
+    el.innerHTML = `<button type="button" data-z="-" aria-label="Alejar">${icon('minus')}</button><output aria-live="polite"></output><button type="button" data-z="+" aria-label="Acercar">${icon('plus')}</button><button type="button" data-z="fit" title="Ajustar al ancho">AJUSTAR</button>`;
+    document.body.appendChild(el);
+    const ajustar = () => { const w = pv.clientWidth - 32; return Math.max(.3, Math.min(1.5, w / (210 * 96 / 25.4))); };
+    const poner = (z) => { Z = Math.round(z * 100) / 100; pv.style.setProperty('--z', Z); el.querySelector('output').textContent = Math.round(Z * 100) + ' %'; };
+    el.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.z; poner(k === 'fit' ? ajustar() : Math.max(.3, Math.min(2, (Z || 1) + (k === '+' ? .1 : -.1)))); });
+    poner(Math.min(1, ajustar()));
+  }
+
+  // Arrastrar y soltar con el mouse o con el dedo (Pointer Events).
+  // opt: { cont, asa (selector del agarre), item (selector de destino), etiqueta(el), soltar(origen, destino) }
+  function arrastrar(opt) {
+    opt.cont.addEventListener('pointerdown', (e) => {
+      const asa = e.target.closest(opt.asa); if (!asa || e.button > 0) return;
+      const origen = asa.closest(opt.item); if (!origen) return;
+      e.preventDefault();
+      const g = document.createElement('div'); g.className = 'fantasma'; g.textContent = opt.etiqueta ? opt.etiqueta(origen) : 'Mover';
+      document.body.appendChild(g); document.body.classList.add('arrastrando');
+      let dest = null, raf = 0, vy = 0;
+      const mover = (x, y) => {
+        g.style.left = x + 'px'; g.style.top = y + 'px';
+        const el = document.elementFromPoint(x, y), d = el && el.closest(opt.item);
+        const ok = d && d !== origen && opt.cont.contains(d) ? d : null;
+        if (ok !== dest) { if (dest) dest.classList.remove('destino'); dest = ok; if (dest) dest.classList.add('destino'); }
+        vy = y < 60 ? -12 : y > innerHeight - 60 ? 12 : 0;
+        if (vy && !raf) { const paso = () => { if (!vy) { raf = 0; return; } const sc = origen.closest('.panel') && getComputedStyle(origen.closest('.panel')).overflowY === 'auto' ? origen.closest('.panel') : null; (sc || window).scrollBy(0, vy); raf = requestAnimationFrame(paso); }; raf = requestAnimationFrame(paso); }
+      };
+      mover(e.clientX, e.clientY);
+      const mv = (ev) => mover(ev.clientX, ev.clientY);
+      const fin = (ev) => {
+        removeEventListener('pointermove', mv); removeEventListener('pointerup', fin); removeEventListener('pointercancel', fin);
+        vy = 0; g.remove(); document.body.classList.remove('arrastrando');
+        if (dest) dest.classList.remove('destino');
+        if (ev.type === 'pointerup' && dest) opt.soltar(origen, dest);
+      };
+      addEventListener('pointermove', mv); addEventListener('pointerup', fin); addEventListener('pointercancel', fin);
+    });
+  }
+
+  window.IMP = { S, icon, esc, $, $$, guardar, aviso, docentes, logoHTML, cabecera, pintarComun, init, iniciales, arrastrar, onCambio: null };
 })();

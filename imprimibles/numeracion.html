@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="comun.css">
 <style>
-.hoja.et{padding:9mm 8mm 8mm}
+.hoja.etiq{padding:9mm 8mm 8mm}
 .cap{display:flex;justify-content:space-between;align-items:center;font-size:7pt;letter-spacing:.14em;text-transform:uppercase;color:var(--slate);height:6mm;margin-bottom:1.5mm}
 .cap .s{display:inline-flex;align-items:center;gap:1.5mm}
 .cap .ico{font-size:9pt}
@@ -123,7 +123,7 @@
     for (let p = 0; p < pags; p++) {
       const parte = ls.slice(p * por, p * por + por);
       while (parte.length < por) parte.push(null);
-      html += `<article class="hoja et">
+      html += `<article class="hoja etiq">
         <div class="cap"><span class="s">${icon('scissors')} Recortar por las líneas punteadas</span><span><span data-c="pie"></span> · Hoja ${p + 1} de ${pags}</span></div>
         <div class="gr${N.corte ? ' corte' : ''}" style="--c:${c};--r:${r};--pad:${N.tam === 'xs' ? 1.4 : 2.2}mm">${parte.map((e) => (e ? et(e) : '<div class="cl vac"></div>')).join('')}</div>
       </article>`;

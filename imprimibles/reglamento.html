@@ -13,7 +13,7 @@
 .picts{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin-bottom:3.5mm}
 .pict{display:flex;align-items:center;gap:2.5mm;background:var(--mist);border-radius:3mm;padding:2mm 3mm}
 .pict .ic{width:10mm;height:10mm;border-radius:2mm;background:var(--kelp);color:#fff;display:grid;place-items:center;font-size:15pt;flex:none}
-.pict.no .ic{background:#fff;color:#b9503f;box-shadow:inset 0 0 0 .5mm #b9503f}
+.pict.no .ic{background:var(--paper);color:#b9503f;box-shadow:inset 0 0 0 .5mm #b9503f}
 .pict b{font-weight:500;font-size:.98em;line-height:1.2;color:var(--abyss)}
 .secs{display:grid;grid-template-columns:1fr 1fr;gap:2.6mm;align-content:start}
 .sec{border:.3mm solid var(--line);border-radius:3.5mm;padding:2.6mm 3.4mm 2mm;break-inside:avoid}
@@ -22,7 +22,7 @@
 .sec h3 .ic{width:8mm;height:8mm;border-radius:2mm;background:var(--kelp);color:var(--aqua);display:grid;place-items:center;font-size:12pt}
 .sec h3 .n{font-size:.62em;letter-spacing:.14em;color:var(--teal);font-weight:500}
 .sec ul{list-style:none;margin:0;padding:0}
-.sec li{display:grid;grid-template-columns:3.6mm minmax(0,1fr);gap:1.4mm;position:relative;align-items:start;padding:.75mm 0;line-height:1.35;border-top:.2mm solid #edf3f2}
+.sec li{display:grid;grid-template-columns:3.6mm minmax(0,1fr);gap:1.4mm;position:relative;align-items:start;padding:.75mm 0;line-height:1.35;border-top:.2mm solid color-mix(in srgb,var(--line) 55%,var(--paper))}
 .sec li:first-child{border-top:0}
 .sec li .b{color:var(--teal);font-size:1em;margin-top:.25em}
 .sec li .del{position:absolute;right:-2.4mm;top:.5mm;border:0;background:#fff;color:var(--slate);cursor:pointer;width:5mm;height:5mm;display:grid;place-items:center;border-radius:1mm;opacity:0;font-size:8pt}
@@ -49,6 +49,11 @@
       <div id="r-secs"></div>
     </section>
     <section class="grp"><h2>Hoja</h2>
+      <div class="fld" style="margin-bottom:4px">Estilo de la hoja</div>
+      <div class="seg" role="radiogroup" aria-label="Estilo de la hoja">
+        <label><input type="radio" name="hoja" value="clara"><span>Clara (ahorra tinta)</span></label>
+        <label><input type="radio" name="hoja" value="oscura"><span>Oscura</span></label>
+      </div>
       <label class="chkl"><input type="checkbox" id="r-picts"> Pictogramas destacados arriba</label>
       <label class="chkl"><input type="checkbox" id="r-firmas"> Espacio para firmas</label>
       <div class="fld" style="margin-bottom:4px">Tamaño de letra</div>
@@ -95,6 +100,7 @@
   $('#r-picts').checked = R().picts !== false; $('#r-firmas').checked = R().firmas !== false;
   $('#r-picts').addEventListener('change', (e) => { R().picts = e.target.checked; guardar(); hoja(); });
   $('#r-firmas').addEventListener('change', (e) => { R().firmas = e.target.checked; guardar(); hoja(); });
+  $$('input[name=hoja]').forEach((r) => { r.checked = r.value === (R().hoja || 'clara'); r.addEventListener('change', () => { R().hoja = r.value; guardar(); hoja(); }); });
   $$('input[name=fs]').forEach((r) => { r.checked = r.value === (R().fs || '8'); r.addEventListener('change', () => { R().fs = r.value; guardar(); hoja(); }); });
   $('#r-reset').addEventListener('click', () => { if (!confirm('¿Volver al texto original? Se pierden los cambios del reglamento.')) return; S.r = original(); guardar(); location.reload(); });
 
@@ -109,7 +115,7 @@
       <button class="add no-print" type="button">+ Agregar norma</button>
     </section>`).join('');
     $('#hojas').innerHTML = `<div class="zoom-note">Vista previa · A4 vertical</div>
-    <article class="hoja rg" style="--fs:${r.fs || 8}pt">
+    <article class="hoja rg${r.hoja === 'oscura' ? ' oscura' : ''}" style="--fs:${r.fs || 8}pt">
       ${IMP.cabecera()}
       <h1 class="tit" contenteditable="true" data-k="titulo">${esc(r.titulo)}</h1>
       <p class="intro" contenteditable="true" data-k="intro">${esc(r.intro)}</p>
