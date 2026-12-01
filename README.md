@@ -16,6 +16,7 @@ https://adelvalle2010.github.io/relevamiento-salas/ : vista previa de la app con
 - `app-web/`: código de la app. `Codigo.gs` e `Index.html` son los dos archivos del proyecto Apps Script. `INSTALAR.md` explica cómo instalarla en una planilla nueva. Si abrís Index.html directo en el navegador, funciona en modo de vista previa con datos de ejemplo.
 - `planilla/`: copia en Excel de la planilla original, vacía, con hojas, desplegables, fórmulas y reportes.
 - `manual/`: manual de usuario (`manual.html`, abrir en el navegador), video narrado, audio, subtítulos, capturas y guion de la narración.
+- `imprimibles/`: hojas A4 para imprimir: horarios de los asistentes de laboratorio (`horarios.html`), numeración de equipos con el logo del centro para recortar y pegar (`numeracion.html`) y reglamento de la sala (`reglamento.html`). Se completan en el navegador (los datos quedan solo en ese navegador) y se pueden precargar con `?escuela=&sala=&docentes=&equipos=`; si la app está conectada a la planilla, ofrecen elegir la sala.
 - `herramientas/`: script en Python (openpyxl) que genera la planilla desde cero.
 
 ## Para actualizar la app

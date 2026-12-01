@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numeración de equipos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun.css">
+<style>
+.hoja.et{padding:9mm 8mm 8mm}
+.cap{display:flex;justify-content:space-between;align-items:center;font-size:7pt;letter-spacing:.14em;text-transform:uppercase;color:var(--slate);height:6mm;margin-bottom:1.5mm}
+.cap .s{display:inline-flex;align-items:center;gap:1.5mm}
+.cap .ico{font-size:9pt}
+.gr{flex:1;display:grid;grid-template-columns:repeat(var(--c),1fr);grid-template-rows:repeat(var(--r),1fr)}
+.gr.corte .cl:not(.vac){outline:.25mm dashed #b9c9c7;outline-offset:-.125mm}
+.cl{padding:var(--pad,2.2mm);container-type:size;display:flex}
+.cl.vac{visibility:hidden}
+.et{flex:1;border-radius:3mm;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;position:relative}
+.et .tp{display:flex;align-items:center;gap:3cqw;padding:5cqh 6cqw 0;height:24cqh}
+.et .lg{height:17cqh;width:17cqh;flex:none;display:grid;place-items:center}
+.et .lg img,.et .lg svg{max-width:100%;max-height:100%;object-fit:contain}
+.et .es{font-size:min(6.6cqh,5.2cqw);letter-spacing:.12em;text-transform:uppercase;font-weight:500;line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.et .nm{display:flex;align-items:center;justify-content:center;gap:2cqw;font-weight:500;line-height:.9;letter-spacing:-.05em;font-variant-numeric:tabular-nums;font-size:min(50cqh,44cqw);padding:0 4cqw}
+.et .nm.tx{font-size:min(22cqh,14cqw);letter-spacing:-.03em;text-align:center}
+.et .nm .pf{font-size:.22em;letter-spacing:.14em;text-transform:uppercase;align-self:flex-start;margin-top:.55em;font-weight:500}
+.et .bt{height:17cqh;display:flex;align-items:center;justify-content:space-between;gap:3cqw;padding:0 6cqw;font-size:min(6.2cqh,4.6cqw);letter-spacing:.12em;text-transform:uppercase;font-weight:500;white-space:nowrap;overflow:hidden;letter-spacing:.08em}
+.et .bt span{overflow:hidden;text-overflow:ellipsis}
+.et .bt span:first-child:not(:last-child){flex:none;max-width:55%}
+.et .bt::before{content:"";position:absolute;left:0;right:0;bottom:17cqh;height:1.4cqh;background:var(--grad)}
+/* claro */
+.et.claro{background:#fff;border:.35mm solid #c9d9d7;color:var(--abyss)}
+.et.claro .es{color:var(--teal)}
+.et.claro .pf{color:var(--teal)}
+.et.claro .bt{background:var(--kelp);color:#fff}
+/* oscuro */
+.et.oscuro{background:var(--abyss);color:#fff}
+.et.oscuro .es{color:var(--silver)}
+.et.oscuro .pf{color:var(--aqua)}
+.et.oscuro .nm{color:#fff}
+.et.oscuro .bt{background:var(--deep);color:var(--mist)}
+.et.oscuro .lg{background:#fff;border-radius:1.2mm;padding:.8mm}
+.et.oscuro .lg.mono{background:none;padding:0}
+/* sin cabecera (formato chico) */
+.et.min .tp{height:20cqh;padding-top:4cqh}
+.et.min .es{display:none}
+</style>
+</head>
+<body>
+<div class="lay">
+  <aside class="panel" id="panel">
+    <section class="grp"><h2>Números</h2>
+      <div class="row3">
+        <label class="fld">Desde<input id="n-desde" type="number" min="0" max="999"></label>
+        <label class="fld">Hasta<input id="n-hasta" type="number" min="0" max="999"></label>
+        <label class="fld">Copias<select id="n-copias"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+      </div>
+      <p class="hint">Con 2 o 3 copias podés pegar el mismo número en el monitor, el gabinete y el teclado.</p>
+      <div class="row2">
+        <label class="fld">Prefijo<input id="n-prefijo" placeholder="PC, Equipo, N.º"></label>
+        <label class="fld">Leyenda inferior<input id="n-leyenda" placeholder="Cuidemos los equipos"></label>
+      </div>
+      <label class="chkl"><input type="checkbox" id="n-ceros"> Usar dos dígitos (01, 02, 03…)</label>
+      <label class="fld">Etiquetas extra (una por línea)<textarea id="n-extra" placeholder="Docente&#10;Servidor&#10;Impresora"></textarea></label>
+    </section>
+    <section class="grp"><h2>Formato</h2>
+      <div class="fld" style="margin-bottom:4px">Tamaño de cada etiqueta</div>
+      <div class="seg" id="n-tam" role="radiogroup" aria-label="Tamaño">
+        <label><input type="radio" name="tam" value="g"><span>Grande<br><small>8 por hoja</small></span></label>
+        <label><input type="radio" name="tam" value="m"><span>Mediana<br><small>18 por hoja</small></span></label>
+        <label><input type="radio" name="tam" value="c"><span>Chica<br><small>32 por hoja</small></span></label>
+        <label><input type="radio" name="tam" value="xs"><span>Mini<br><small>55 por hoja</small></span></label>
+      </div>
+      <div class="fld" style="margin-bottom:4px">Estilo</div>
+      <div class="seg" id="n-estilo" role="radiogroup" aria-label="Estilo">
+        <label><input type="radio" name="estilo" value="claro"><span>Claro (ahorra tinta)</span></label>
+        <label><input type="radio" name="estilo" value="oscuro"><span>Oscuro</span></label>
+      </div>
+      <label class="chkl"><input type="checkbox" id="n-corte"> Líneas de corte punteadas</label>
+      <label class="chkl"><input type="checkbox" id="n-sala"> Mostrar la sala en la franja inferior</label>
+      <p class="hint">Para que duren, imprimí en papel autoadhesivo o forralas con cinta transparente. Al imprimir, elegí tamaño A4 y escala 100 %.</p>
+    </section>
+  </aside>
+  <main class="preview" id="hojas"></main>
+</div>
+<script src="comun.js"></script>
+<script>
+(function () {
+  const { S, esc, $, $$, guardar, icon } = IMP;
+  const TAM = { g: [2, 4], m: [3, 6], c: [4, 8], xs: [5, 11] };
+  if (!S.n) S.n = { desde: 1, hasta: S.equipos || 20, copias: 1, prefijo: 'PC', leyenda: 'Cuidemos los equipos', ceros: true, extra: 'Docente', tam: 'm', estilo: 'claro', corte: true, sala: true };
+  const N = S.n;
+  // si vino ?equipos= en la URL, la numeración arranca de 1 a N
+  if (new URLSearchParams(location.search).get('equipos')) { N.desde = 1; N.hasta = S.equipos; }
+
+  const campos = { desde: '#n-desde', hasta: '#n-hasta', copias: '#n-copias', prefijo: '#n-prefijo', leyenda: '#n-leyenda', extra: '#n-extra' };
+  Object.entries(campos).forEach(([k, sel]) => { $(sel).value = N[k]; $(sel).addEventListener('input', (e) => { N[k] = e.target.value; guardar(); hojas(); }); });
+  [['ceros', '#n-ceros'], ['corte', '#n-corte'], ['sala', '#n-sala']].forEach(([k, sel]) => { $(sel).checked = !!N[k]; $(sel).addEventListener('change', (e) => { N[k] = e.target.checked; guardar(); hojas(); }); });
+  ['tam', 'estilo'].forEach((k) => {
+    $$(`input[name=${k}]`).forEach((r) => { r.checked = r.value === N[k]; r.addEventListener('change', () => { N[k] = r.value; guardar(); hojas(); }); });
+  });
+
+  function etiquetas() {
+    const a = Math.max(0, parseInt(N.desde, 10) || 0), b = Math.min(999, parseInt(N.hasta, 10) || 0);
+    const cp = Math.max(1, Math.min(3, +N.copias || 1)), out = [];
+    for (let i = a; i <= b && out.length < 999; i++) for (let c = 0; c < cp; c++) out.push({ n: N.ceros && i < 10 ? '0' + i : String(i) });
+    String(N.extra || '').split('\n').map((x) => x.trim()).filter(Boolean).forEach((t) => { for (let c = 0; c < cp; c++) out.push({ t }); });
+    return out;
+  }
+  function et(e) {
+    const mono = !S.logo, chico = N.tam === 'xs';
+    const pie = [N.sala && S.sala, N.leyenda].filter(Boolean).slice(0, chico || N.tam === 'c' ? 1 : 2);
+    return `<div class="cl"><div class="et ${N.estilo}${chico ? ' min' : ''}">
+      <div class="tp"><span class="lg${mono ? ' mono' : ''}" data-c="logo">${IMP.logoHTML()}</span><span class="es" data-c="escuela">${esc(S.escuela || 'Centro educativo')}</span></div>
+      ${e.t ? `<div class="nm tx">${esc(e.t)}</div>` : `<div class="nm">${N.prefijo ? `<span class="pf">${esc(N.prefijo)}</span>` : ''}${esc(e.n)}</div>`}
+      <div class="bt">${pie.length ? `<span>${esc(pie[0])}</span>${pie[1] ? `<span>${esc(pie[1])}</span>` : ''}` : '<span></span>'}</div>
+    </div></div>`;
+  }
+  function hojas() {
+    const [c, r] = TAM[N.tam] || TAM.m, por = c * r, ls = etiquetas();
+    const pags = Math.max(1, Math.ceil(ls.length / por));
+    let html = `<div class="zoom-note">Vista previa · ${ls.length} etiqueta${ls.length === 1 ? '' : 's'} · ${pags} hoja${pags === 1 ? '' : 's'} A4</div>`;
+    for (let p = 0; p < pags; p++) {
+      const parte = ls.slice(p * por, p * por + por);
+      while (parte.length < por) parte.push(null);
+      html += `<article class="hoja et">
+        <div class="cap"><span class="s">${icon('scissors')} Recortar por las líneas punteadas</span><span><span data-c="pie"></span> · Hoja ${p + 1} de ${pags}</span></div>
+        <div class="gr${N.corte ? ' corte' : ''}" style="--c:${c};--r:${r};--pad:${N.tam === 'xs' ? 1.4 : 2.2}mm">${parte.map((e) => (e ? et(e) : '<div class="cl vac"></div>')).join('')}</div>
+      </article>`;
+    }
+    $('#hojas').innerHTML = html;
+    IMP.pintarComun();
+  }
+  IMP.init({ pagina: 'numeracion', titulo: 'Numeración de equipos', desc: 'Etiquetas con el número de cada equipo y el logo del centro, para recortar y pegar en monitores, gabinetes y teclados.' });
+  IMP.onCambio = (k) => { if (k === 'planilla' && new URLSearchParams(location.search).get('equipos') == null) { N.desde = 1; N.hasta = S.equipos; $('#n-desde').value = 1; $('#n-hasta').value = S.equipos; guardar(); } hojas(); };
+  hojas();
+})();
+</script>
+</body>
+</html>
