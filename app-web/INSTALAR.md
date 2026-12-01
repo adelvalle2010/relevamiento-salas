@@ -29,6 +29,8 @@ Atajo para compartir con otro docente: `https://…/app-web/Index.html#conectar=
 ## Uso
 - **Salas**: cargá primero cada escuela y sala con su cantidad de equipos.
 - **Relevar**: elegís la sala, tocás cada equipo y marcás enciende, monitor, teclado, ratón, internet y cables; después el estado general de la sala. Al guardar se agrega una fila en la hoja *Relevamiento* (totales de la sala), una fila por equipo en la hoja *Equipos* (se crea sola) y los pendientes que tildes en la hoja *Pendientes*.
+- **Fotos y voz**: en Relevar podés tocar *Dictar* y hablar, o *Sacar foto*. Para que las fotos se guarden en Drive, ejecutá una vez la función `autorizarFotos` desde el editor de Apps Script (elegila arriba y tocá *Ejecutar*) y aceptá los permisos.
+- **QR**: en Salas, *Ver QR*. Lleva el docente y abre en el celular la vista de esa sala.
 - **Mantenimiento**: lo repuesto, reparado o mejorado. Puede cerrar un pendiente.
 - **Reportes**: mes, semestre o año, por sala.
 
