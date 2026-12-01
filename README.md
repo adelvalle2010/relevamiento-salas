@@ -8,6 +8,8 @@ https://adelvalle2010.github.io/relevamiento-salas/ : vista previa de la app con
 ## Cómo funciona
 - La planilla de Google Sheets tiene las hojas Instrucciones, Relevamiento, Mantenimiento, Pendientes, Reportes y Salas, con desplegables, puntaje automático (0 a 100) y reportes por mes, semestre y año.
 - Relevamiento por equipo: en la app se toca cada equipo y se marca si enciende, monitor, teclado (y teclas faltantes), ratón, internet, cable de poder y cable de video, con una observación. Se guarda en la hoja **Equipos** (una fila por equipo en cada relevamiento; la app la crea sola la primera vez). Los totales de la sala en *Relevamiento* se calculan desde los equipos, así que la hoja Reportes sigue igual.
+- Desde el celular: el QR de cada sala lleva escuela, sala y docente, y abre una vista solo para relevar esa sala. Se puede dictar por voz (“equipo 5 no enciende”, “limpieza regular”) y sacar fotos de la sala o de cada equipo. Las fotos van a la carpeta de Drive «Relevamiento de salas - Fotos» y quedan enlazadas en la hoja **Fotos**. La primera vez hay que autorizar el acceso a Drive (en Apps Script, ejecutar la función `autorizarFotos`).
+- El QR generado desde la app de Apps Script abre la página pública (`PAGINA_PUBLICA` en `Index.html`), donde funcionan el micrófono y la cámara, y la conecta sola con la planilla. Si la dejás vacía, el QR abre la app de Apps Script.
 - La app web es un proyecto de Google Apps Script vinculado a esa planilla: lee y escribe directamente en sus hojas.
 
 ## Carpetas
