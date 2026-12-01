@@ -8,8 +8,13 @@ const HOJAS = {
   salas: 'Salas',
   rel: 'Relevamiento',
   mant: 'Mantenimiento',
-  pend: 'Pendientes'
+  pend: 'Pendientes',
+  eq: 'Equipos'
 };
+
+/* Hoja Equipos: una fila por equipo en cada relevamiento. Se crea sola si no existe. */
+const EQ_COLS = ['Fecha', 'Hora', 'Escuela', 'Sala', 'Equipo', 'Estado', 'Enciende', 'Monitor', 'Teclado',
+  'Teclas faltantes', 'Ratón', 'Internet', 'Cable de poder', 'Cable de video', 'Observación', 'Responsable'];
 
 function doGet(e) {
   // ?api=1 devuelve los datos en JSON (lo usa la página publicada fuera de Apps Script, por ejemplo GitHub Pages)
@@ -107,6 +112,41 @@ function asegurarFormulas_(sh, fila, desdeCol, nCols) {
   }
 }
 
+function hojaEquipos_(crear) {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(HOJAS.eq);
+  if (!sh && crear) {
+    sh = ss.insertSheet(HOJAS.eq);
+    sh.getRange(1, 1, 1, EQ_COLS.length).setValues([EQ_COLS]).setFontWeight('bold').setBackground('#1d3fa8').setFontColor('#ffffff');
+    sh.setFrozenRows(1);
+    sh.getRange('A:A').setNumberFormat('dd/mm/yyyy');
+    sh.getRange('B:B').setNumberFormat('@');
+    sh.setColumnWidths(1, EQ_COLS.length, 110);
+    sh.setColumnWidth(15, 260);
+    const r = sh.getRange('F2:F');
+    sh.setConditionalFormatRules([
+      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('No funciona').setBackground('#fde2df').setFontColor('#c4362b').setRanges([r]).build(),
+      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Con fallas').setBackground('#fff1cc').setFontColor('#a86f00').setRanges([r]).build(),
+      SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('OK').setFontColor('#157a45').setRanges([r]).build()
+    ]);
+  }
+  return sh;
+}
+
+/** Filas de la hoja Equipos con algún problema u observación (el resto es "todo bien" y no hace falta mandarlo). */
+function equiposConFallas_() {
+  const sh = hojaEquipos_(false);
+  if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, EQ_COLS.length).getValues()
+    .filter(v => v[2] !== '' && (String(v[5]) !== 'OK' || String(v[14] || '') !== ''))
+    .map(v => ({
+      fecha: fecha_(v[0]), hora: hora_(v[1]), escuela: String(v[2]), sala: String(v[3]), n: Number(v[4]) || 0,
+      estado: String(v[5]), enciende: String(v[6] || 'Sí'), monitor: String(v[7] || 'Bien'), teclado: String(v[8] || 'Bien'),
+      teclas: Number(v[9]) || 0, raton: String(v[10] || 'Bien'), internet: String(v[11] || 'Sí'),
+      poder: String(v[12] || 'Bien'), video: String(v[13] || 'Bien'), obs: String(v[14] || '')
+    }));
+}
+
 function obtenerDatos() {
   const salas = filas_(hoja_(HOJAS.salas), 6, 1).map(x => ({
     escuela: String(x.v[0]), sala: String(x.v[1]), equipos: Number(x.v[2]) || 0,
@@ -139,7 +179,7 @@ function obtenerDatos() {
       responsable: String(v[7] || ''), resuelto: fecha_(v[8])
     };
   });
-  return { salas: salas, rel: rel, mant: mant, pend: pend, url: SpreadsheetApp.getActive().getUrl(), appUrl: ScriptApp.getService().getUrl() };
+  return { salas: salas, rel: rel, mant: mant, pend: pend, eq: equiposConFallas_(), url: SpreadsheetApp.getActive().getUrl(), appUrl: ScriptApp.getService().getUrl() };
 }
 
 function guardarRelevamiento(d) {
@@ -154,6 +194,16 @@ function guardarRelevamiento(d) {
       Number(d.teclados) || 0, Number(d.ratones) || 0, d.faltanTeclas || 'No', Number(d.teclas) || 0,
       d.internet, d.poder, d.video, d.limpieza, d.orden, d.rayado || 'No', d.obs || ''
     ]]);
+    // Detalle por equipo (una fila por equipo)
+    const eqs = Array.isArray(d.equipos) ? d.equipos : [];
+    if (eqs.length) {
+      const he = hojaEquipos_(true);
+      he.getRange(he.getLastRow() + 1, 1, eqs.length, EQ_COLS.length).setValues(eqs.map(e => [
+        aFecha_(d.fecha), d.hora || '', d.escuela, d.sala, Number(e.n) || 0, e.estado || 'OK',
+        e.enciende || 'Sí', e.monitor || 'Bien', e.teclado || 'Bien', Number(e.teclas) || 0, e.raton || 'Bien',
+        e.internet || 'Sí', e.poder || 'Bien', e.video || 'Bien', e.obs || '', d.responsable || ''
+      ]));
+    }
     // Tareas pendientes creadas desde el relevamiento
     (d.pendientes || []).forEach(p => guardarPendiente_(p));
     return obtenerDatos();

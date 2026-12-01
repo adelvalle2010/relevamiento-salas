@@ -129,6 +129,26 @@ dialog .acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 .qr-card .esc{font-size:14px;color:#56627c}
 .qr-card .sala{font-size:22px;font-weight:800;line-height:1.1}
 .qr-card .cuando{font-size:13px;color:#56627c}
+.pc.warn .scr{background:linear-gradient(160deg,#ffe3a3,#f4c04a);color:#4a3300}
+.pc .scr{position:relative}
+.pc .scr em{position:absolute;top:1px;right:4px;font-size:11px;font-style:normal;opacity:.8}
+.modo{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:12px}
+.modo .seg button{font-size:14px;padding:6px 10px;min-height:36px}
+.leyenda{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px}
+.lg{display:inline-block;width:14px;height:11px;border-radius:3px;border:2px solid #2a3550;margin-right:6px;vertical-align:-1px;background:linear-gradient(160deg,#d7e6ff,#9ebcf5)}
+.lg.warn{background:#f4c04a}.lg.off{background:#f26b5f}
+.eqlist{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.eqlist li{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.eqn{appearance:none;border:0;font:inherit;font-weight:800;font-size:14px;min-width:34px;height:28px;border-radius:7px;cursor:pointer;flex:none}
+.eqn.r{background:var(--badbg);color:var(--bad)}.eqn.y{background:var(--warnbg);color:var(--warn)}.eqn.n{background:var(--panel);color:var(--muted);border:1px solid var(--line)}
+.cnt{font-size:24px;font-weight:800;min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
+.lnk{appearance:none;border:0;background:none;padding:0;font:inherit;color:var(--blue);text-decoration:underline;cursor:pointer}
+#eqd .in{padding:20px 22px;display:grid;gap:10px}
+#eqd .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#eqd .rap{display:flex;gap:8px;flex-wrap:wrap}
+#eqd .chk{padding:7px 0}
+#eqd .acts{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;position:sticky;bottom:0;background:var(--bg);padding-top:10px;border-top:1px solid var(--line)}
+@media(max-width:600px){#eqd .chk{grid-template-columns:minmax(0,1fr)}#eqd .chk>.seg,#eqd .chk>.step{justify-self:start}#eqd .seg button{padding:8px 10px}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.chk{grid-template-columns:minmax(0,1fr)}.hbar{grid-template-columns:minmax(0,7em) minmax(0,1fr) 2.4em}.months{height:150px}.mo span{font-size:11px}.bar .ring{width:48px;height:48px}.ring b{width:36px;height:36px;font-size:15px}}
 @media(prefers-reduced-motion:reduce){.pc .scr{transition:none}}
 </style>
@@ -169,6 +189,14 @@ dialog .acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
     <div class="acts"><button class="btn ghost" type="submit" value="cerrar">Cerrar</button><button class="btn ghost" type="button" id="qr-png">Descargar imagen</button><button class="btn" type="button" id="qr-print">Imprimir</button></div>
   </form>
 </dialog>
+<dialog id="eqd" aria-labelledby="eqd-t">
+  <div class="in">
+    <div class="hd"><h2 id="eqd-t" style="margin:0">Equipo</h2><span class="pill g" id="eqd-est"></span></div>
+    <div class="rap"><button class="btn ghost sm" type="button" id="eqd-ok">Todo bien</button><button class="btn ghost sm" type="button" id="eqd-off">No enciende</button></div>
+    <div class="checks" id="eqd-campos"></div>
+    <div class="acts"><button class="btn ghost" type="button" id="eqd-prev">← Anterior</button><button class="btn" type="button" id="eqd-next">Siguiente</button></div>
+  </div>
+</dialog>
 <dialog id="conectar" aria-labelledby="conectar-t">
   <form method="dialog" id="conectar-f">
     <div><h2 id="conectar-t">Conectar con tu planilla</h2>
@@ -201,7 +229,7 @@ const MESES_L = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agost
 const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 
 /* ---------- datos ---------- */
-let DB = { salas: [], rel: [], mant: [], pend: [], url: '' };
+let DB = { salas: [], rel: [], mant: [], pend: [], eq: [], url: '' };
 function demoData() {
   let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
   const salas = [
@@ -224,7 +252,22 @@ function demoData() {
   const pend = [
     { fila: 2, fecha: y + '-' + pad(mNow + 1) + '-03', escuela: 'Liceo N.º 3', sala: 'Laboratorio', equipo: '4, 11', tarea: 'Revisar equipos que no encienden', prioridad: 'Alta', estado: 'Pendiente', responsable: 'Prof. Silva', resuelto: '' },
     { fila: 3, fecha: y + '-' + pad(mNow + 1) + '-09', escuela: 'Escuela N.º 12', sala: 'Sala 1', equipo: '', tarea: 'Ordenar cableado con precintos', prioridad: 'Baja', estado: 'En curso', responsable: '', resuelto: '' }];
-  return { salas, rel, mant, pend, url: '' };
+  // detalle por equipo de ejemplo, coherente con cada relevamiento (solo equipos con fallas)
+  const eq = [];
+  rel.forEach(r => {
+    const m = {}, put = (n, o) => { m[n] = { ...(m[n] || {}), ...o }; }, alguno = () => 1 + Math.floor(rnd() * r.total);
+    (r.problemas ? r.problemas.split(', ') : []).forEach(n => put(+n, { enciende: 'No' }));
+    if (r.teclados) put(alguno(), { teclado: 'No tiene' });
+    if (r.ratones) put(alguno(), { raton: 'No tiene' });
+    if (r.teclas) put(alguno(), { teclas: r.teclas });
+    if (r.internet === 'Parcial') { put(alguno(), { internet: 'No' }); put(alguno(), { internet: 'No' }); }
+    if (r.internet === 'No') for (let n = 1; n <= r.total; n++) put(n, { internet: 'No' });
+    if (r.video !== 'Bueno') put(alguno(), { video: r.video === 'Malo' ? 'Falta' : 'Dañado' });
+    if (r.poder !== 'Bueno') put(alguno(), { poder: 'Dañado' });
+    if (rnd() < .15) put(alguno(), { monitor: 'Falla' });
+    Object.keys(m).forEach(n => { const e = { enciende: 'Sí', monitor: 'Bien', teclado: 'Bien', teclas: 0, raton: 'Bien', internet: 'Sí', poder: 'Bien', video: 'Bien', obs: '', ...m[n] }; eq.push({ fecha: r.fecha, hora: r.hora, escuela: r.escuela, sala: r.sala, n: +n, estado: e.enciende === 'No' || e.monitor === 'No tiene' ? 'No funciona' : 'Con fallas', ...e }); });
+  });
+  return { salas, rel, mant, pend, eq, url: '' };
 }
 /* Fuera de Apps Script (GitHub Pages, etc.) la página puede conectarse a la planilla
    con la URL /exec de la app. La URL y la clave se guardan solo en este navegador. */
@@ -256,7 +299,7 @@ function call(fn, ...args) {
 }
 function demoCall(fn, a) {
   const d = a[0];
-  if (fn === 'guardarRelevamiento') { DB.rel.push(d); (d.pendientes || []).forEach(p => DB.pend.push({ ...p, fila: DB.pend.length + 2 })); }
+  if (fn === 'guardarRelevamiento') { DB.rel.push(d); DB.eq = (DB.eq || []).concat((d.equipos || []).filter(e => e.estado !== 'OK' || e.obs).map(e => ({ fecha: d.fecha, hora: d.hora, escuela: d.escuela, sala: d.sala, ...e }))); (d.pendientes || []).forEach(p => DB.pend.push({ ...p, fila: DB.pend.length + 2 })); }
   if (fn === 'guardarMantenimiento') { DB.mant.push(d); if (d.cerrarFila) { const p = DB.pend.find(x => x.fila == d.cerrarFila); if (p) { p.estado = 'Resuelto'; p.resuelto = d.fecha; } } }
   if (fn === 'guardarPendiente') DB.pend.push({ ...d, fila: DB.pend.length + 2 });
   if (fn === 'cambiarEstadoPendiente') { const p = DB.pend.find(x => x.fila == a[0]); if (p) { p.estado = a[1]; p.resuelto = a[1] === 'Resuelto' ? a[2] : ''; } }
@@ -291,33 +334,99 @@ const BRM = [['Bueno', 'g'], ['Regular', 'y'], ['Malo', 'r']];
 const SN = [['No', 'g'], ['Sí', 'y']];
 
 /* ---------- RELEVAR ---------- */
+/* Cada equipo tiene su propio estado. Los totales de la sala (teclados y ratones faltantes,
+   teclas, internet, equipos que no funcionan) se calculan a partir de los equipos. */
 let F = null;
+const EQ_DEF = { enciende: 'Sí', monitor: 'Bien', teclado: 'Bien', teclas: 0, raton: 'Bien', internet: 'Sí', poder: 'Bien', video: 'Bien', obs: '' };
+const EQ_CAMPOS = [
+  ['enciende', 'Enciende', 'Si no prende, el equipo cuenta como que no funciona', [['Sí', 'g'], ['No', 'r']]],
+  ['monitor', 'Monitor', 'Falla: parpadea, rayas, manchas · No tiene: falta o no da imagen', [['Bien', 'g'], ['Falla', 'y'], ['No tiene', 'r']]],
+  ['teclado', 'Teclado', 'Falla: teclas que no responden · No tiene: falta el teclado', [['Bien', 'g'], ['Falla', 'y'], ['No tiene', 'r']]],
+  ['raton', 'Ratón', 'Falla: no mueve, no hace clic · No tiene: falta el ratón', [['Bien', 'g'], ['Falla', 'y'], ['No tiene', 'r']]],
+  ['internet', 'Internet', '¿Este equipo navega?', [['Sí', 'g'], ['No', 'r']]],
+  ['poder', 'Cable de poder', 'Cable de corriente del equipo y del monitor', [['Bien', 'g'], ['Dañado', 'y'], ['Falta', 'r']]],
+  ['video', 'Cable VGA / HDMI / DP', 'Cable entre monitor y CPU', [['Bien', 'g'], ['Dañado', 'y'], ['Falta', 'r']]]];
+const eqDe = n => ({ ...EQ_DEF, ...(F.eq[n] || {}) });
+const noFunciona = e => e.enciende === 'No' || e.monitor === 'No tiene';
+function fallasEq(e) {
+  const f = [];
+  if (e.enciende === 'No') f.push('no enciende');
+  if (e.monitor === 'No tiene') f.push('sin monitor'); else if (e.monitor === 'Falla') f.push('monitor con falla');
+  if (e.teclado === 'No tiene') f.push('sin teclado'); else if (e.teclado === 'Falla') f.push('teclado con falla');
+  if (e.teclado !== 'No tiene' && +e.teclas > 0) f.push(`${e.teclas} tecla${e.teclas > 1 ? 's' : ''} faltante${e.teclas > 1 ? 's' : ''}`);
+  if (e.raton === 'No tiene') f.push('sin ratón'); else if (e.raton === 'Falla') f.push('ratón con falla');
+  if (e.internet === 'No') f.push('sin internet');
+  if (e.poder !== 'Bien') f.push(e.poder === 'Falta' ? 'sin cable de poder' : 'cable de poder dañado');
+  if (e.video !== 'Bien') f.push(e.video === 'Falta' ? 'sin cable de video' : 'cable de video dañado');
+  return f;
+}
+const estadoEq = e => noFunciona(e) ? 'No funciona' : fallasEq(e).length ? 'Con fallas' : 'OK';
 function nuevoForm() {
   const ult = ls.get('ultimaSala', null);
   const s = DB.salas.find(x => ult && x.escuela === ult.escuela && x.sala === ult.sala) || DB.salas[0];
-  F = { fecha: hoy(), hora: ahora(), escuela: s ? s.escuela : '', sala: s ? s.sala : '', responsable: ls.get('responsable', ''), total: s ? s.equipos : 0, off: [], teclados: 0, ratones: 0, faltanTeclas: 'No', teclas: 0, internet: 'Sí', poder: 'Bueno', video: 'Bueno', limpieza: 'Bueno', orden: 'Bueno', rayado: 'No', obs: '', noSug: [] };
+  F = { fecha: hoy(), hora: ahora(), escuela: s ? s.escuela : '', sala: s ? s.sala : '', responsable: ls.get('responsable', ''), total: s ? s.equipos : 0, eq: {}, poder: 'Bueno', video: 'Bueno', manual: {}, limpieza: 'Bueno', orden: 'Bueno', rayado: 'No', obs: '', noSug: [] };
+}
+function equiposForm() { return Array.from({ length: F.total }, (_, i) => ({ n: i + 1, ...eqDe(i + 1) })); }
+/* Nivel de la sala a partir de cuántos equipos tienen el problema */
+const nivel = (k, tot) => k === 0 ? 'Bueno' : (k <= 2 && k / Math.max(1, tot) < .2) ? 'Regular' : 'Malo';
+function derivados() {
+  const eqs = equiposForm(), lista = f => eqs.filter(f).map(e => e.n);
+  const prendidos = eqs.filter(e => e.enciende === 'Sí'), sinNet = prendidos.filter(e => e.internet === 'No').length;
+  const d = {
+    eqs, off: lista(noFunciona), sinTeclado: lista(e => e.teclado === 'No tiene'), sinRaton: lista(e => e.raton === 'No tiene'),
+    conTeclas: lista(e => e.teclado !== 'No tiene' && +e.teclas > 0), teclas: eqs.reduce((a, e) => a + (e.teclado !== 'No tiene' ? +e.teclas || 0 : 0), 0),
+    tecFalla: lista(e => e.teclado === 'Falla'), ratFalla: lista(e => e.raton === 'Falla'), monFalla: lista(e => e.monitor === 'Falla'),
+    netNo: lista(e => e.enciende === 'Sí' && e.internet === 'No'), poderEq: lista(e => e.poder !== 'Bien'), videoEq: lista(e => e.video !== 'Bien'),
+    internet: !prendidos.length ? (eqs.length && eqs.every(e => e.internet === 'No') ? 'No' : 'Sí') : sinNet === 0 ? 'Sí' : sinNet === prendidos.length ? 'No' : 'Parcial'
+  };
+  d.poder = F.manual.poder ? F.poder : nivel(d.poderEq.length, eqs.length);
+  d.video = F.manual.video ? F.video : nivel(d.videoEq.length, eqs.length);
+  return d;
 }
 function datosForm() {
-  const off = [...new Set(F.off)].filter(n => n <= F.total).sort((a, b) => a - b);
-  return { fecha: F.fecha, hora: F.hora, escuela: F.escuela, sala: F.sala, responsable: F.responsable, total: F.total, funcionan: F.total - off.length, problemas: off.join(', '), teclados: F.teclados, ratones: F.ratones, faltanTeclas: F.faltanTeclas, teclas: F.faltanTeclas === 'Sí' ? F.teclas : 0, internet: F.internet, poder: F.poder, video: F.video, limpieza: F.limpieza, orden: F.orden, rayado: F.rayado, obs: F.obs };
+  const x = derivados();
+  return {
+    fecha: F.fecha, hora: F.hora, escuela: F.escuela, sala: F.sala, responsable: F.responsable, total: F.total, funcionan: F.total - x.off.length, problemas: x.off.join(', '),
+    teclados: x.sinTeclado.length, ratones: x.sinRaton.length, faltanTeclas: x.teclas > 0 ? 'Sí' : 'No', teclas: x.teclas, internet: x.internet, poder: x.poder, video: x.video,
+    limpieza: F.limpieza, orden: F.orden, rayado: F.rayado, obs: F.obs,
+    equipos: x.eqs.map(e => ({ n: e.n, estado: estadoEq(e), enciende: e.enciende, monitor: e.monitor, teclado: e.teclado, teclas: e.teclado !== 'No tiene' ? +e.teclas || 0 : 0, raton: e.raton, internet: e.internet, poder: e.poder, video: e.video, obs: e.obs }))
+  };
 }
+const eqTxt = l => `equipo${l.length > 1 ? 's' : ''} ${l.join(', ')}`;
 function sugerencias(d) {
-  const s = [];
-  if (d.problemas) s.push(['Alta', d.problemas, `Revisar equipo${d.total - d.funcionan > 1 ? 's' : ''} que no funciona${d.total - d.funcionan > 1 ? 'n' : ''}: ${d.problemas}`]);
-  if (d.teclados) s.push(['Alta', '', `Reponer ${d.teclados} teclado${d.teclados > 1 ? 's' : ''}`]);
-  if (d.ratones) s.push(['Alta', '', `Reponer ${d.ratones} ratón${d.ratones > 1 ? 'es' : ''}`]);
-  if (d.faltanTeclas === 'Sí') s.push(['Media', '', `Cambiar teclado(s) con ${d.teclas || 'algunas'} tecla${d.teclas == 1 ? '' : 's'} faltante${d.teclas == 1 ? '' : 's'}`]);
-  if (d.internet !== 'Sí') s.push([d.internet === 'No' ? 'Alta' : 'Media', '', d.internet === 'No' ? 'Sala sin internet: avisar a soporte' : 'Internet parcial: revisar conexión de los equipos']);
-  if (d.poder !== 'Bueno') s.push([d.poder === 'Malo' ? 'Alta' : 'Media', '', 'Revisar cables de poder y zapatillas']);
-  if (d.video !== 'Bueno') s.push(['Media', '', 'Revisar o cambiar cables VGA / HDMI / DisplayPort']);
+  const x = derivados(), s = [], l = a => a.join(', ');
+  if (x.off.length) s.push(['Alta', l(x.off), `Revisar ${eqTxt(x.off)} que no funciona${x.off.length > 1 ? 'n' : ''}`]);
+  if (x.sinTeclado.length) s.push(['Alta', l(x.sinTeclado), `Reponer teclado: ${eqTxt(x.sinTeclado)}`]);
+  if (x.sinRaton.length) s.push(['Alta', l(x.sinRaton), `Reponer ratón: ${eqTxt(x.sinRaton)}`]);
+  if (x.conTeclas.length) s.push(['Media', l(x.conTeclas), `Cambiar teclado con teclas faltantes: ${eqTxt(x.conTeclas)}`]);
+  if (x.tecFalla.length) s.push(['Media', l(x.tecFalla), `Revisar teclado que falla: ${eqTxt(x.tecFalla)}`]);
+  if (x.ratFalla.length) s.push(['Media', l(x.ratFalla), `Revisar ratón que falla: ${eqTxt(x.ratFalla)}`]);
+  if (x.monFalla.length) s.push(['Media', l(x.monFalla), `Revisar monitor con falla: ${eqTxt(x.monFalla)}`]);
+  if (d.internet === 'No') s.push(['Alta', '', 'Sala sin internet: avisar a soporte']);
+  else if (x.netNo.length) s.push(['Media', l(x.netNo), `Revisar conexión a internet: ${eqTxt(x.netNo)}`]);
+  if (x.poderEq.length) s.push([d.poder === 'Malo' ? 'Alta' : 'Media', l(x.poderEq), `Revisar cable de poder: ${eqTxt(x.poderEq)}`]);
+  else if (d.poder !== 'Bueno') s.push([d.poder === 'Malo' ? 'Alta' : 'Media', '', 'Revisar cables de poder y zapatillas']);
+  if (x.videoEq.length) s.push(['Media', l(x.videoEq), `Revisar o cambiar cable de video: ${eqTxt(x.videoEq)}`]);
+  else if (d.video !== 'Bueno') s.push(['Media', '', 'Revisar o cambiar cables VGA / HDMI / DisplayPort']);
   if (d.limpieza !== 'Bueno') s.push(['Baja', '', 'Coordinar limpieza de teclados, pantallas y mesas']);
   if (d.orden !== 'Bueno') s.push(['Baja', '', 'Ordenar sillas, equipos y cableado']);
   if (d.rayado === 'Sí') s.push(['Baja', '', 'Registrar mobiliario rayado y pedir reparación']);
   return s;
 }
+/* Fallas del último relevamiento guardado de la sala (para no volver a marcarlas una por una) */
+function ultimasFallas() {
+  const r = DB.rel.filter(x => x.escuela === F.escuela && x.sala === F.sala).sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora))[0];
+  if (!r) return null;
+  const delDia = (DB.eq || []).filter(e => e.escuela === F.escuela && e.sala === F.sala && e.fecha === r.fecha);
+  const hUlt = delDia.reduce((m, e) => e.hora > m ? e.hora : m, '');
+  const eqs = delDia.filter(e => e.hora === hUlt);
+  return eqs.length ? { r, eqs } : null;
+}
+const MODO = () => ls.get('relev.modo', 'detalle');
 function vRelevar() {
   if (!F) nuevoForm();
   if (!DB.salas.length) return `<h2>Primero, cargá tus salas</h2><p class="sub">Con la escuela, el nombre de la sala y cuántos equipos tiene.</p><a class="btn" href="#salas">Agregar una sala</a>`;
+  const uf = ultimasFallas();
   return `<div class="row panel">
     <label class="f">Escuela<select id="f-esc">${optEsc(F.escuela)}</select><span class="hint">Las escuelas se cargan en la pestaña Salas</span></label>
     <label class="f">Sala<select id="f-sala">${optSala(F.escuela, F.sala)}</select><span class="hint">La sala que estás revisando ahora</span></label>
@@ -327,56 +436,121 @@ function vRelevar() {
   </div>
   <div class="grid2">
     <section class="panel">
-      <div class="pcbar"><div><h2>Equipos de la sala</h2><div class="small muted">Tocá los que no encienden o fallan; se marcan en rojo. Tocá otra vez para desmarcar</div></div>
+      <div class="pcbar"><div><h2>Equipos de la sala</h2><div class="small muted">Tocá cada equipo para revisar monitor, teclado, ratón, internet y cables</div></div>
       <div style="text-align:right"><span class="big" id="nfunc"></span><span class="muted"> de </span><input id="f-total" type="number" min="0" max="200" value="${F.total}" style="width:5.5em;display:inline-block;min-height:38px;padding:6px 8px" aria-label="Equipos totales" placeholder="Ej. 20" title="Equipos que hay hoy en la sala"><div class="small muted">funcionan · cambiá el total si hoy hay otra cantidad</div></div></div>
+      <div class="modo"><span class="small muted" style="font-weight:600">Al tocar un equipo:</span>${seg('modo', [['Ver detalle', 'b'], ['Marcar que no enciende', 'b']], MODO() === 'rapido' ? 'Marcar que no enciende' : 'Ver detalle')}</div>
       <div class="pcs" id="pcs"></div>
+      <div class="leyenda small muted"><span><i class="lg ok"></i>Todo bien</span><span><i class="lg warn"></i>Con fallas</span><span><i class="lg off"></i>No funciona</span></div>
+      ${uf ? `<p style="margin:12px 0 0"><button class="btn ghost sm" type="button" id="traer">Traer las fallas del último relevamiento (${fmtF(uf.r.fecha)})</button><span class="hint" style="display:block;margin-top:4px">Carga lo que estaba roto o faltaba la última vez; después revisá si sigue igual</span></p>` : ''}
+      <div id="detalleEq"></div>
       <div class="sugg" id="sugg"></div>
     </section>
     <section class="panel">
-      <h2>Estado de la sala</h2>
+      <h2>Estado general de la sala</h2>
+      <p class="small muted" style="margin:0 0 6px">Lo marcado con <span class="pill n">auto</span> se calcula con lo que cargaste en cada equipo</p>
       <div class="checks">
-        <div class="chk"><span class="t">Teclados faltantes<span class="h2">Equipos que no tienen teclado</span></span>${stepper('teclados', F.teclados)}</div>
-        <div class="chk"><span class="t">Ratones faltantes<span class="h2">Equipos que no tienen ratón</span></span>${stepper('ratones', F.ratones)}</div>
-        <div class="chk"><span class="t">¿Faltan teclas en algún teclado?<span class="h2">Si hay teclas arrancadas, indicá cuántas en total</span></span><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${seg('faltanTeclas', SN, F.faltanTeclas)}<span id="teclasBox" ${F.faltanTeclas === 'Sí' ? '' : 'hidden'}>${stepper('teclas', F.teclas)}</span></div></div>
-        <div class="chk"><span class="t">Internet<span class="h2">Sí: todos navegan · Parcial: solo algunos · No: ninguno</span></span>${seg('internet', [['Sí', 'g'], ['Parcial', 'y'], ['No', 'r']], F.internet)}</div>
-        <div class="chk"><span class="t">Cables de poder<span class="h2">Cables de corriente, enchufes y zapatillas</span></span>${seg('poder', BRM, F.poder)}</div>
-        <div class="chk"><span class="t">Cables VGA / HDMI / DisplayPort<span class="h2">Cable entre monitor y CPU: flojo, dañado o faltante</span></span>${seg('video', BRM, F.video)}</div>
+        <div class="chk"><span class="t">Teclados faltantes <span class="pill n">auto</span><span class="h2" id="h-tec"></span></span><output class="cnt" id="o-tec"></output></div>
+        <div class="chk"><span class="t">Ratones faltantes <span class="pill n">auto</span><span class="h2" id="h-rat"></span></span><output class="cnt" id="o-rat"></output></div>
+        <div class="chk"><span class="t">Teclas faltantes <span class="pill n">auto</span><span class="h2" id="h-teclas"></span></span><output class="cnt" id="o-teclas"></output></div>
+        <div class="chk"><span class="t">Internet <span class="pill n">auto</span><span class="h2" id="h-net"></span></span><div id="s-net"></div></div>
+        <div class="chk"><span class="t">Cables de poder <span class="pill n" id="a-poder">auto</span><span class="h2" id="h-poder"></span></span><div id="s-poder"></div></div>
+        <div class="chk"><span class="t">Cables VGA / HDMI / DisplayPort <span class="pill n" id="a-video">auto</span><span class="h2" id="h-video"></span></span><div id="s-video"></div></div>
         <div class="chk"><span class="t">Limpieza<span class="h2">Polvo, basura, pantallas y teclados sucios</span></span>${seg('limpieza', BRM, F.limpieza)}</div>
         <div class="chk"><span class="t">Orden de sillas y equipos<span class="h2">Sillas en su lugar, equipos alineados, cables prolijos</span></span>${seg('orden', BRM, F.orden)}</div>
         <div class="chk"><span class="t">Mobiliario rayado<span class="h2">Mesas o sillas rayadas, escritas o dañadas</span></span>${seg('rayado', SN, F.rayado)}</div>
       </div>
-      <label class="f" style="margin-top:12px">Observaciones<span class="hint">Detalles que no entran en los puntos anteriores</span><textarea id="f-obs" placeholder="Ej. El equipo 4 no enciende; al 11 le falta el cable HDMI">${esc(F.obs)}</textarea></label>
+      <label class="f" style="margin-top:12px">Observaciones de la sala<span class="hint">Lo que no es de un equipo en particular: aire acondicionado, ventanas, proyector, enchufes…</span><textarea id="f-obs" placeholder="Ej. La zapatilla del fondo hace falso contacto">${esc(F.obs)}</textarea></label>
     </section>
   </div>
   <section style="margin-top:28px"><h2>Últimos relevamientos</h2><div id="ultimos"></div></section>`;
 }
 function pintarRelevar() {
   const grid = $('pcs'); if (!grid) return;
-  grid.innerHTML = Array.from({ length: F.total }, (_, i) => { const n = i + 1, o = F.off.includes(n); return `<button type="button" class="pc${o ? ' off' : ''}" data-pc="${n}" aria-pressed="${o}" aria-label="Equipo ${n}${o ? ', no funciona' : ''}"><span class="scr">${n}</span></button>`; }).join('') || '<div class="empty" style="grid-column:1/-1">Indicá cuántos equipos tiene la sala</div>';
-  const d = datosForm();
+  const x = derivados(), d = datosForm();
+  grid.innerHTML = x.eqs.map(e => { const est = estadoEq(e), c = est === 'OK' ? '' : est === 'No funciona' ? ' off' : ' warn', f = fallasEq(e); return `<button type="button" class="pc${c}" data-pc="${e.n}" aria-label="Equipo ${e.n}: ${est === 'OK' ? 'todo bien' : f.join(', ')}" title="${esc(f.join(', ') || 'Todo bien')}"><span class="scr">${e.n}${e.obs ? '<em aria-hidden="true">✎</em>' : ''}</span></button>`; }).join('') || '<div class="empty" style="grid-column:1/-1">Indicá cuántos equipos tiene la sala</div>';
   $('nfunc').textContent = d.funcionan;
+  const conF = x.eqs.filter(e => estadoEq(e) !== 'OK' || e.obs);
+  $('detalleEq').innerHTML = conF.length ? `<div class="t" style="font-weight:700;margin:14px 0 4px">Detalle por equipo</div><ul class="eqlist">${conF.map(e => `<li><button type="button" data-pc="${e.n}" class="eqn ${noFunciona(e) ? 'r' : fallasEq(e).length ? 'y' : 'n'}">${e.n}</button><span>${esc(fallasEq(e).join(', ') || 'Todo bien')}${e.obs ? `<span class="small muted"> · ${esc(e.obs)}</span>` : ''}</span></li>`).join('')}</ul>` : '<p class="small muted" style="margin:14px 0 0">Todos los equipos están bien. Tocá uno para anotarle una falla.</p>';
+  const tx = (l, si, no) => l.length ? `${si}: ${l.join(', ')}` : no;
+  $('o-tec').textContent = d.teclados; $('h-tec').textContent = tx(x.sinTeclado, 'Equipos sin teclado', 'Ningún equipo sin teclado');
+  $('o-rat').textContent = d.ratones; $('h-rat').textContent = tx(x.sinRaton, 'Equipos sin ratón', 'Ningún equipo sin ratón');
+  $('o-teclas').textContent = d.teclas; $('h-teclas').textContent = tx(x.conTeclas, 'En los equipos', 'Ningún teclado con teclas faltantes');
+  $('s-net').innerHTML = seg('internet', [['Sí', 'g'], ['Parcial', 'y'], ['No', 'r']], d.internet);
+  $('h-net').textContent = x.netNo.length ? `Sin internet: ${x.netNo.join(', ')} · Sí o No cambia todos los equipos` : 'Tocá No si se cortó en toda la sala';
+  ['poder', 'video'].forEach(k => {
+    $('s-' + k).innerHTML = seg(k, BRM, d[k]);
+    const l = k === 'poder' ? x.poderEq : x.videoEq;
+    $('a-' + k).textContent = F.manual[k] ? 'a mano' : 'auto';
+    $('h-' + k).innerHTML = (l.length ? `Con problemas: ${l.join(', ')}` : k === 'poder' ? 'Cables de corriente, enchufes y zapatillas' : 'Cable entre monitor y CPU: flojo, dañado o faltante') + (F.manual[k] ? ` · <button type="button" class="lnk" data-auto="${k}">volver a calcular</button>` : '');
+  });
   const sg = sugerencias(d);
-  $('sugg').innerHTML = sg.length ? `<div class="t" style="font-weight:700;margin-bottom:4px">Se van a crear estos pendientes</div>` + sg.map((x, i) => `<label><input type="checkbox" data-sug="${i}" ${F.noSug.includes(x[2]) ? '' : 'checked'}><span>${esc(x[2])} <span class="pill ${x[0] === 'Alta' ? 'r' : x[0] === 'Media' ? 'y' : 'n'}">${x[0]}</span></span></label>`).join('') : '<p class="small muted" style="margin:0">Todo en orden: no hay pendientes que crear.</p>';
+  $('sugg').innerHTML = sg.length ? `<div class="t" style="font-weight:700;margin-bottom:4px">Se van a crear estos pendientes</div>` + sg.map((s, i) => `<label><input type="checkbox" data-sug="${i}" ${F.noSug.includes(s[2]) ? '' : 'checked'}><span>${esc(s[2])} <span class="pill ${s[0] === 'Alta' ? 'r' : s[0] === 'Media' ? 'y' : 'n'}">${s[0]}</span></span></label>`).join('') : '<p class="small muted" style="margin:0">Todo en orden: no hay pendientes que crear.</p>';
   const p = puntaje(d), [e, c] = estadoDe(p);
   $('ring').style.setProperty('--p', p); $('ring').style.setProperty('--c', `var(--${c === 'g' ? 'ok' : c === 'y' ? 'warn' : 'bad'})`);
-  $('ringv').textContent = p; $('estado').textContent = e; $('resumen').textContent = `${F.sala} · ${d.funcionan}/${d.total} equipos`;
+  $('ringv').textContent = p; $('estado').textContent = e; $('resumen').textContent = `${F.sala} · ${d.funcionan}/${d.total} equipos` + (conF.length ? ` · ${x.eqs.filter(q => estadoEq(q) === 'Con fallas').length} con fallas` : '');
   const ult = DB.rel.slice().sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora)).slice(0, 6);
   $('ultimos').innerHTML = ult.length ? `<div class="scroll"><table><thead><tr><th>Fecha</th><th>Sala</th><th class="n">Funcionan</th><th>Internet</th><th class="n">Puntaje</th></tr></thead><tbody>` + ult.map(r => { const q = puntaje(r), [e2, c2] = estadoDe(q); return `<tr><td>${fmtF(r.fecha)}</td><td>${esc(r.sala)}<div class="small muted">${esc(r.escuela)}</div></td><td class="n">${r.funcionan}/${r.total}</td><td>${esc(r.internet)}</td><td class="n"><span class="pill ${c2}">${q} · ${e2}</span></td></tr>`; }).join('') + '</tbody></table></div>' : '<div class="empty">Todavía no hay relevamientos.</div>';
+}
+/* ---- detalle de un equipo (ventana) ---- */
+let EQN = 0;
+function abrirEquipo(n) { EQN = n; pintarEquipo(); if (!$('eqd').open) $('eqd').showModal(); }
+function pintarEquipo() {
+  const e = eqDe(EQN), est = estadoEq(e);
+  $('eqd-t').textContent = `Equipo ${EQN}`;
+  $('eqd-est').className = 'pill ' + (est === 'OK' ? 'g' : est === 'No funciona' ? 'r' : 'y'); $('eqd-est').textContent = est === 'OK' ? 'Todo bien' : est;
+  $('eqd-prev').disabled = EQN <= 1; $('eqd-next').textContent = EQN >= F.total ? 'Listo' : `Equipo ${EQN + 1} →`;
+  $('eqd-campos').innerHTML = EQ_CAMPOS.map(([k, t, h, o]) => `<div class="chk"><span class="t">${t}<span class="h2">${h}</span></span>${seg('eq-' + k, o, e[k])}</div>` + (k === 'teclado' && e.teclado !== 'No tiene' ? `<div class="chk"><span class="t">Teclas faltantes<span class="h2">Teclas arrancadas o que faltan en este teclado</span></span>${stepper('eq-teclas', +e.teclas || 0)}</div>` : '')).join('')
+    + `<label class="f" style="margin-top:6px">Observación del equipo<input id="eqd-obs" value="${esc(e.obs)}" placeholder="Ej. Pide contraseña de Windows; falta la tecla Ñ"><span class="hint">Lo que no entra en los puntos de arriba</span></label>`;
+}
+function setEq(n, cambios) {
+  const e = { ...eqDe(n), ...cambios }, limpio = {};
+  Object.keys(EQ_DEF).forEach(k => { if (e[k] !== EQ_DEF[k] && !(k === 'teclas' && !+e[k])) limpio[k] = e[k]; });
+  if (Object.keys(limpio).length) F.eq[n] = limpio; else delete F.eq[n];
+}
+function bindEquipo() {
+  const dlg = $('eqd');
+  dlg.onclick = e => {
+    if (e.target === dlg) return dlg.close();
+    const b = e.target.closest('[data-seg] button');
+    if (b) { setEq(EQN, { [b.parentElement.dataset.seg.slice(3)]: b.dataset.v }); pintarEquipo(); return pintarRelevar(); }
+    const st = e.target.closest('[data-step] button');
+    if (st) { setEq(EQN, { teclas: Math.max(0, Math.min(99, (+eqDe(EQN).teclas || 0) + +st.dataset.d)) }); pintarEquipo(); return pintarRelevar(); }
+    if (e.target.id === 'eqd-ok') { setEq(EQN, { ...EQ_DEF, obs: eqDe(EQN).obs }); pintarEquipo(); return pintarRelevar(); }
+    if (e.target.id === 'eqd-off') { setEq(EQN, { enciende: 'No' }); pintarEquipo(); return pintarRelevar(); }
+    if (e.target.id === 'eqd-prev' && EQN > 1) { EQN--; return pintarEquipo(); }
+    if (e.target.id === 'eqd-next') { if (EQN >= F.total) return dlg.close(); EQN++; return pintarEquipo(); }
+  };
+  dlg.oninput = e => { if (e.target.id === 'eqd-obs') { setEq(EQN, { obs: e.target.value }); pintarRelevar(); } };
 }
 function bindRelevar() {
   const app = $('app');
   app.onclick = e => {
     const pc = e.target.closest('[data-pc]');
-    if (pc) { const n = +pc.dataset.pc; F.off = F.off.includes(n) ? F.off.filter(x => x !== n) : [...F.off, n]; return pintarRelevar(); }
+    if (pc) {
+      const n = +pc.dataset.pc;
+      if (MODO() === 'rapido' && pc.classList.contains('pc')) { setEq(n, { enciende: eqDe(n).enciende === 'No' ? 'Sí' : 'No' }); return pintarRelevar(); }
+      return abrirEquipo(n);
+    }
+    if (e.target.id === 'traer') {
+      const uf = ultimasFallas(); if (!uf) return;
+      uf.eqs.forEach(q => { if (q.n <= F.total) setEq(q.n, { enciende: q.enciende || 'Sí', monitor: q.monitor || 'Bien', teclado: q.teclado || 'Bien', teclas: +q.teclas || 0, raton: q.raton || 'Bien', internet: q.internet || 'Sí', poder: q.poder || 'Bien', video: q.video || 'Bien', obs: q.obs || '' }); });
+      toast(`Cargadas las fallas de ${uf.eqs.length} equipo${uf.eqs.length > 1 ? 's' : ''}`); return pintarRelevar();
+    }
+    const au = e.target.closest('[data-auto]');
+    if (au) { delete F.manual[au.dataset.auto]; return pintarRelevar(); }
     const b = e.target.closest('[data-seg] button');
-    if (b) { const g = b.parentElement; F[g.dataset.seg] = b.dataset.v; g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (g.dataset.seg === 'faltanTeclas') { $('teclasBox').hidden = b.dataset.v !== 'Sí'; if (b.dataset.v === 'Sí' && !F.teclas) { F.teclas = 1; $('teclasBox').querySelector('output').textContent = 1; } } return pintarRelevar(); }
-    const st = e.target.closest('[data-step] button');
-    if (st) { const w = st.parentElement, k = w.dataset.step; F[k] = Math.max(0, Math.min(99, F[k] + +st.dataset.d)); w.querySelector('output').textContent = F[k]; return pintarRelevar(); }
+    if (b) {
+      const g = b.parentElement, k = g.dataset.seg, v = b.dataset.v;
+      if (k === 'modo') { ls.set('relev.modo', v === 'Ver detalle' ? 'detalle' : 'rapido'); g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
+      if (k === 'internet') { if (v === 'Parcial') { toast('Tocá los equipos que no navegan y marcales Internet: No'); return; } for (let n = 1; n <= F.total; n++) setEq(n, { internet: v }); return pintarRelevar(); }
+      F[k] = v; if (k === 'poder' || k === 'video') F.manual[k] = true;
+      g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); return pintarRelevar();
+    }
   };
   app.onchange = e => {
     const t = e.target;
-    if (t.id === 'f-esc') { F.escuela = t.value; const s = DB.salas.find(x => x.escuela === F.escuela); F.sala = s ? s.sala : ''; F.total = s ? s.equipos : 0; F.off = []; render(); }
-    else if (t.id === 'f-sala') { F.sala = t.value; const s = DB.salas.find(x => x.escuela === F.escuela && x.sala === F.sala); F.total = s ? s.equipos : 0; F.off = []; render(); }
+    if (t.id === 'f-esc') { F.escuela = t.value; const s = DB.salas.find(x => x.escuela === F.escuela); F.sala = s ? s.sala : ''; F.total = s ? s.equipos : 0; F.eq = {}; render(); }
+    else if (t.id === 'f-sala') { F.sala = t.value; const s = DB.salas.find(x => x.escuela === F.escuela && x.sala === F.sala); F.total = s ? s.equipos : 0; F.eq = {}; render(); }
     else if (t.dataset.sug != null) { const sg = sugerencias(datosForm())[+t.dataset.sug][2]; F.noSug = t.checked ? F.noSug.filter(x => x !== sg) : [...F.noSug, sg]; }
   };
   app.oninput = e => {
@@ -490,6 +664,12 @@ function vRep() {
   const porMes = MESES.map((_, i) => { const r = DB.rel.filter(x => x.fecha.startsWith(`${R.anio}-${pad(i + 1)}`)); return avg(r.map(puntaje)); });
   const selM = i => R.tipo === 'Mes' ? i === R.mes - 1 : R.tipo === 'Semestre' ? (R.sem === 1 ? i < 6 : i >= 6) : true;
   const anios = [...new Set([new Date().getFullYear(), ...DB.rel.map(r => +r.fecha.slice(0, 4))])].sort();
+  const eqG = {};
+  (DB.eq || []).filter(e => dentro(e.fecha) && e.estado !== 'OK').forEach(e => {
+    const k = e.escuela + '|' + e.sala + '|' + e.n, g = eqG[k] || (eqG[k] = { e, n: 0, nf: 0, f: {} });
+    g.n++; if (e.estado === 'No funciona') g.nf++; fallasEq({ ...EQ_DEF, ...e }).forEach(x => { const c = x.replace(/^\d+ teclas? faltantes?$/, 'teclas faltantes'); g.f[c] = (g.f[c] || 0) + 1; });
+  });
+  const peores = Object.values(eqG).sort((a, b) => b.n - a.n || b.nf - a.nf).slice(0, 10);
   const tipos = mant.reduce((a, m) => (a[m.tipo] = (a[m.tipo] || 0) + 1, a), {});
   return `<div class="panel row" style="align-items:end">
     <div><div class="small muted" style="font-weight:600;margin-bottom:4px">Período <span class="hint">· elegí qué lapso querés ver</span></div>${seg('rtipo', [['Mes', 'b'], ['Semestre', 'b'], ['Año', 'b']], R.tipo)}</div>
@@ -511,6 +691,7 @@ function vRep() {
     <section class="panel"><h2>Problemas más frecuentes</h2><p class="small muted" style="margin:0 0 8px">Días con el problema, en el período</p>${rel.length ? probs.map(([l, n]) => `<div class="hbar"><span>${l}</span><div style="width:${n / maxP * 100}%;opacity:${n ? 1 : .2}"></div><span>${n}</span></div>`).join('') : '<div class="empty">Sin datos en el período.</div>'}</section>
   </div>
   <section style="margin-top:24px"><h2>Por sala</h2><div class="scroll"><table><thead><tr><th>Sala</th><th class="n">Relev.</th><th class="n">Puntaje</th><th class="n">Mínimo</th><th class="n">Equipos sin func. (prom.)</th><th class="n">Días con internet con fallas</th><th class="n">Arreglos</th><th class="n">Gasto</th><th class="n">Pend.</th></tr></thead><tbody>${filas.map(f => `<tr><td>${esc(f.s.sala)}<div class="small muted">${esc(f.s.escuela)}</div></td><td class="n">${f.n}</td><td class="n">${f.p == null ? '–' : `<span class="pill ${estadoDe(f.p)[1]}">${f.p}</span>`}</td><td class="n">${f.min ?? '–'}</td><td class="n">${f.nf ?? '–'}</td><td class="n">${f.n ? f.net : '–'}</td><td class="n">${f.rep}</td><td class="n">${money(f.gasto)}</td><td class="n">${f.pend}</td></tr>`).join('')}</tbody></table></div></section>
+  <section style="margin-top:24px"><h2>Equipos con más fallas</h2><p class="small muted" style="margin:0 0 8px">Veces que cada equipo tuvo algún problema en el período (sale de la hoja Equipos)</p>${peores.length ? `<div class="scroll"><table><thead><tr><th>Equipo</th><th>Sala</th><th class="n">Veces con fallas</th><th class="n">Sin funcionar</th><th>Qué le pasa más seguido</th></tr></thead><tbody>${peores.map(g => `<tr><td><b>${g.e.n}</b></td><td>${esc(g.e.sala)}<div class="small muted">${esc(g.e.escuela)}</div></td><td class="n">${g.n}</td><td class="n">${g.nf}</td><td>${esc(Object.entries(g.f).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${k} (${v})`).join(', '))}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Sin fallas por equipo registradas en el período.</div>'}</section>
   ${DB.url ? `<p class="small muted" style="margin-top:18px">La hoja «Reportes» de la <a href="${esc(DB.url)}" target="_blank" rel="noopener">planilla</a> tiene las mismas cifras para imprimir o descargar.</p>` : ''}`;
 }
 function bindRep() {
@@ -622,8 +803,8 @@ function vAyuda() {
   const pasos = [
     ['Cargá tus salas', 'En <b>Salas</b> escribí la escuela, la sala, cuántos equipos tiene y cómo están numerados. Se hace una sola vez.'],
     ['Elegí la sala', 'En <b>Relevar</b> elegí escuela y sala, o escaneá el QR de la puerta. La fecha y la hora se completan solas. Escribí tu nombre.'],
-    ['Marcá los equipos que fallan', 'Tocá los monitores que no funcionan: quedan en rojo. Arriba ves cuántos funcionan.'],
-    ['Revisá cada punto', 'Teclados y ratones con − y +, teclas faltantes, internet, cables, limpieza, orden y mobiliario.'],
+    ['Revisá cada equipo', 'Tocá un monitor y marcá si enciende, monitor, teclado (y teclas faltantes), ratón, internet y cables. Con <b>Siguiente</b> pasás al próximo. Amarillo: con fallas; rojo: no funciona.'],
+    ['Completá la sala', 'Teclados, ratones, teclas, internet y cables se calculan solos desde los equipos. Marcá limpieza, orden y mobiliario.'],
     ['Mirá puntaje y pendientes', 'El puntaje de 0 a 100 se calcula solo. Destildá los pendientes sugeridos que no correspondan.'],
     ['Guardá', 'Tocá <b>Guardar relevamiento</b>: se agrega una fila en la planilla y los pendientes en su hoja.'],
     ['Anotá los arreglos', 'En <b>Mantenimiento</b> registrá lo repuesto, reparado o mejorado, con su costo. Puede cerrar un pendiente.'],
@@ -645,6 +826,8 @@ function vAyuda() {
   <ol class="help-steps" style="margin-top:12px">${pasos.map(([t, d]) => `<li><b>${t}</b><div class="small">${d}</div></li>`).join('')}</ol>
   <h2 style="margin-top:28px">Preguntas frecuentes</h2>
   <details><summary>¿Puedo corregir un relevamiento ya guardado?</summary><p>Sí, en la hoja <i>Relevamiento</i> de la planilla. No borres las columnas grises (Puntaje y Estado): tienen fórmulas.</p></details>
+  <details><summary>¿Dónde queda el detalle de cada equipo?</summary><p>En la hoja <i>Equipos</i> de la planilla (se crea sola la primera vez): una fila por equipo en cada relevamiento, con su estado y lo que le pasa. La hoja <i>Relevamiento</i> sigue teniendo una fila por sala con los totales.</p></details>
+  <details><summary>Tengo que revisar muchos equipos, ¿hay algo más rápido?</summary><p>Sí: en «Al tocar un equipo» elegí <b>Marcar que no enciende</b> para marcar en rojo de un toque, como antes. Y si la sala tiene fallas que siguen de la vez anterior, tocá <b>Traer las fallas del último relevamiento</b>.</p></details>
   <details><summary>¿Puedo usar la página de GitHub con mi planilla?</summary><p>Sí. Tocá <b>Conectar mi planilla</b> y pegá la URL de tu app de Apps Script (termina en /exec). La implementación tiene que tener acceso <b>Cualquier usuario</b>. La URL queda guardada solo en tu navegador, no en la página pública. Si le ponés una clave (propiedad CLAVE en Apps Script), escribila también.</p></details>
   <details><summary>¿Pueden cargar otros docentes?</summary><p>Sí, si la app está publicada con acceso para cualquier cuenta de Google. Para que vean el video y el audio de esta ayuda, compartí esos dos archivos de Drive con quien tenga el enlace.</p></details>
   <details><summary>¿Cómo la uso en el celular?</summary><p>Abrí el enlace de la app en el navegador del celular y elegí “Agregar a la pantalla de inicio”.</p></details>
@@ -664,6 +847,7 @@ function render() {
 }
 window.addEventListener('hashchange', render);
 $('save').onclick = guardarRel;
+bindEquipo();
 function pintarStatus() {
   $('status').innerHTML = REAL()
     ? `<span><span class="dot"></span>Conectado a la planilla</span>${DB.url ? `<a href="${esc(DB.url)}" target="_blank" rel="noopener">Abrir planilla</a>` : ''}${ONLINE ? '' : '<button type="button" data-desconectar>Desconectar</button>'}`

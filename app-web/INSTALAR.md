@@ -28,7 +28,7 @@ Atajo para compartir con otro docente: `https://…/app-web/Index.html#conectar=
 
 ## Uso
 - **Salas**: cargá primero cada escuela y sala con su cantidad de equipos.
-- **Relevar**: elegís la sala, tocás los equipos que no funcionan y marcás cada punto. Al guardar se agrega una fila en la hoja *Relevamiento* y los pendientes que tildes en la hoja *Pendientes*.
+- **Relevar**: elegís la sala, tocás cada equipo y marcás enciende, monitor, teclado, ratón, internet y cables; después el estado general de la sala. Al guardar se agrega una fila en la hoja *Relevamiento* (totales de la sala), una fila por equipo en la hoja *Equipos* (se crea sola) y los pendientes que tildes en la hoja *Pendientes*.
 - **Mantenimiento**: lo repuesto, reparado o mejorado. Puede cerrar un pendiente.
 - **Reportes**: mes, semestre o año, por sala.
 

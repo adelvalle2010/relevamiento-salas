@@ -7,6 +7,7 @@ https://adelvalle2010.github.io/relevamiento-salas/ : vista previa de la app con
 
 ## Cómo funciona
 - La planilla de Google Sheets tiene las hojas Instrucciones, Relevamiento, Mantenimiento, Pendientes, Reportes y Salas, con desplegables, puntaje automático (0 a 100) y reportes por mes, semestre y año.
+- Relevamiento por equipo: en la app se toca cada equipo y se marca si enciende, monitor, teclado (y teclas faltantes), ratón, internet, cable de poder y cable de video, con una observación. Se guarda en la hoja **Equipos** (una fila por equipo en cada relevamiento; la app la crea sola la primera vez). Los totales de la sala en *Relevamiento* se calculan desde los equipos, así que la hoja Reportes sigue igual.
 - La app web es un proyecto de Google Apps Script vinculado a esa planilla: lee y escribe directamente en sus hojas.
 
 ## Carpetas
