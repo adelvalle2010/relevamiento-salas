@@ -6,11 +6,11 @@
 <title>Horarios de la sala</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comun.css">
+<link rel="stylesheet" href="comun.css?v=4">
 <style>
 /* ---------- hoja ---------- */
 .pers{display:grid;grid-template-columns:repeat(auto-fill,minmax(55mm,1fr));gap:3mm;margin-bottom:6mm}
-.per{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2.5mm;align-items:center;border:.3mm solid var(--line);border-radius:3mm;padding:2.5mm 3mm}
+.per{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2.5mm;align-items:center;border:.3mm solid var(--line);border-left:1.4mm solid var(--pc,var(--line));border-radius:3mm;padding:2.5mm 3mm;background:color-mix(in srgb,var(--pc,var(--paper)) 8%,var(--paper))}
 .per .av{width:9mm;height:9mm;border-radius:2mm;display:grid;place-items:center;font-size:9pt;font-weight:500}
 .per b{display:block;font-weight:500;font-size:9.5pt;line-height:1.15;color:var(--abyss)}
 .per span{display:block;font-size:7.5pt;color:var(--muted);line-height:1.25}
@@ -57,11 +57,18 @@ table.hor{width:100%;border-collapse:separate;border-spacing:1.2mm;table-layout:
 .per-ed .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:6px}
 .per-ed .col{width:34px;height:38px;padding:2px;border-radius:6px;border:1px solid var(--line);background:var(--ui-in);cursor:pointer}
 .pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-bottom:12px}
-.pal{border:1px solid var(--line);border-radius:6px;background:var(--paper);padding:6px;cursor:pointer;text-align:left;color:inherit;font:inherit}
+.pal{border:2px solid var(--line);border-radius:6px;background:var(--paper);padding:6px;cursor:pointer;text-align:left;color:inherit;font:inherit}
 .pal:hover,.pal:focus-visible{border-color:var(--teal);outline:none}
 .pal .sw{display:flex;height:22px;border-radius:4px;overflow:hidden}
 .pal .sw i{flex:1}
 .pal span{display:block;font-size:12px;margin-top:5px;color:var(--muted)}
+.pal[aria-pressed=true]{border-color:var(--ui-acc)}
+.pal[aria-pressed=true] span:not(.sw){color:var(--ui-tx);font-weight:500}
+.pal[aria-pressed=true] span:not(.sw)::before{content:"✓ "}
+.actual{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.actual span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;border:1px solid var(--line);border-radius:6px;padding:4px 8px 4px 4px;color:var(--ui-tx)}
+.actual i{width:16px;height:16px;border-radius:4px;display:block}
+.per-ed{border-left-width:4px!important}
 .pega{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:end;margin-bottom:6px}
 .pega input{border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:40px;font-size:14px;width:100%;background:var(--ui-in);color:inherit}
 .panel a.ext{color:var(--ui-acc);font-size:13px;display:inline-flex;gap:5px;align-items:center}
@@ -79,16 +86,18 @@ table.hor{width:100%;border-collapse:separate;border-spacing:1.2mm;table-layout:
       </div>
       <label class="chkl"><input type="checkbox" id="h-sab"> Incluir sábado</label>
     </section>
+    <section class="grp colores"><h2 id="g-col">Colores de las personas</h2>
+      <p class="hint" style="margin:0 0 10px">Tocá una paleta: cada color se asigna a una persona, en orden, y cambia las tarjetas y los casilleros de la hoja.</p>
+      <div class="pals" id="h-pals" aria-labelledby="g-col"></div>
+      <label class="fld" for="h-pega" style="margin-bottom:4px">Pegar colores de Adobe Color</label>
+      <div class="pega"><input id="h-pega" placeholder="#F2B705, #F28705, #D95204…" autocomplete="off"><button class="btn sec mini" type="button" id="h-pega-ok">Aplicar</button></div>
+      <p class="hint" style="margin-top:6px">En <a class="ext" href="https://color.adobe.com/es/explore" target="_blank" rel="noopener">Adobe Color ↗</a> abrí un tema y copiá los códigos HEX que aparecen debajo de cada color. Pegalos acá separados por coma o espacio y tocá Aplicar. También podés elegir el color de una persona tocando su cuadradito, más abajo.</p>
+      <div class="actual" id="h-actual"></div>
+    </section>
     <section class="grp"><h2>Asistentes y docentes</h2>
       <div id="h-pers"></div>
       <button class="btn lin mini" type="button" id="h-pers-add">+ Agregar persona</button>
       <p class="hint" style="margin-top:10px">En la hoja, tocá cada casillero para elegir quién está y escribir el grupo o la tarea. Para mover una asignación, arrastrala desde el agarre <span aria-hidden="true">⠿</span> a otro casillero (se intercambian).</p>
-    </section>
-    <section class="grp"><h2 id="g-col">Colores</h2>
-      <div class="pals" id="h-pals" aria-labelledby="g-col"></div>
-      <label class="fld" for="h-pega" style="margin-bottom:4px">Pegar una paleta de Adobe Color</label>
-      <div class="pega"><input id="h-pega" placeholder="#F2B705, #F28705, #D95204…" autocomplete="off"><button class="btn sec mini" type="button" id="h-pega-ok">Aplicar</button></div>
-      <p class="hint" style="margin-top:6px">En <a class="ext" href="https://color.adobe.com/es/explore" target="_blank" rel="noopener">Adobe Color ↗</a> abrí un tema, copiá sus códigos HEX y pegalos acá (separados por coma o espacio). Cada color va a una persona, en orden. También podés tocar el cuadradito de color de cada persona.</p>
     </section>
     <section class="grp"><h2>Franjas horarias</h2>
       <div class="tools">
@@ -108,7 +117,7 @@ table.hor{width:100%;border-collapse:separate;border-spacing:1.2mm;table-layout:
   </aside>
   <main class="preview" id="hojas"></main>
 </div>
-<script src="comun.js"></script>
+<script src="comun.js?v=4"></script>
 <script>
 (function () {
   const { S, esc, $, $$, guardar, icon, aviso } = IMP;
@@ -120,7 +129,11 @@ table.hor{width:100%;border-collapse:separate;border-spacing:1.2mm;table-layout:
     ['Retro', ['#264653', '#2A9D8F', '#E9C46A', '#F4A261', '#E76F51']],
     ['Vibrante', ['#FF006E', '#FB5607', '#FFBE0B', '#3A86FF', '#8338EC']],
     ['Pastel', ['#E58F8F', '#E8A774', '#6FBFA6', '#7CA6F0', '#B08CC4']],
-    ['Tierra', ['#8C5A3C', '#BF8B5E', '#C9A66B', '#6E7F5A', '#403128']]
+    ['Tierra', ['#8C5A3C', '#BF8B5E', '#C9A66B', '#6E7F5A', '#403128']],
+    ['Coral nocturno', ['#FF6363', '#63A1FF', '#59D499', '#FFC531', '#B18CFF']],
+    ['Cítrico', ['#F2CB05', '#F29F05', '#8FB339', '#3B7D4F', '#1F4E5F']],
+    ['Lavanda', ['#7B5EA7', '#A685E2', '#5C80BC', '#E07A9F', '#4D4C7D']],
+    ['Escolar', ['#1D4ED8', '#DC2626', '#16A34A', '#F59E0B', '#7C3AED']]
   ];
   const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
   const ROLES = ['Asistente de laboratorio', 'Docente', 'Docente referente', 'Profesor/a de informática', 'Dinamizador/a', 'Otro'];
@@ -148,26 +161,32 @@ table.hor{width:100%;border-collapse:separate;border-spacing:1.2mm;table-layout:
 
   // ---------- Panel: personas ----------
   function panelPers() {
-    $('#h-pers').innerHTML = H().pers.map((p, i) => `<div class="per-ed" data-i="${i}">
+    $('#h-pers').innerHTML = H().pers.map((p, i) => `<div class="per-ed" data-i="${i}" style="border-left-color:${esc(p.col)}">
       <input class="col" type="color" data-k="col" value="${esc(p.col)}" aria-label="Color de ${esc(p.n || 'la persona')}" title="Elegir color">
       <div><input data-k="n" value="${esc(p.n)}" placeholder="Nombre y apellido" aria-label="Nombre">
         <div class="two"><select data-k="rol" aria-label="Rol">${ROLES.map((r) => `<option${r === p.rol ? ' selected' : ''}>${r}</option>`).join('')}</select>
         <select data-k="t" aria-label="Turno">${TURNOS.map((r) => `<option${r === p.t ? ' selected' : ''}>${r}</option>`).join('')}</select></div>
         <input data-k="tel" value="${esc(p.tel || '')}" placeholder="Contacto o interno (opcional)" aria-label="Contacto" style="margin-top:6px"></div>
-      <button class="x" type="button" data-del aria-label="Quitar persona">${icon('x')}</button></div>`).join('') || '<p class="hint">Todavía no hay personas.</p>';
+      <button class="x" type="button" data-del aria-label="Quitar persona">${icon('x')}</button></div>`).join('') || '<p class="hint">Todavía no hay personas.</p>';  marcarPaleta();
   }
-  $('#h-pers').addEventListener('input', (e) => { const it = e.target.closest('[data-i]'); H().pers[+it.dataset.i][e.target.dataset.k] = e.target.value; guardar(); hoja(); });
+  $('#h-pers').addEventListener('input', (e) => { const it = e.target.closest('[data-i]'); const k = e.target.dataset.k; H().pers[+it.dataset.i][k] = e.target.value; if (k === 'col') { H().paleta = ''; it.style.borderLeftColor = e.target.value; } guardar(); hoja(); marcarPaleta(); });
   $('#h-pers').addEventListener('click', (e) => { if (!e.target.closest('[data-del]')) return; const i = +e.target.closest('[data-i]').dataset.i; H().pers.splice(i, 1); guardar(); panelPers(); hoja(); });
   $('#h-pers-add').addEventListener('click', () => { const n = H().pers.length; H().pers.push({ id: uid(), n: '', rol: 'Asistente de laboratorio', t: 'Matutino', tel: '', col: PALETAS[0][1][n % 8] }); guardar(); panelPers(); hoja(); $$('#h-pers [data-k=n]').pop().focus(); });
 
   // ---------- Panel: paletas ----------
   $('#h-pals').innerHTML = PALETAS.map(([n, c], i) => `<button class="pal" type="button" data-p="${i}" aria-label="Paleta ${n}"><span class="sw">${c.slice(0, 5).map((x) => `<i style="background:${x}"></i>`).join('')}</span><span>${n}</span></button>`).join('');
-  function aplicarPaleta(cols) {
-    if (!cols.length) return aviso('No encontré códigos de color (por ejemplo #F2B705).');
-    H().pers.forEach((p, i) => (p.col = cols[i % cols.length]));
-    guardar(); panelPers(); hoja(); aviso('Colores aplicados.');
+  function marcarPaleta() {
+    $$('#h-pals .pal').forEach((b) => b.setAttribute('aria-pressed', String(PALETAS[+b.dataset.p][0] === H().paleta)));
+    $('#h-actual').innerHTML = H().pers.map((p) => `<span><i style="background:${p.col}"></i>${esc(p.n || 'Sin nombre')}</span>`).join('');
   }
-  $('#h-pals').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (b) aplicarPaleta(PALETAS[+b.dataset.p][1]); });
+  function aplicarPaleta(cols, nombre) {
+    if (!cols.length) return aviso('No encontré códigos de color. Pegá códigos como #F2B705.');
+    if (!H().pers.length) return aviso('Primero agregá personas.');
+    H().pers.forEach((p, i) => (p.col = cols[i % cols.length]));
+    H().paleta = nombre || '';
+    guardar(); panelPers(); hoja(); marcarPaleta(); aviso(`Colores aplicados${nombre ? ': ' + nombre : ''}.`);
+  }
+  $('#h-pals').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (b) aplicarPaleta(PALETAS[+b.dataset.p][1], PALETAS[+b.dataset.p][0]); });
   const leerHex = (t) => (String(t).match(/#?\b[0-9a-f]{6}\b/gi) || []).map((x) => '#' + x.replace('#', '').toUpperCase());
   $('#h-pega-ok').addEventListener('click', () => aplicarPaleta(leerHex($('#h-pega').value)));
   $('#h-pega').addEventListener('keydown', (e) => { if (e.key === 'Enter') aplicarPaleta(leerHex(e.target.value)); });
@@ -229,7 +248,7 @@ table.hor{width:100%;border-collapse:separate;border-spacing:1.2mm;table-layout:
     const filas = h.fr.length;
     const alto = Math.max(9, Math.min(17, Math.floor(118 / Math.max(1, filas - h.fr.filter((f) => f.p).length * 0.6))));
     const opts = (sel) => `<option value="">—</option>` + h.pers.map((p) => `<option value="${p.id}"${p.id === sel ? ' selected' : ''}>${esc(p.n || 'Sin nombre')}</option>`).join('');
-    const pers = h.pers.length ? `<div class="pers">${h.pers.map((p) => `<div class="per"><span class="av" style="background:${p.col};color:${sobre(p.col)}">${esc(IMP.iniciales(p.n || '?').replace(/\d/g, '') || '?')}</span>
+    const pers = h.pers.length ? `<div class="pers">${h.pers.map((p) => `<div class="per" style="--pc:${p.col}"><span class="av" style="background:${p.col};color:${sobre(p.col)}">${esc(IMP.iniciales(p.n || '?').replace(/\d/g, '') || '?')}</span>
         <div><b>${esc(p.n || 'Sin nombre')}</b><span>${esc(p.rol)} · ${esc(p.t)}</span>${p.tel ? `<span>${esc(p.tel)}</span>` : ''}</div></div>`).join('')}</div>` : '';
     const rows = h.fr.map((f, r) => {
       const hc = `<td class="h" data-fila="${r}"><span class="gm grip no-print" title="Arrastrar la franja">${icon('grip')}</span>${esc(f.i || '')}<small>${f.f ? 'a ' + esc(f.f) : ''}</small></td>`;
@@ -272,7 +291,7 @@ table.hor{width:100%;border-collapse:separate;border-spacing:1.2mm;table-layout:
 
   IMP.init({ pagina: 'horarios', titulo: 'Horarios de la sala', desc: 'Horario semanal de los asistentes de laboratorio, con la sala, los docentes y el centro educativo. Listo para imprimir en A4.' });
   IMP.onCambio = (k) => { if (k === 'logo' || k === 'planilla') hoja(); };
-  panelPers(); panelFr(); hoja();
+  panelPers(); panelFr(); hoja(); marcarPaleta();
 })();
 </script>
 </body>
