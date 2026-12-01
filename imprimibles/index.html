@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imprimibles de la sala</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun.css">
+<style>
+body{background:var(--abyss);color:var(--mist)}
+.bar{position:static}
+.bar #imprimir{display:none}
+.hero{max-width:1100px;margin:0 auto;padding:64px max(16px,4vw) 36px}
+.hero .eyebrow{color:var(--silver)}
+.hero h1{font-size:clamp(36px,6vw,61px);font-weight:500;letter-spacing:-.04em;line-height:1;margin:6px 0 16px;color:#fff}
+.hero p{max-width:620px;color:var(--silver);font-size:17px;margin:0}
+.cards{max-width:1100px;margin:0 auto;padding:0 max(16px,4vw) 64px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+a.card{display:flex;flex-direction:column;gap:14px;background:var(--kelp);border-radius:16px;padding:32px;text-decoration:none;color:inherit;transition:background .15s}
+a.card:hover{background:#00433f}
+a.card:focus-visible{outline:2px solid var(--aqua);outline-offset:3px}
+.card .top{display:flex;justify-content:space-between;align-items:flex-start}
+.card .ic{width:48px;height:48px;border-radius:6px;background:var(--abyss);display:grid;place-items:center;font-size:24px;color:var(--aqua)}
+.card .go{width:32px;height:32px;border-radius:6px;background:rgba(3,81,75,.5);display:grid;place-items:center;color:#fff;font-size:16px}
+.card h2{font-size:24px;font-weight:500;letter-spacing:-.02em;margin:0;color:#fff}
+.card p{margin:0;color:var(--silver)}
+.card .k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--lav);margin-top:auto}
+.foot{background:var(--deep);padding:36px max(16px,4vw);color:var(--silver);font-size:14px}
+.foot .in{max-width:1100px;margin:0 auto}
+.foot a{color:var(--mist)}
+</style>
+</head>
+<body>
+<section class="hero">
+  <p class="eyebrow">Relevamiento de salas · Para imprimir</p>
+  <h1>Imprimibles de la sala</h1>
+  <p>Completá los datos del centro y la sala una sola vez, cargá el logo y elegí qué imprimir. Todo sale en A4, listo para la cartelera o para pegar en los equipos.</p>
+</section>
+<div class="cards" id="cards"></div>
+<footer class="foot"><div class="in">Los datos que completes quedan guardados solo en este navegador. Si la app está conectada a tu planilla, podés elegir la sala desde ahí. <a href="../index.html">Volver al inicio</a></div></footer>
+<script src="comun.js"></script>
+<script>
+(function () {
+  const { icon, esc } = IMP;
+  document.body.insertAdjacentHTML('afterbegin', `<header class="bar"><div class="in"><a class="brand" href="../index.html"><span class="mk">${icon('printer')}</span><span><small>Relevamiento de salas</small>Imprimibles de la sala</span></a></div></header>`);
+  const qs = location.search;
+  const C = [
+    ['horarios', 'clock', 'Horarios de la sala', 'Horario semanal de los asistentes de laboratorio, con la sala, los docentes y el centro educativo.', 'A4 vertical'],
+    ['numeracion', 'hash', 'Numeración de equipos', 'Etiquetas con el número de cada equipo y el logo del centro, para recortar y pegar.', '4 tamaños · claro u oscuro'],
+    ['reglamento', 'book', 'Reglamento de la sala', 'Buen uso, cuidado de los equipos, orden, higiene y alimentos. El texto se edita sobre la hoja.', 'A4 vertical · editable']
+  ];
+  document.getElementById('cards').innerHTML = C.map(([id, ic, t, d, k]) => `<a class="card" href="${id}.html${esc(qs)}">
+    <div class="top"><span class="ic">${icon(ic)}</span><span class="go">${icon('arrow')}</span></div>
+    <h2>${t}</h2><p>${d}</p><span class="k">${k}</span></a>`).join('');
+})();
+</script>
+</body>
+</html>
