@@ -6,7 +6,7 @@
 <title>Numeración de equipos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comun.css">
+<link rel="stylesheet" href="comun.css?v=4">
 <style>
 .hoja.etiq{padding:9mm 8mm 8mm}
 .cap{display:flex;justify-content:space-between;align-items:center;font-size:7pt;letter-spacing:.14em;text-transform:uppercase;color:var(--slate);height:6mm;margin-bottom:1.5mm}
@@ -34,11 +34,11 @@
 .et.claro .pf{color:var(--teal)}
 .et.claro .bt{background:var(--kelp);color:#fff}
 /* oscuro */
-.et.oscuro{background:var(--abyss);color:#fff}
-.et.oscuro .es{color:var(--silver)}
-.et.oscuro .pf{color:var(--aqua)}
+.et.oscuro{background:#07080a;color:#fff;border:.35mm solid #363739;--grad:linear-gradient(90deg,#ff6363 0%,#63a1ff 100%)}
+.et.oscuro .es{color:#9c9c9d}
+.et.oscuro .pf{color:#ff6363}
 .et.oscuro .nm{color:#fff}
-.et.oscuro .bt{background:var(--deep);color:var(--mist)}
+.et.oscuro .bt{background:#1b1c1e;color:#e6e6e6}
 .et.oscuro .lg{background:#fff;border-radius:1.2mm;padding:.8mm}
 .et.oscuro .lg.mono{background:none;padding:0}
 /* sin cabecera (formato chico) */
@@ -83,7 +83,7 @@
   </aside>
   <main class="preview" id="hojas"></main>
 </div>
-<script src="comun.js"></script>
+<script src="comun.js?v=4"></script>
 <script>
 (function () {
   const { S, esc, $, $$, guardar, icon } = IMP;
