@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="comun.css">
 <style>
+/* ---------- hoja ---------- */
 .pers{display:grid;grid-template-columns:repeat(auto-fill,minmax(55mm,1fr));gap:3mm;margin-bottom:6mm}
 .per{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2.5mm;align-items:center;border:.3mm solid var(--line);border-radius:3mm;padding:2.5mm 3mm}
 .per .av{width:9mm;height:9mm;border-radius:2mm;display:grid;place-items:center;font-size:9pt;font-weight:500}
@@ -16,29 +17,54 @@
 table.hor{width:100%;border-collapse:separate;border-spacing:1.2mm;table-layout:fixed;margin:-1.2mm}
 .hor th{font-size:7.5pt;letter-spacing:.14em;text-transform:uppercase;font-weight:500;color:#fff;background:var(--kelp);border-radius:2mm;padding:2.2mm 1mm}
 .hor th.h{background:transparent;color:var(--slate);width:20mm}
-.hor td{height:var(--alto,14mm);border:.3mm solid var(--line);border-radius:2mm;padding:1.4mm 1.8mm 1.2mm 2.8mm;vertical-align:top;background:#fff}
-.hor td.h{border:0;background:var(--mist);text-align:center;vertical-align:middle;font-size:9pt;font-weight:500;color:var(--abyss);line-height:1.2}
+.hor td{height:var(--alto,14mm);border:.3mm solid var(--line);border-radius:2mm;padding:1.4mm 1.8mm 1.2mm 2.8mm;vertical-align:top;background:var(--paper);position:relative}
+.hor td.on{background:color-mix(in srgb,var(--pc) var(--mixp,22%),var(--paper));border-color:transparent;box-shadow:inset .9mm 0 0 var(--pc)}
+.hoja.oscura{--mixp:34%}
+.hor td.h{border:0;background:var(--mist);text-align:center;vertical-align:middle;font-size:9pt;font-weight:500;color:var(--abyss);line-height:1.2;padding:1mm}
 .hor td.h small{display:block;font-size:7.5pt;color:var(--muted);font-weight:400}
-.hor tr.sep td{height:auto;border:0;background:repeating-linear-gradient(135deg,#f3f8f7 0 2mm,#fff 2mm 4mm);text-align:center;font-size:7.5pt;letter-spacing:.16em;text-transform:uppercase;color:var(--slate);padding:1.4mm}
+.hor tr.sep td{height:auto;border:0;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--line) 45%,var(--paper)) 0 2mm,var(--paper) 2mm 4mm);text-align:center;font-size:7.5pt;letter-spacing:.16em;text-transform:uppercase;color:var(--slate);padding:1.4mm}
 .hor tr.sep td.h{background:var(--mist);letter-spacing:0;text-transform:none;font-size:8pt;color:var(--abyss);font-weight:500}
 .hor select,.hor input{display:block;width:100%;border:0;background:transparent;padding:0;font:inherit;appearance:none;-webkit-appearance:none;cursor:pointer}
-.hor select{font-size:9pt;font-weight:500;color:var(--abyss);line-height:1.2;white-space:normal}
+.hor select{font-size:9pt;font-weight:500;color:var(--abyss);line-height:1.2;white-space:normal;padding-right:4mm}
 .hor input{font-size:7.5pt;color:var(--muted);margin-top:.6mm;cursor:text}
+.hor select option{color:#0d2b29;background:#fff}
 .hor select:focus,.hor input:focus{outline:1px solid var(--teal);border-radius:1mm}
-.hor td.vac select{color:#b5c4c2;font-weight:400}
+.hor td.vac select{color:color-mix(in srgb,var(--muted) 45%,var(--paper));font-weight:400}
+/* agarres para mover (no se imprimen) */
+.hor .gm{position:absolute;right:.6mm;top:.8mm;width:4.4mm;height:5mm;display:grid;place-items:center;color:var(--muted);border-radius:1mm;opacity:0;font-size:8pt}
+.hor td:hover .gm,.hor td:focus-within .gm{opacity:.85}
+.hor td.h .gm{right:auto;left:.4mm;top:50%;transform:translateY(-50%)}
+.hor td.h:hover .gm{opacity:.85}
+@media (hover:none){.hor td.on .gm,.hor td.h .gm{opacity:.6}}
+.hor .gm:hover{background:color-mix(in srgb,var(--teal) 18%,transparent);opacity:1}
 .obs{border:.3mm solid var(--line);border-radius:3mm;padding:3mm 4mm;margin-top:5mm;font-size:9pt;color:var(--ink);min-height:14mm;white-space:pre-wrap}
 .obs .k{font-size:7.5pt;letter-spacing:.14em;text-transform:uppercase;color:var(--slate);font-weight:500;margin-bottom:1mm}
-.fr{display:grid;grid-template-columns:1fr 1fr minmax(0,1.2fr) auto;gap:6px;align-items:center;margin-bottom:6px}
-.fr input{border:1px solid var(--line);border-radius:6px;padding:7px 8px;min-height:36px;font-size:14px;width:100%}
-.fr .x{border:0;background:none;color:var(--slate);cursor:pointer;width:32px;height:32px;border-radius:6px;display:grid;place-items:center}
-.fr .x:hover{background:var(--mist)}
-.fr-h{display:grid;grid-template-columns:1fr 1fr minmax(0,1.2fr) 32px;gap:6px;font-size:11px;color:var(--slate);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
-.per-ed{border:1px solid var(--line);border-radius:6px;padding:10px;margin-bottom:8px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:start}
-.per-ed .sw{width:22px;height:22px;border-radius:6px;margin-top:9px}
-.per-ed input,.per-ed select{border:1px solid var(--line);border-radius:6px;padding:7px 8px;min-height:36px;font-size:14px;width:100%;background:#fff}
-.per-ed .two{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
-.per-ed .x{border:0;background:none;color:var(--slate);cursor:pointer;width:32px;height:32px;border-radius:6px;display:grid;place-items:center;margin-top:2px}
-.per-ed .x:hover{background:var(--mist)}
+/* ---------- panel ---------- */
+.fr{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 32px;grid-template-areas:"g d h x" "g p p o";gap:6px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:8px;margin-bottom:8px;background:var(--paper)}
+.fr input{border:1px solid var(--line);border-radius:6px;padding:6px 6px;min-height:38px;font-size:14px;width:100%;background:var(--ui-in);color:inherit}
+.fr .gp{grid-area:g;align-self:stretch;display:grid;place-items:center;color:var(--muted);border-radius:6px;font-size:18px}
+.fr .gp:hover{background:var(--mist)}
+.fr label{display:flex;flex-direction:column;gap:2px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.fr .d{grid-area:d}.fr .h{grid-area:h}.fr .p{grid-area:p}
+.fr .x{grid-area:x}
+.fr .o{grid-area:o;display:flex;flex-direction:column}
+.fr .ib,.per-ed .x{border:0;background:none;color:var(--muted);cursor:pointer;width:32px;height:28px;border-radius:6px;display:grid;place-items:center}
+.fr .ib:hover,.per-ed .x:hover{background:var(--mist);color:var(--abyss)}
+.fr.destino,.per-ed.destino{outline-offset:2px}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.per-ed{border:1px solid var(--line);border-radius:6px;padding:10px;margin-bottom:8px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:start;background:var(--paper)}
+.per-ed input,.per-ed select{border:1px solid var(--line);border-radius:6px;padding:7px 8px;min-height:38px;font-size:14px;width:100%;background:var(--ui-in);color:inherit}
+.per-ed .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:6px}
+.per-ed .col{width:34px;height:38px;padding:2px;border-radius:6px;border:1px solid var(--line);background:var(--ui-in);cursor:pointer}
+.pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-bottom:12px}
+.pal{border:1px solid var(--line);border-radius:6px;background:var(--paper);padding:6px;cursor:pointer;text-align:left;color:inherit;font:inherit}
+.pal:hover,.pal:focus-visible{border-color:var(--teal);outline:none}
+.pal .sw{display:flex;height:22px;border-radius:4px;overflow:hidden}
+.pal .sw i{flex:1}
+.pal span{display:block;font-size:12px;margin-top:5px;color:var(--muted)}
+.pega{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:end;margin-bottom:6px}
+.pega input{border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:40px;font-size:14px;width:100%;background:var(--ui-in);color:inherit}
+.panel a.ext{color:var(--ui-acc);font-size:13px;display:inline-flex;gap:5px;align-items:center}
 </style>
 </head>
 <body>
@@ -46,15 +72,31 @@ table.hor{width:100%;border-collapse:separate;border-spacing:1.2mm;table-layout:
   <aside class="panel" id="panel">
     <section class="grp"><h2>Hoja</h2>
       <label class="fld">Título<input id="h-titulo"></label>
+      <div class="fld" style="margin-bottom:4px">Estilo de la hoja</div>
+      <div class="seg" role="radiogroup" aria-label="Estilo de la hoja">
+        <label><input type="radio" name="hoja" value="clara"><span>Clara (ahorra tinta)</span></label>
+        <label><input type="radio" name="hoja" value="oscura"><span>Oscura</span></label>
+      </div>
       <label class="chkl"><input type="checkbox" id="h-sab"> Incluir sábado</label>
     </section>
     <section class="grp"><h2>Asistentes y docentes</h2>
       <div id="h-pers"></div>
       <button class="btn lin mini" type="button" id="h-pers-add">+ Agregar persona</button>
-      <p class="hint" style="margin-top:10px">Después, en la hoja, tocá cada casillero para elegir quién está y escribir el grupo o la tarea.</p>
+      <p class="hint" style="margin-top:10px">En la hoja, tocá cada casillero para elegir quién está y escribir el grupo o la tarea. Para mover una asignación, arrastrala desde el agarre <span aria-hidden="true">⠿</span> a otro casillero (se intercambian).</p>
+    </section>
+    <section class="grp"><h2 id="g-col">Colores</h2>
+      <div class="pals" id="h-pals" aria-labelledby="g-col"></div>
+      <label class="fld" for="h-pega" style="margin-bottom:4px">Pegar una paleta de Adobe Color</label>
+      <div class="pega"><input id="h-pega" placeholder="#F2B705, #F28705, #D95204…" autocomplete="off"><button class="btn sec mini" type="button" id="h-pega-ok">Aplicar</button></div>
+      <p class="hint" style="margin-top:6px">En <a class="ext" href="https://color.adobe.com/es/explore" target="_blank" rel="noopener">Adobe Color ↗</a> abrí un tema, copiá sus códigos HEX y pegalos acá (separados por coma o espacio). Cada color va a una persona, en orden. También podés tocar el cuadradito de color de cada persona.</p>
     </section>
     <section class="grp"><h2>Franjas horarias</h2>
-      <div class="fr-h"><span>Desde</span><span>Hasta</span><span>Pausa (opcional)</span><span></span></div>
+      <div class="tools">
+        <button class="btn lin mini" type="button" data-corre="-15">−15 min</button>
+        <button class="btn lin mini" type="button" data-corre="15">+15 min</button>
+        <button class="btn lin mini" type="button" id="h-ordenar">Ordenar por hora</button>
+      </div>
+      <p class="hint" style="margin-top:2px">“−15 / +15 min” corre todo el horario. Arrastrá una franja desde <span aria-hidden="true">⠿</span> (acá o en la columna de horas de la hoja) para cambiarla de lugar; sus casilleros se mueven con ella.</p>
       <div id="h-fr"></div>
       <button class="btn lin mini" type="button" id="h-fr-add">+ Agregar franja</button>
       <p class="hint" style="margin-top:10px">Si escribís algo en “Pausa” (Recreo, Almuerzo), esa franja sale como una banda en toda la fila.</p>
@@ -69,8 +111,17 @@ table.hor{width:100%;border-collapse:separate;border-spacing:1.2mm;table-layout:
 <script src="comun.js"></script>
 <script>
 (function () {
-  const { S, esc, $, $$, guardar, icon } = IMP;
-  const TINT = [['#d9f4f1', '#00827c'], ['#fbe6fd', '#9b4fa8'], ['#e2ecfb', '#3b6bc4'], ['#fdf0d5', '#a8701a'], ['#e5f4dd', '#4d8a2f'], ['#efe7fb', '#7652c2'], ['#fde6e1', '#b9503f'], ['#e9eeee', '#4f6664']];
+  const { S, esc, $, $$, guardar, icon, aviso } = IMP;
+  const PALETAS = [
+    ['Laguna', ['#00827c', '#9b4fa8', '#3b6bc4', '#a8701a', '#4d8a2f', '#7652c2', '#b9503f', '#4f6664']],
+    ['Atardecer', ['#F2B705', '#F28705', '#D95204', '#A62B1F', '#731D3B']],
+    ['Océano', ['#03588C', '#0388A6', '#04BFBF', '#2E8C83', '#1B3B6F']],
+    ['Bosque', ['#2D6A4F', '#40916C', '#74C69D', '#95A15C', '#6B4226']],
+    ['Retro', ['#264653', '#2A9D8F', '#E9C46A', '#F4A261', '#E76F51']],
+    ['Vibrante', ['#FF006E', '#FB5607', '#FFBE0B', '#3A86FF', '#8338EC']],
+    ['Pastel', ['#E58F8F', '#E8A774', '#6FBFA6', '#7CA6F0', '#B08CC4']],
+    ['Tierra', ['#8C5A3C', '#BF8B5E', '#C9A66B', '#6E7F5A', '#403128']]
+  ];
   const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
   const ROLES = ['Asistente de laboratorio', 'Docente', 'Docente referente', 'Profesor/a de informática', 'Dinamizador/a', 'Otro'];
   const TURNOS = ['Matutino', 'Vespertino', 'Nocturno', 'Doble turno', 'Intermedio'];
@@ -81,70 +132,117 @@ table.hor{width:100%;border-collapse:separate;border-spacing:1.2mm;table-layout:
     const c = {};
     for (let d = 0; d < 5; d++) { [0, 1, 2].forEach((r) => (c[r + '-' + d] = { p: a, g: '' })); [4, 5, 6].forEach((r) => (c[r + '-' + d] = { p: b, g: '' })); }
     return {
-      titulo: 'Horario de asistentes de laboratorio', sab: false, fr, celdas: c,
-      pers: [{ id: a, n: 'Asistente 1', rol: 'Asistente de laboratorio', t: 'Matutino', tel: '' }, { id: b, n: 'Asistente 2', rol: 'Asistente de laboratorio', t: 'Vespertino', tel: '' }],
+      titulo: 'Horario de asistentes de laboratorio', sab: false, hoja: 'clara', fr, celdas: c,
+      pers: [{ id: a, n: 'Asistente 1', rol: 'Asistente de laboratorio', t: 'Matutino', tel: '', col: PALETAS[0][1][0] }, { id: b, n: 'Asistente 2', rol: 'Asistente de laboratorio', t: 'Vespertino', tel: '', col: PALETAS[0][1][1] }],
       obs: 'Ante cualquier falla de los equipos, avisar al asistente de turno o registrarla en la app de relevamiento.'
     };
   }
   if (!S.h) S.h = ejemplo();
   const H = () => S.h;
-  const color = (id) => { const i = H().pers.findIndex((p) => p.id === id); return i < 0 ? null : TINT[i % TINT.length]; };
+  H().pers.forEach((p, i) => { if (!p.col) p.col = PALETAS[0][1][i % 8]; });
+  const per = (id) => H().pers.find((p) => p.id === id);
+  // texto blanco u oscuro según el color de fondo
+  const sobre = (hex) => { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? '#0d2b29' : '#ffffff'; };
+  const min = (t) => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
+  const hhmm = (v) => { v = ((v % 1440) + 1440) % 1440; return String(Math.floor(v / 60)).padStart(2, '0') + ':' + String(v % 60).padStart(2, '0'); };
 
-  // ---------- Panel ----------
+  // ---------- Panel: personas ----------
   function panelPers() {
     $('#h-pers').innerHTML = H().pers.map((p, i) => `<div class="per-ed" data-i="${i}">
-      <span class="sw" style="background:${TINT[i % TINT.length][0]};border:2px solid ${TINT[i % TINT.length][1]}"></span>
+      <input class="col" type="color" data-k="col" value="${esc(p.col)}" aria-label="Color de ${esc(p.n || 'la persona')}" title="Elegir color">
       <div><input data-k="n" value="${esc(p.n)}" placeholder="Nombre y apellido" aria-label="Nombre">
         <div class="two"><select data-k="rol" aria-label="Rol">${ROLES.map((r) => `<option${r === p.rol ? ' selected' : ''}>${r}</option>`).join('')}</select>
         <select data-k="t" aria-label="Turno">${TURNOS.map((r) => `<option${r === p.t ? ' selected' : ''}>${r}</option>`).join('')}</select></div>
         <input data-k="tel" value="${esc(p.tel || '')}" placeholder="Contacto o interno (opcional)" aria-label="Contacto" style="margin-top:6px"></div>
       <button class="x" type="button" data-del aria-label="Quitar persona">${icon('x')}</button></div>`).join('') || '<p class="hint">Todavía no hay personas.</p>';
   }
-  function panelFr() {
-    $('#h-fr').innerHTML = H().fr.map((f, i) => `<div class="fr" data-i="${i}">
-      <input data-k="i" type="time" value="${esc(f.i)}" aria-label="Desde"><input data-k="f" type="time" value="${esc(f.f)}" aria-label="Hasta">
-      <input data-k="p" value="${esc(f.p || '')}" placeholder="—" aria-label="Pausa">
-      <button class="x" type="button" data-del aria-label="Quitar franja">${icon('x')}</button></div>`).join('');
-  }
-  $('#h-titulo').value = H().titulo; $('#h-sab').checked = !!H().sab; $('#h-obs').value = H().obs || '';
-  $('#h-titulo').addEventListener('input', (e) => { H().titulo = e.target.value; guardar(); $('[data-h=titulo]').textContent = H().titulo; });
-  $('#h-sab').addEventListener('change', (e) => { H().sab = e.target.checked; guardar(); hoja(); });
-  $('#h-obs').addEventListener('input', (e) => { H().obs = e.target.value; guardar(); $('[data-h=obs]').textContent = H().obs; $('.obs').hidden = !H().obs; });
   $('#h-pers').addEventListener('input', (e) => { const it = e.target.closest('[data-i]'); H().pers[+it.dataset.i][e.target.dataset.k] = e.target.value; guardar(); hoja(); });
   $('#h-pers').addEventListener('click', (e) => { if (!e.target.closest('[data-del]')) return; const i = +e.target.closest('[data-i]').dataset.i; H().pers.splice(i, 1); guardar(); panelPers(); hoja(); });
-  $('#h-pers-add').addEventListener('click', () => { H().pers.push({ id: uid(), n: '', rol: 'Asistente de laboratorio', t: 'Matutino', tel: '' }); guardar(); panelPers(); hoja(); $$('#h-pers [data-k=n]').pop().focus(); });
-  $('#h-fr').addEventListener('change', (e) => { const it = e.target.closest('[data-i]'); H().fr[+it.dataset.i][e.target.dataset.k] = e.target.value; guardar(); hoja(); });
+  $('#h-pers-add').addEventListener('click', () => { const n = H().pers.length; H().pers.push({ id: uid(), n: '', rol: 'Asistente de laboratorio', t: 'Matutino', tel: '', col: PALETAS[0][1][n % 8] }); guardar(); panelPers(); hoja(); $$('#h-pers [data-k=n]').pop().focus(); });
+
+  // ---------- Panel: paletas ----------
+  $('#h-pals').innerHTML = PALETAS.map(([n, c], i) => `<button class="pal" type="button" data-p="${i}" aria-label="Paleta ${n}"><span class="sw">${c.slice(0, 5).map((x) => `<i style="background:${x}"></i>`).join('')}</span><span>${n}</span></button>`).join('');
+  function aplicarPaleta(cols) {
+    if (!cols.length) return aviso('No encontré códigos de color (por ejemplo #F2B705).');
+    H().pers.forEach((p, i) => (p.col = cols[i % cols.length]));
+    guardar(); panelPers(); hoja(); aviso('Colores aplicados.');
+  }
+  $('#h-pals').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (b) aplicarPaleta(PALETAS[+b.dataset.p][1]); });
+  const leerHex = (t) => (String(t).match(/#?\b[0-9a-f]{6}\b/gi) || []).map((x) => '#' + x.replace('#', '').toUpperCase());
+  $('#h-pega-ok').addEventListener('click', () => aplicarPaleta(leerHex($('#h-pega').value)));
+  $('#h-pega').addEventListener('keydown', (e) => { if (e.key === 'Enter') aplicarPaleta(leerHex(e.target.value)); });
+
+  // ---------- Panel: franjas ----------
+  function panelFr() {
+    $('#h-fr').innerHTML = H().fr.map((f, i) => `<div class="fr" data-i="${i}">
+      <span class="gp grip" title="Arrastrar para mover">${icon('grip')}</span>
+      <label class="d">Desde<input data-k="i" type="time" value="${esc(f.i)}"></label>
+      <label class="h">Hasta<input data-k="f" type="time" value="${esc(f.f)}"></label>
+      <button class="ib x" type="button" data-del aria-label="Quitar franja">${icon('x')}</button>
+      <label class="p">Pausa (opcional)<input data-k="p" value="${esc(f.p || '')}" placeholder="—"></label>
+      <span class="o"><button class="ib" type="button" data-mv="-1" aria-label="Subir franja"${i ? '' : ' disabled'}>${icon('up')}</button><button class="ib" type="button" data-mv="1" aria-label="Bajar franja"${i < H().fr.length - 1 ? '' : ' disabled'}>${icon('down')}</button></span>
+    </div>`).join('');
+  }
+  // mueve la franja `a` a la posición `b`, con sus casilleros
+  function moverFila(a, b) {
+    const h = H(), n = h.fr.length; if (a === b || b < 0 || b >= n) return;
+    const filas = h.fr.map((_, r) => { const o = {}; for (let d = 0; d < 6; d++) if (h.celdas[r + '-' + d]) o[d] = h.celdas[r + '-' + d]; return o; });
+    const [f] = h.fr.splice(a, 1); h.fr.splice(b, 0, f);
+    const [c] = filas.splice(a, 1); filas.splice(b, 0, c);
+    h.celdas = {}; filas.forEach((o, r) => Object.keys(o).forEach((d) => (h.celdas[r + '-' + d] = o[d])));
+    guardar(); panelFr(); hoja();
+  }
+  $('#h-fr').addEventListener('change', (e) => { const it = e.target.closest('[data-i]'); if (!it || !e.target.dataset.k) return; H().fr[+it.dataset.i][e.target.dataset.k] = e.target.value; guardar(); hoja(); });
   $('#h-fr').addEventListener('click', (e) => {
+    const it = e.target.closest('[data-i]'); if (!it) return; const i = +it.dataset.i;
+    const mv = e.target.closest('[data-mv]'); if (mv) { moverFila(i, i + +mv.dataset.mv); const f = $(`#h-fr [data-i="${i + +mv.dataset.mv}"] [data-mv="${mv.dataset.mv}"]`); if (f && !f.disabled) f.focus(); return; }
     if (!e.target.closest('[data-del]')) return;
-    const i = +e.target.closest('[data-i]').dataset.i, c = {};
+    const c = {};
     Object.entries(H().celdas).forEach(([k, v]) => { const [r, d] = k.split('-').map(Number); if (r !== i) c[(r > i ? r - 1 : r) + '-' + d] = v; });
     H().celdas = c; H().fr.splice(i, 1); guardar(); panelFr(); hoja();
   });
-  $('#h-fr-add').addEventListener('click', () => { const u = H().fr[H().fr.length - 1]; H().fr.push({ i: u ? u.f : '08:00', f: '', p: '' }); guardar(); panelFr(); hoja(); });
+  IMP.arrastrar({ cont: $('#h-fr'), asa: '.gp', item: '.fr', etiqueta: (el) => { const f = H().fr[+el.dataset.i]; return `${f.i || '—'} a ${f.f || '—'}`; }, soltar: (a, b) => moverFila(+a.dataset.i, +b.dataset.i) });
+  $('#h-fr-add').addEventListener('click', () => { const u = H().fr[H().fr.length - 1]; const ini = u ? u.f : '08:00', m = min(ini); H().fr.push({ i: ini, f: m == null ? '' : hhmm(m + 90), p: '' }); guardar(); panelFr(); hoja(); });
+  $$('[data-corre]').forEach((b) => b.addEventListener('click', () => {
+    const dm = +b.dataset.corre;
+    H().fr.forEach((f) => { ['i', 'f'].forEach((k) => { const m = min(f[k]); if (m != null) f[k] = hhmm(m + dm); }); });
+    guardar(); panelFr(); hoja(); aviso(`Horario corrido ${dm > 0 ? '+' : '−'}${Math.abs(dm)} min.`);
+  }));
+  $('#h-ordenar').addEventListener('click', () => {
+    const h = H(), orden = h.fr.map((f, r) => r).sort((a, b) => (min(h.fr[a].i) ?? 9999) - (min(h.fr[b].i) ?? 9999));
+    const c = {}; orden.forEach((r, nr) => { for (let d = 0; d < 6; d++) if (h.celdas[r + '-' + d]) c[nr + '-' + d] = h.celdas[r + '-' + d]; });
+    h.fr = orden.map((r) => h.fr[r]); h.celdas = c; guardar(); panelFr(); hoja(); aviso('Franjas ordenadas por hora.');
+  });
+
+  // ---------- Panel: hoja ----------
+  $('#h-titulo').value = H().titulo; $('#h-sab').checked = !!H().sab; $('#h-obs').value = H().obs || '';
+  $$('input[name=hoja]').forEach((r) => { r.checked = r.value === (H().hoja || 'clara'); r.addEventListener('change', () => { H().hoja = r.value; guardar(); hoja(); }); });
+  $('#h-titulo').addEventListener('input', (e) => { H().titulo = e.target.value; guardar(); $('[data-h=titulo]').textContent = H().titulo; });
+  $('#h-sab').addEventListener('change', (e) => { H().sab = e.target.checked; guardar(); hoja(); });
+  $('#h-obs').addEventListener('input', (e) => { H().obs = e.target.value; guardar(); $('[data-h=obs]').textContent = H().obs; $('.obs').hidden = !H().obs; });
   $('#h-reset').addEventListener('click', () => { if (!confirm('¿Reemplazar el horario por el ejemplo? Se pierden los cambios de esta hoja.')) return; S.h = ejemplo(); guardar(); location.reload(); });
 
   // ---------- Hoja ----------
+  const estiloCelda = (td, p) => { td.classList.toggle('on', !!p); td.classList.toggle('vac', !p); if (p) td.style.setProperty('--pc', p.col); else td.style.removeProperty('--pc'); };
   function hoja() {
     const h = H(), dias = DIAS.slice(0, h.sab ? 6 : 5);
     const filas = h.fr.length;
     const alto = Math.max(9, Math.min(17, Math.floor(118 / Math.max(1, filas - h.fr.filter((f) => f.p).length * 0.6))));
     const opts = (sel) => `<option value="">—</option>` + h.pers.map((p) => `<option value="${p.id}"${p.id === sel ? ' selected' : ''}>${esc(p.n || 'Sin nombre')}</option>`).join('');
-    const pers = h.pers.length ? `<div class="pers">${h.pers.map((p, i) => {
-      const t = TINT[i % TINT.length];
-      return `<div class="per"><span class="av" style="background:${t[0]};color:${t[1]}">${esc(IMP.iniciales(p.n || '?').replace(/\d/g, '') || '?')}</span>
-        <div><b>${esc(p.n || 'Sin nombre')}</b><span>${esc(p.rol)} · ${esc(p.t)}</span>${p.tel ? `<span>${esc(p.tel)}</span>` : ''}</div></div>`;
-    }).join('')}</div>` : '';
+    const pers = h.pers.length ? `<div class="pers">${h.pers.map((p) => `<div class="per"><span class="av" style="background:${p.col};color:${sobre(p.col)}">${esc(IMP.iniciales(p.n || '?').replace(/\d/g, '') || '?')}</span>
+        <div><b>${esc(p.n || 'Sin nombre')}</b><span>${esc(p.rol)} · ${esc(p.t)}</span>${p.tel ? `<span>${esc(p.tel)}</span>` : ''}</div></div>`).join('')}</div>` : '';
     const rows = h.fr.map((f, r) => {
-      const hc = `<td class="h">${esc(f.i || '')}<small>${f.f ? 'a ' + esc(f.f) : ''}</small></td>`;
+      const hc = `<td class="h" data-fila="${r}"><span class="gm grip no-print" title="Arrastrar la franja">${icon('grip')}</span>${esc(f.i || '')}<small>${f.f ? 'a ' + esc(f.f) : ''}</small></td>`;
       if (f.p) return `<tr class="sep">${hc}<td colspan="${dias.length}">${esc(f.p)}</td></tr>`;
       return `<tr>${hc}${dias.map((_, d) => {
-        const c = h.celdas[r + '-' + d] || {}, t = color(c.p);
-        return `<td data-r="${r}" data-d="${d}" class="${t ? '' : 'vac'}" style="${t ? `background:${t[0]};border-color:${t[0]};box-shadow:inset .9mm 0 0 ${t[1]}` : ''}">
-          <select aria-label="${dias[d]} ${esc(f.i)}">${opts(c.p)}</select><input value="${esc(c.g || '')}" placeholder="" aria-label="Grupo o tarea"></td>`;
+        const c = h.celdas[r + '-' + d] || {}, p = per(c.p);
+        return `<td data-r="${r}" data-d="${d}" class="${p ? 'on' : 'vac'}"${p ? ` style="--pc:${p.col}"` : ''}>
+          <span class="gm grip no-print" title="Arrastrar a otro casillero">${icon('grip')}</span>
+          <select aria-label="${dias[d]} ${esc(f.i)}">${opts(c.p)}</select><input value="${esc(c.g || '')}" aria-label="Grupo o tarea"></td>`;
       }).join('')}</tr>`;
     }).join('');
     $('#hojas').innerHTML = `<div class="zoom-note">Vista previa · A4 vertical</div>
-    <article class="hoja" style="--alto:${alto}mm">
+    <article class="hoja ${h.hoja === 'oscura' ? 'oscura' : ''}" style="--alto:${alto}mm">
       ${IMP.cabecera()}
       <h1 class="tit" data-h="titulo">${esc(h.titulo)}</h1>
       <p class="tsub">Año lectivo <span data-c="anio">${esc(S.anio)}</span> · <span data-c="sala"></span></p>
@@ -159,13 +257,18 @@ table.hor{width:100%;border-collapse:separate;border-spacing:1.2mm;table-layout:
   $('#hojas').addEventListener('change', (e) => {
     const td = e.target.closest('td[data-r]'); if (!td) return;
     const k = td.dataset.r + '-' + td.dataset.d, c = H().celdas[k] || (H().celdas[k] = { p: '', g: '' });
-    if (e.target.tagName === 'SELECT') {
-      c.p = e.target.value; const t = color(c.p);
-      td.className = t ? '' : 'vac'; td.style.cssText = t ? `background:${t[0]};border-color:${t[0]};box-shadow:inset .9mm 0 0 ${t[1]}` : '';
-    }
+    if (e.target.tagName === 'SELECT') { c.p = e.target.value; estiloCelda(td, per(c.p)); }
     guardar();
   });
   $('#hojas').addEventListener('input', (e) => { if (e.target.tagName !== 'INPUT') return; const td = e.target.closest('td[data-r]'); const k = td.dataset.r + '-' + td.dataset.d; (H().celdas[k] || (H().celdas[k] = { p: '', g: '' })).g = e.target.value; guardar(); });
+  // mover asignaciones entre casilleros (se intercambian)
+  IMP.arrastrar({
+    cont: $('#hojas'), asa: 'td[data-r] .gm', item: 'td[data-r]',
+    etiqueta: (td) => { const c = H().celdas[td.dataset.r + '-' + td.dataset.d] || {}, p = per(c.p); return (p ? p.n || 'Sin nombre' : 'Vacío') + (c.g ? ' · ' + c.g : ''); },
+    soltar: (a, b) => { const ka = a.dataset.r + '-' + a.dataset.d, kb = b.dataset.r + '-' + b.dataset.d, C = H().celdas, t = C[ka]; if (C[kb]) C[ka] = C[kb]; else delete C[ka]; if (t) C[kb] = t; else delete C[kb]; guardar(); hoja(); }
+  });
+  // mover franjas desde la columna de horas
+  IMP.arrastrar({ cont: $('#hojas'), asa: 'td.h .gm', item: 'td.h', etiqueta: (td) => { const f = H().fr[+td.dataset.fila]; return `${f.i || '—'} a ${f.f || '—'}`; }, soltar: (a, b) => moverFila(+a.dataset.fila, +b.dataset.fila) });
 
   IMP.init({ pagina: 'horarios', titulo: 'Horarios de la sala', desc: 'Horario semanal de los asistentes de laboratorio, con la sala, los docentes y el centro educativo. Listo para imprimir en A4.' });
   IMP.onCambio = (k) => { if (k === 'logo' || k === 'planilla') hoja(); };
