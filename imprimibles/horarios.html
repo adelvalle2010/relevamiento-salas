@@ -6,7 +6,7 @@
 <title>Horarios de la sala</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comun.css?v=4">
+<link rel="stylesheet" href="comun.css?v=5">
 <style>
 /* ---------- hoja ---------- */
 .pers{display:grid;grid-template-columns:repeat(auto-fill,minmax(55mm,1fr));gap:3mm;margin-bottom:6mm}
@@ -65,6 +65,8 @@ table.hor{width:100%;border-collapse:separate;border-spacing:1.2mm;table-layout:
 .pal[aria-pressed=true]{border-color:var(--ui-acc)}
 .pal[aria-pressed=true] span:not(.sw){color:var(--ui-tx);font-weight:500}
 .pal[aria-pressed=true] span:not(.sw)::before{content:"✓ "}
+.azar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;margin:4px 0 0}
+.azar .btn{min-height:40px}
 .actual{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
 .actual span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;border:1px solid var(--line);border-radius:6px;padding:4px 8px 4px 4px;color:var(--ui-tx)}
 .actual i{width:16px;height:16px;border-radius:4px;display:block}
@@ -89,6 +91,14 @@ table.hor{width:100%;border-collapse:separate;border-spacing:1.2mm;table-layout:
     <section class="grp colores"><h2 id="g-col">Colores de las personas</h2>
       <p class="hint" style="margin:0 0 10px">Tocá una paleta: cada color se asigna a una persona, en orden, y cambia las tarjetas y los casilleros de la hoja.</p>
       <div class="pals" id="h-pals" aria-labelledby="g-col"></div>
+      <div class="azar">
+        <label class="fld" style="margin:0">Regla de armonía<select id="h-regla">
+          <option value="">Cualquiera</option><option value="analoga">Análoga</option><option value="mono">Monocromática</option>
+          <option value="triada">Tríada</option><option value="comp">Complementaria</option><option value="compuesta">Compuesta</option><option value="tonos">Tonos</option>
+        </select></label>
+        <button class="btn sec" type="button" id="h-azar">🎲 Paleta aleatoria</button>
+      </div>
+      <p class="hint" id="h-azar-info" style="margin-top:6px">Arma una paleta nueva al azar con las mismas reglas de armonía que usa Adobe Color (análoga, monocromática, tríada, complementaria, compuesta y tonos) y la aplica. Tocá de nuevo para otra.</p>
       <label class="fld" for="h-pega" style="margin-bottom:4px">Pegar colores de Adobe Color</label>
       <div class="pega"><input id="h-pega" placeholder="#F2B705, #F28705, #D95204…" autocomplete="off"><button class="btn sec mini" type="button" id="h-pega-ok">Aplicar</button></div>
       <p class="hint" style="margin-top:6px">En <a class="ext" href="https://color.adobe.com/es/explore" target="_blank" rel="noopener">Adobe Color ↗</a> abrí un tema y copiá los códigos HEX que aparecen debajo de cada color. Pegalos acá separados por coma o espacio y tocá Aplicar. También podés elegir el color de una persona tocando su cuadradito, más abajo.</p>
@@ -117,7 +127,7 @@ table.hor{width:100%;border-collapse:separate;border-spacing:1.2mm;table-layout:
   </aside>
   <main class="preview" id="hojas"></main>
 </div>
-<script src="comun.js?v=4"></script>
+<script src="comun.js?v=5"></script>
 <script>
 (function () {
   const { S, esc, $, $$, guardar, icon, aviso } = IMP;
@@ -187,6 +197,24 @@ table.hor{width:100%;border-collapse:separate;border-spacing:1.2mm;table-layout:
     guardar(); panelPers(); hoja(); marcarPaleta(); aviso(`Colores aplicados${nombre ? ': ' + nombre : ''}.`);
   }
   $('#h-pals').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (b) aplicarPaleta(PALETAS[+b.dataset.p][1], PALETAS[+b.dataset.p][0]); });
+  // ---------- Paleta aleatoria con reglas de armonía (como el círculo de Adobe Color) ----------
+  const hsl = (h, s, l) => { h = ((h % 360) + 360) % 360; s /= 100; l /= 100; const k = (n) => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)); return '#' + [f(0), f(8), f(4)].map((x) => Math.round(x * 255).toString(16).padStart(2, '0')).join('').toUpperCase(); };
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const REGLAS = {
+    analoga: ['Análoga', (h, s, l) => [-40, -20, 0, 20, 40].map((d, i) => hsl(h + d, s, l + [6, -4, 0, -8, 4][i]))],
+    mono: ['Monocromática', (h, s, l) => [[s, l - 14], [s - 10, l], [s + 8, l + 10], [s - 18, l - 6], [s, l + 18]].map(([ss, ll]) => hsl(h, ss, ll))],
+    triada: ['Tríada', (h, s, l) => [0, 120, 240, 20, 140].map((d, i) => hsl(h + d, s - (i > 2 ? 12 : 0), l + (i > 2 ? 10 : 0)))],
+    comp: ['Complementaria', (h, s, l) => [0, 180, 0, 180, 0].map((d, i) => hsl(h + d, s - [0, 0, 15, 15, 30][i], l + [0, 0, -12, -12, 14][i]))],
+    compuesta: ['Compuesta', (h, s, l) => [0, 30, 150, 180, 210].map((d, i) => hsl(h + d, s - (i % 2 ? 10 : 0), l + [0, 8, -6, 4, -10][i]))],
+    tonos: ['Tonos', (h, s, l) => [-18, -8, 0, 10, 20].map((d) => hsl(h, s, l + d))]
+  };
+  $('#h-azar').addEventListener('click', () => {
+    const claves = Object.keys(REGLAS), k = $('#h-regla').value || claves[Math.floor(Math.random() * claves.length)];
+    const h = rnd(0, 360), s = rnd(45, 80), l = rnd(38, 52);
+    const cols = REGLAS[k][1](h, Math.max(25, Math.min(90, s)), l).map((c) => c);
+    $('#h-pega').value = cols.join(', ');
+    aplicarPaleta(cols, 'Aleatoria · ' + REGLAS[k][0]);
+  });
   const leerHex = (t) => (String(t).match(/#?\b[0-9a-f]{6}\b/gi) || []).map((x) => '#' + x.replace('#', '').toUpperCase());
   $('#h-pega-ok').addEventListener('click', () => aplicarPaleta(leerHex($('#h-pega').value)));
   $('#h-pega').addEventListener('keydown', (e) => { if (e.key === 'Enter') aplicarPaleta(leerHex(e.target.value)); });
