@@ -149,6 +149,29 @@ dialog .acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 #eqd .chk{padding:7px 0}
 #eqd .acts{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;position:sticky;bottom:0;background:var(--bg);padding-top:10px;border-top:1px solid var(--line)}
 @media(max-width:600px){#eqd .chk{grid-template-columns:minmax(0,1fr)}#eqd .chk>.seg,#eqd .chk>.step{justify-self:start}#eqd .seg button{padding:8px 10px}}
+.foco nav{display:none}
+.foco header .top{padding-bottom:12px}
+.foco h1{font-size:22px}
+.fsala .fs-t{font-size:30px;font-weight:800;line-height:1.1;letter-spacing:-.01em}
+.voz{display:flex;gap:14px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.vozbtn{appearance:none;border:0;border-radius:999px;background:var(--blue);color:#fff;font:inherit;font-weight:800;font-size:17px;display:inline-flex;align-items:center;gap:10px;padding:12px 22px 12px 14px;min-height:56px;cursor:pointer;flex:none}
+.vozbtn .mic{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:19px}
+.vozbtn.rec{background:var(--bad);animation:pulso 1.2s infinite}
+.vozbtn[aria-disabled=true]{opacity:.5}
+@keyframes pulso{50%{box-shadow:0 0 0 10px rgba(196,54,43,.18)}}
+#voz-txt{flex:1 1 16em}
+#voz-txt ul{margin:6px 0 0;padding-left:18px}
+.err-t{display:block;color:var(--bad);font-weight:600;margin-top:4px}
+.fotobtn{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.fotos{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.foto{position:relative;margin:0;width:92px}
+.foto img{width:92px;height:92px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}
+.foto figcaption{font-size:12px;color:var(--muted);text-align:center}
+.foto button{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-weight:800;cursor:pointer;line-height:1}
+.listo{text-align:center;padding:32px 18px;margin-top:10px}
+.listo .ok-i{width:64px;height:64px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;background:var(--okbg);color:var(--ok);font-size:34px;font-weight:800}
+.acts2{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+@media(prefers-reduced-motion:reduce){.vozbtn.rec{animation:none}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.chk{grid-template-columns:minmax(0,1fr)}.hbar{grid-template-columns:minmax(0,7em) minmax(0,1fr) 2.4em}.months{height:150px}.mo span{font-size:11px}.bar .ring{width:48px;height:48px}.ring b{width:36px;height:36px;font-size:15px}}
 @media(prefers-reduced-motion:reduce){.pc .scr{transition:none}}
 </style>
@@ -183,7 +206,8 @@ dialog .acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 <dialog id="qr" aria-labelledby="qr-t">
   <form method="dialog">
     <div><h2 id="qr-t">Código QR de la sala</h2>
-      <p class="sub" style="margin:0">Imprimilo y pegalo en la puerta. Al escanearlo se abre el relevamiento con esta sala, la fecha y la hora ya cargadas.</p></div>
+      <p class="sub" style="margin:0">Imprimilo y pegalo en la puerta. Al escanearlo se abre en el celular el relevamiento de esta sala, con el docente, la fecha y la hora ya cargados.</p></div>
+    <label class="f">Docente<input id="qr-doc" placeholder="Ej. Prof. Ana Pérez" autocomplete="off"><span class="hint">Queda escrito en el QR y se carga solo al escanearlo</span></label>
     <div class="qr-card" id="qr-card"></div>
     <p class="small muted" id="qr-aviso" style="margin:0"></p>
     <div class="acts"><button class="btn ghost" type="submit" value="cerrar">Cerrar</button><button class="btn ghost" type="button" id="qr-png">Descargar imagen</button><button class="btn" type="button" id="qr-print">Imprimir</button></div>
@@ -364,7 +388,7 @@ const estadoEq = e => noFunciona(e) ? 'No funciona' : fallasEq(e).length ? 'Con 
 function nuevoForm() {
   const ult = ls.get('ultimaSala', null);
   const s = DB.salas.find(x => ult && x.escuela === ult.escuela && x.sala === ult.sala) || DB.salas[0];
-  F = { fecha: hoy(), hora: ahora(), escuela: s ? s.escuela : '', sala: s ? s.sala : '', responsable: ls.get('responsable', ''), total: s ? s.equipos : 0, eq: {}, poder: 'Bueno', video: 'Bueno', manual: {}, limpieza: 'Bueno', orden: 'Bueno', rayado: 'No', obs: '', noSug: [] };
+  F = { fecha: hoy(), hora: ahora(), escuela: s ? s.escuela : '', sala: s ? s.sala : '', responsable: ls.get('responsable', ''), total: s ? s.equipos : 0, eq: {}, poder: 'Bueno', video: 'Bueno', manual: {}, limpieza: 'Bueno', orden: 'Bueno', rayado: 'No', obs: '', noSug: [], fotos: [] };
 }
 function equiposForm() { return Array.from({ length: F.total }, (_, i) => ({ n: i + 1, ...eqDe(i + 1) })); }
 /* Nivel de la sala a partir de cuántos equipos tienen el problema */
@@ -423,10 +447,30 @@ function ultimasFallas() {
   return eqs.length ? { r, eqs } : null;
 }
 const MODO = () => ls.get('relev.modo', 'detalle');
+/* Vista para celular: se activa al abrir el QR de una sala. Muestra solo el relevamiento de esa sala. */
+const ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) {} } };
+let FOCO = ss.get('relev.foco') === '1', GUARDADO = null;
+const pintarRelevarTodo = () => { const y = scrollY; render(); scrollTo(0, y); if ($('eqd').open) pintarEquipo(); };
+function vGuardado() {
+  const g = GUARDADO, [e, c] = estadoDe(g.p);
+  return `<section class="panel listo"><div class="ok-i" aria-hidden="true">✓</div><h2>Relevamiento guardado</h2>
+    <p class="sub" style="margin:0">${esc(g.sala)} · ${esc(g.escuela)}</p>
+    <p style="margin:14px 0"><span class="pill ${c}" style="font-size:18px;padding:6px 14px">${g.p} · ${e}</span></p>
+    <p class="small muted" style="margin:0">${g.funcionan}/${g.total} equipos funcionan${g.pend ? ` · ${g.pend} pendiente${g.pend > 1 ? 's' : ''} creado${g.pend > 1 ? 's' : ''}` : ''}${g.fotos ? ` · ${g.fotos} foto${g.fotos > 1 ? 's' : ''}` : ''}</p>
+    <div class="acts2"><button class="btn" type="button" data-otra>Relevar esta sala otra vez</button><button class="btn ghost" type="button" data-salir>Ver toda la app</button></div></section>`;
+}
 function vRelevar() {
   if (!F) nuevoForm();
   if (!DB.salas.length) return `<h2>Primero, cargá tus salas</h2><p class="sub">Con la escuela, el nombre de la sala y cuántos equipos tiene.</p><a class="btn" href="#salas">Agregar una sala</a>`;
+  if (FOCO && GUARDADO) return vGuardado();
   const uf = ultimasFallas();
+  const voz = `<section class="panel voz"><button type="button" class="vozbtn" id="voz-btn"${SR ? '' : ' aria-disabled="true"'}><span class="mic" aria-hidden="true">🎤</span><b>Dictar</b></button>
+    <div id="voz-txt" class="small">${SR ? 'Tocá y hablá. Por ejemplo: <i>“equipo 5 no enciende”</i>, <i>“equipos 3 y 7 sin internet”</i>, <i>“equipo 4 faltan 2 teclas”</i>, <i>“limpieza regular”</i>, <i>“observación …”</i>' : 'Este navegador no permite dictar. Usá Chrome en Android o Safari en iPhone.'}</div></section>`;
+  if (FOCO) return `<section class="panel fsala"><div class="small muted">${esc(F.escuela)}</div><div class="fs-t">${esc(F.sala)}</div>
+    <div class="row" style="margin-top:10px"><label class="f">Docente<input id="f-resp" value="${esc(F.responsable)}" placeholder="Ej. Prof. Ana Pérez" autocomplete="name"></label>
+      <label class="f">Fecha<input type="date" id="f-fecha" value="${F.fecha}"></label><label class="f">Hora<input type="time" id="f-hora" value="${F.hora}"></label></div>
+    <p class="small" style="margin:10px 0 0"><button type="button" class="lnk" data-salir>Ver toda la app</button></p></section>
+  ${voz}${cuerpoRelevar(uf)}`;
   return `<div class="row panel">
     <label class="f">Escuela<select id="f-esc">${optEsc(F.escuela)}</select><span class="hint">Las escuelas se cargan en la pestaña Salas</span></label>
     <label class="f">Sala<select id="f-sala">${optSala(F.escuela, F.sala)}</select><span class="hint">La sala que estás revisando ahora</span></label>
@@ -434,7 +478,11 @@ function vRelevar() {
     <label class="f">Hora<input type="time" id="f-hora" value="${F.hora}"><span class="hint">Hora en que revisaste la sala</span></label>
     <label class="f">Responsable<input id="f-resp" value="${esc(F.responsable)}" placeholder="Ej. Prof. Ana Pérez"><span class="hint">Quién hace el relevamiento. Se recuerda para la próxima vez</span></label>
   </div>
-  <div class="grid2">
+  ${voz}${cuerpoRelevar(uf)}
+  <section style="margin-top:28px"><h2>Últimos relevamientos</h2><div id="ultimos"></div></section>`;
+}
+function cuerpoRelevar(uf) {
+  return `<div class="grid2">
     <section class="panel">
       <div class="pcbar"><div><h2>Equipos de la sala</h2><div class="small muted">Tocá cada equipo para revisar monitor, teclado, ratón, internet y cables</div></div>
       <div style="text-align:right"><span class="big" id="nfunc"></span><span class="muted"> de </span><input id="f-total" type="number" min="0" max="200" value="${F.total}" style="width:5.5em;display:inline-block;min-height:38px;padding:6px 8px" aria-label="Equipos totales" placeholder="Ej. 20" title="Equipos que hay hoy en la sala"><div class="small muted">funcionan · cambiá el total si hoy hay otra cantidad</div></div></div>
@@ -460,9 +508,12 @@ function vRelevar() {
         <div class="chk"><span class="t">Mobiliario rayado<span class="h2">Mesas o sillas rayadas, escritas o dañadas</span></span>${seg('rayado', SN, F.rayado)}</div>
       </div>
       <label class="f" style="margin-top:12px">Observaciones de la sala<span class="hint">Lo que no es de un equipo en particular: aire acondicionado, ventanas, proyector, enchufes…</span><textarea id="f-obs" placeholder="Ej. La zapatilla del fondo hace falso contacto">${esc(F.obs)}</textarea></label>
+      <div class="t" style="font-weight:700;margin:14px 0 6px">Fotos</div>
+      <div class="small muted" style="margin-bottom:8px">De la sala o de un equipo (las de un equipo se sacan desde su ventana). Se guardan en Drive y quedan enlazadas en la hoja Fotos</div>
+      ${botonFoto('', 'Sacar foto de la sala')}<div class="fotos" id="fotos"></div>
     </section>
   </div>
-  <section style="margin-top:28px"><h2>Últimos relevamientos</h2><div id="ultimos"></div></section>`;
+`;
 }
 function pintarRelevar() {
   const grid = $('pcs'); if (!grid) return;
@@ -488,6 +539,8 @@ function pintarRelevar() {
   const p = puntaje(d), [e, c] = estadoDe(p);
   $('ring').style.setProperty('--p', p); $('ring').style.setProperty('--c', `var(--${c === 'g' ? 'ok' : c === 'y' ? 'warn' : 'bad'})`);
   $('ringv').textContent = p; $('estado').textContent = e; $('resumen').textContent = `${F.sala} · ${d.funcionan}/${d.total} equipos` + (conF.length ? ` · ${x.eqs.filter(q => estadoEq(q) === 'Con fallas').length} con fallas` : '');
+  $('fotos').innerHTML = fotosHTML();
+  if (!$('ultimos')) return;
   const ult = DB.rel.slice().sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora)).slice(0, 6);
   $('ultimos').innerHTML = ult.length ? `<div class="scroll"><table><thead><tr><th>Fecha</th><th>Sala</th><th class="n">Funcionan</th><th>Internet</th><th class="n">Puntaje</th></tr></thead><tbody>` + ult.map(r => { const q = puntaje(r), [e2, c2] = estadoDe(q); return `<tr><td>${fmtF(r.fecha)}</td><td>${esc(r.sala)}<div class="small muted">${esc(r.escuela)}</div></td><td class="n">${r.funcionan}/${r.total}</td><td>${esc(r.internet)}</td><td class="n"><span class="pill ${c2}">${q} · ${e2}</span></td></tr>`; }).join('') + '</tbody></table></div>' : '<div class="empty">Todavía no hay relevamientos.</div>';
 }
@@ -500,7 +553,8 @@ function pintarEquipo() {
   $('eqd-est').className = 'pill ' + (est === 'OK' ? 'g' : est === 'No funciona' ? 'r' : 'y'); $('eqd-est').textContent = est === 'OK' ? 'Todo bien' : est;
   $('eqd-prev').disabled = EQN <= 1; $('eqd-next').textContent = EQN >= F.total ? 'Listo' : `Equipo ${EQN + 1} →`;
   $('eqd-campos').innerHTML = EQ_CAMPOS.map(([k, t, h, o]) => `<div class="chk"><span class="t">${t}<span class="h2">${h}</span></span>${seg('eq-' + k, o, e[k])}</div>` + (k === 'teclado' && e.teclado !== 'No tiene' ? `<div class="chk"><span class="t">Teclas faltantes<span class="h2">Teclas arrancadas o que faltan en este teclado</span></span>${stepper('eq-teclas', +e.teclas || 0)}</div>` : '')).join('')
-    + `<label class="f" style="margin-top:6px">Observación del equipo<input id="eqd-obs" value="${esc(e.obs)}" placeholder="Ej. Pide contraseña de Windows; falta la tecla Ñ"><span class="hint">Lo que no entra en los puntos de arriba</span></label>`;
+    + `<label class="f" style="margin-top:6px">Observación del equipo<input id="eqd-obs" value="${esc(e.obs)}" placeholder="Ej. Pide contraseña de Windows; falta la tecla Ñ"><span class="hint">Lo que no entra en los puntos de arriba</span></label>
+    <div style="margin-top:6px">${botonFoto(EQN, 'Sacar foto de este equipo')}<div class="fotos">${fotosHTML(EQN)}</div></div>`;
 }
 function setEq(n, cambios) {
   const e = { ...eqDe(n), ...cambios }, limpio = {};
@@ -511,6 +565,8 @@ function bindEquipo() {
   const dlg = $('eqd');
   dlg.onclick = e => {
     if (e.target === dlg) return dlg.close();
+    const bf = e.target.closest('[data-borrar-foto]');
+    if (bf) { F.fotos.splice(+bf.dataset.borrarFoto, 1); pintarEquipo(); return pintarRelevar(); }
     const b = e.target.closest('[data-seg] button');
     if (b) { setEq(EQN, { [b.parentElement.dataset.seg.slice(3)]: b.dataset.v }); pintarEquipo(); return pintarRelevar(); }
     const st = e.target.closest('[data-step] button');
@@ -520,6 +576,7 @@ function bindEquipo() {
     if (e.target.id === 'eqd-prev' && EQN > 1) { EQN--; return pintarEquipo(); }
     if (e.target.id === 'eqd-next') { if (EQN >= F.total) return dlg.close(); EQN++; return pintarEquipo(); }
   };
+  dlg.onchange = async e => { if (e.target.dataset.foto != null) { await agregarFotos([...e.target.files], EQN); e.target.value = ''; pintarEquipo(); pintarRelevar(); } };
   dlg.oninput = e => { if (e.target.id === 'eqd-obs') { setEq(EQN, { obs: e.target.value }); pintarRelevar(); } };
 }
 function bindRelevar() {
@@ -531,6 +588,11 @@ function bindRelevar() {
       if (MODO() === 'rapido' && pc.classList.contains('pc')) { setEq(n, { enciende: eqDe(n).enciende === 'No' ? 'Sí' : 'No' }); return pintarRelevar(); }
       return abrirEquipo(n);
     }
+    if (e.target.closest('#voz-btn')) return dictar();
+    if (e.target.closest('[data-salir]')) { FOCO = false; GUARDADO = null; ss.set('relev.foco', null); return render(); }
+    if (e.target.closest('[data-otra]')) { GUARDADO = null; nuevoForm(); return render(); }
+    const bf = e.target.closest('[data-borrar-foto]');
+    if (bf) { F.fotos.splice(+bf.dataset.borrarFoto, 1); return pintarRelevar(); }
     if (e.target.id === 'traer') {
       const uf = ultimasFallas(); if (!uf) return;
       uf.eqs.forEach(q => { if (q.n <= F.total) setEq(q.n, { enciende: q.enciende || 'Sí', monitor: q.monitor || 'Bien', teclado: q.teclado || 'Bien', teclas: +q.teclas || 0, raton: q.raton || 'Bien', internet: q.internet || 'Sí', poder: q.poder || 'Bien', video: q.video || 'Bien', obs: q.obs || '' }); });
@@ -551,6 +613,7 @@ function bindRelevar() {
     const t = e.target;
     if (t.id === 'f-esc') { F.escuela = t.value; const s = DB.salas.find(x => x.escuela === F.escuela); F.sala = s ? s.sala : ''; F.total = s ? s.equipos : 0; F.eq = {}; render(); }
     else if (t.id === 'f-sala') { F.sala = t.value; const s = DB.salas.find(x => x.escuela === F.escuela && x.sala === F.sala); F.total = s ? s.equipos : 0; F.eq = {}; render(); }
+    else if (t.dataset.foto != null) { agregarFotos([...t.files], '').then(() => { t.value = ''; pintarRelevar(); }); }
     else if (t.dataset.sug != null) { const sg = sugerencias(datosForm())[+t.dataset.sug][2]; F.noSug = t.checked ? F.noSug.filter(x => x !== sg) : [...F.noSug, sg]; }
   };
   app.oninput = e => {
@@ -564,14 +627,180 @@ async function guardarRel() {
   const d = datosForm();
   if (!d.escuela || !d.sala || !d.fecha) return toast('Falta elegir la sala o la fecha');
   d.pendientes = sugerencias(d).filter(x => !F.noSug.includes(x[2])).map(x => ({ fecha: d.fecha, escuela: d.escuela, sala: d.sala, equipo: x[1], tarea: x[2], prioridad: x[0], estado: 'Pendiente', responsable: d.responsable }));
-  const btn = $('save'); btn.disabled = true; btn.textContent = 'Guardando…';
+  d.fotos = F.fotos.map(f => ({ equipo: f.equipo, data: f.data.split(',')[1] }));
+  const btn = $('save'); btn.disabled = true; btn.textContent = d.fotos.length ? 'Guardando fotos…' : 'Guardando…';
   try {
     DB = await call('guardarRelevamiento', d);
+    if (DB.avisoFotos) setTimeout(() => toast(DB.avisoFotos), 2800);
+    if (FOCO) GUARDADO = { sala: d.sala, escuela: d.escuela, p: puntaje(d), funcionan: d.funcionan, total: d.total, pend: d.pendientes.length, fotos: d.fotos.length };
     ls.set('responsable', d.responsable); ls.set('ultimaSala', { escuela: d.escuela, sala: d.sala });
     toast(`Guardado: ${d.sala}, puntaje ${puntaje(d)}` + (d.pendientes.length ? ` y ${d.pendientes.length} pendiente${d.pendientes.length > 1 ? 's' : ''}` : ''));
     F = null; render(); scrollTo(0, 0);
   } catch (err) { toast('No se pudo guardar: ' + (err.message || err)); }
   btn.disabled = false; btn.textContent = 'Guardar relevamiento';
+}
+
+/* ---------- FOTOS ---------- */
+// Se achican en el celular (máx. 1280 px, JPEG) antes de mandarlas; se guardan en Drive al guardar el relevamiento.
+const MAX_FOTOS = 12;
+function achicarFoto(file) {
+  return new Promise((ok, ko) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      ok(c.toDataURL('image/jpeg', .72));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); ko(new Error('No pude leer la foto')); };
+    img.src = url;
+  });
+}
+async function agregarFotos(files, equipo) {
+  for (const f of files) {
+    if (F.fotos.length >= MAX_FOTOS) { toast(`Hasta ${MAX_FOTOS} fotos por relevamiento`); break; }
+    try { F.fotos.push({ equipo: equipo || '', data: await achicarFoto(f) }); } catch (e) { toast(e.message); }
+  }
+}
+function fotosHTML(equipo) {
+  const l = F.fotos.map((f, i) => ({ ...f, i })).filter(f => equipo == null || String(f.equipo) === String(equipo));
+  return l.map(f => `<figure class="foto"><img src="${f.data}" alt="Foto ${f.equipo ? 'del equipo ' + f.equipo : 'de la sala'}"><figcaption>${f.equipo ? 'Eq. ' + f.equipo : 'Sala'}</figcaption><button type="button" data-borrar-foto="${f.i}" aria-label="Quitar foto">×</button></figure>`).join('');
+}
+const botonFoto = (equipo, txt) => `<label class="btn ghost sm fotobtn">📷 ${txt}<input type="file" accept="image/*" capture="environment" multiple data-foto="${equipo}" hidden></label>`;
+
+/* ---------- DICTADO POR VOZ ---------- */
+// Usa el reconocimiento de voz del navegador (Chrome en Android o computadora, Safari en iPhone).
+// Ejemplos: "equipo 5 no enciende", "equipos 3 y 7 sin internet", "equipo 4 faltan 2 teclas",
+// "limpieza regular", "docente Ana Pérez", "observación la zapatilla del fondo no anda".
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const NUM = { un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19, veinte: 20, veintiuno: 21, veintiun: 21, veintidos: 22, veintitres: 23, veinticuatro: 24, veinticinco: 25, veintiseis: 26, veintisiete: 27, veintiocho: 28, veintinueve: 29, treinta: 30 };
+const sinTildes = s => [...String(s)].map(c => c.normalize('NFD')[0]).join('').toLowerCase();
+function numerar(s) {
+  return s.replace(/\b(treinta|cuarenta)\s+y\s+(uno|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)\b/g, (_, a, b) => String((a === 'treinta' ? 30 : 40) + NUM[b]))
+    .replace(/\bcuarenta\b/g, '40').replace(/\b[a-z]+\b/g, w => w in NUM && w !== 'una' && w !== 'un' ? String(NUM[w]) : w);
+}
+function listaNumeros(s) {
+  const r = s.match(/^\s*(?:del?\s+)?(\d+)\s+(?:al|a|hasta(?: el)?)\s+(\d+)/);
+  if (r) { const a = +r[1], b = +r[2], o = []; for (let n = Math.min(a, b); n <= Math.max(a, b) && o.length < 200; n++) o.push(n); return { nums: o, resto: s.slice(r[0].length) }; }
+  const m = s.match(/^\s*((?:(?:numero\s+)?\d+(?:\s*,\s*|\s+y\s+|\s+e\s+|\s+))+)/);
+  if (!m) return { nums: [], resto: s };
+  return { nums: (m[1].match(/\d+/g) || []).map(Number), resto: s.slice(m[1].length) };
+}
+const PAL_EQ = '(?:equipos?|computadoras?|m[aá]quinas?|pc|compu)';
+const RE_CORTE = new RegExp('(?=\\b' + PAL_EQ + '\\s+(?:n[uú]mero\\s+)?(?:del?\\s+)?(?:\\d|(?:' + Object.keys(NUM).join('|') + ')\\b))|(?=\\b(?:limpieza|orden|mobiliario|mesas|sillas|docente|responsable|guardar|sala sin|sala sucia|sala limpia|todos los equipos)\\b)', 'i');
+/** Interpreta lo dictado: devuelve cambios por equipo y de la sala, y una lista de lo entendido. */
+function interpretar(texto) {
+  const out = { eq: {}, sala: {}, entendi: [] };
+  String(texto).trim().split(RE_CORTE).forEach(po => {
+    const p = numerar(sinTildes(po).replace(/[.;]/g, ',')).trim();
+    const m = p.match(/^(?:equipos?|computadoras?|maquinas?|pc|compu)\s+(?:numero\s+)?([\s\S]*)$/);
+    if (!m) return salaVoz(p, po, out);
+    const { nums, resto } = listaNumeros(m[1]);
+    if (!nums.length) return salaVoz(p, po, out);
+    const c = equipoVoz(resto, po);
+    if (!Object.keys(c).length) return;
+    nums.forEach(n => out.eq[n] = { ...(out.eq[n] || {}), ...c });
+    out.entendi.push(`${nums.length > 1 ? 'Equipos ' + nums.join(', ') : 'Equipo ' + nums[0]}: ${describir(c)}`);
+  });
+  return out;
+}
+function textoOriginal(orig, clave) {
+  // Toma el texto después de "observación" / "docente" respetando mayúsculas y tildes del dictado
+  const r = new RegExp('(?:' + clave + ')\\s*:?\\s*(.+)$', 'i'), m = orig.match(r);
+  return m ? m[1].replace(/^(de la sala|del equipo)\s+/i, '').trim() : '';
+}
+function equipoVoz(s, orig) {
+  const c = {}, has = re => re.test(s);
+  if (has(/\b(todo bien|esta bien|anda bien|funciona bien|esta ok|todo ok|sin problemas?)\b/)) Object.assign(c, { enciende: 'Sí', monitor: 'Bien', teclado: 'Bien', teclas: 0, raton: 'Bien', internet: 'Sí', poder: 'Bien', video: 'Bien' });
+  if (has(/\bno (enciende|prende|arranca|anda|funciona)\b/)) c.enciende = 'No';
+  else if (has(/\b(enciende|prende|arranca)\b/)) c.enciende = 'Sí';
+  if (has(/\b(sin|no tiene|falta|le falta)( el)? (monitor|pantalla)\b|\b(monitor|pantalla) no (da|tiene) imagen\b/)) c.monitor = 'No tiene';
+  else if (has(/\b(monitor|pantalla) (con falla|falla|parpadea|rayad[oa]|anda mal|mal|manchad[oa]|roto|rota)\b/)) c.monitor = 'Falla';
+  else if (has(/\b(monitor|pantalla) (bien|ok)\b/)) c.monitor = 'Bien';
+  if (has(/\b(sin|no tiene|falta|le falta)( el)? teclado\b/)) c.teclado = 'No tiene';
+  else if (has(/\bteclado (con falla|falla|anda mal|mal|roto|no funciona|no anda)\b/)) c.teclado = 'Falla';
+  else if (has(/\bteclado (bien|ok)\b/)) c.teclado = 'Bien';
+  const tk = s.match(/\b(?:faltan?|le faltan?|sin)\s+(\d+)\s+teclas?\b/) || s.match(/\b(\d+)\s+teclas?\s+(?:faltantes?|menos|arrancadas?)\b/);
+  if (tk) c.teclas = +tk[1]; else if (has(/\b(faltan?|le faltan?) teclas\b|\bteclas faltantes\b/)) c.teclas = 1;
+  if (has(/\b(sin|no tiene|falta|le falta)( el)? (raton|mouse)\b/)) c.raton = 'No tiene';
+  else if (has(/\b(raton|mouse) (con falla|falla|anda mal|mal|roto|no funciona|no anda|no hace clic)\b/)) c.raton = 'Falla';
+  else if (has(/\b(raton|mouse) (bien|ok)\b/)) c.raton = 'Bien';
+  if (has(/\b(sin internet|no (tiene |hay )?internet|no navega|no (se )?conecta|sin red|sin wifi)\b/)) c.internet = 'No';
+  else if (has(/\b(con internet|navega|tiene internet)\b/)) c.internet = 'Sí';
+  const cable = (pal, k) => {
+    const P = '(?:' + pal + ')';
+    if (!new RegExp('\\b' + P + '\\b').test(s)) return;
+    c[k] = new RegExp('\\b(?:sin|falta|le falta|no tiene)(?: el| un)?(?: cable)? ' + P + '|' + P + ' (?:falta|no esta)').test(s) ? 'Falta' : new RegExp(P + ' (?:esta )?(?:bien|ok)').test(s) ? 'Bien' : 'Dañado';
+  };
+  cable('cable de poder|cable de corriente|cable de alimentacion|cable de energia', 'poder');
+  cable('cable de video|cable vga|vga|hdmi|display ?port|cable del monitor', 'video');
+  if (has(/\b(observacion|nota|anotar)\b/)) { const o = textoOriginal(orig, 'observaci[oó]n|nota|anotar'); if (o) c.obs = o; }
+  return c;
+}
+function salaVoz(s, orig, out) {
+  const nivelDe = w => w === 'buena' || w === 'bueno' || w === 'bien' ? 'Bueno' : w === 'regular' || w === 'mas o menos' ? 'Regular' : w ? 'Malo' : null;
+  [['limpieza', /\blimpieza\s+(?:esta\s+)?(buena|bueno|bien|regular|mas o menos|mala|malo|mal)\b/, 'Limpieza'],
+   ['orden', /\borden\s+(?:esta\s+)?(buena|bueno|bien|regular|mas o menos|mala|malo|mal)\b/, 'Orden'],
+   ['poder', /\b(?:cables de poder|zapatillas?|enchufes)\s+(?:estan?\s+)?(buena|bueno|buenos|bien|regular|mas o menos|mala|malo|malos|mal)\b/, 'Cables de poder'],
+   ['video', /\bcables de video\s+(?:estan?\s+)?(buena|bueno|buenos|bien|regular|mas o menos|mala|malo|malos|mal)\b/, 'Cables de video']].forEach(([k, re, l]) => {
+    const m = s.match(re); if (m) { const v = nivelDe(m[1].replace(/s$/, '')); out.sala[k] = v; out.entendi.push(`${l}: ${v}`); }
+  });
+  if (/\bsala sucia\b/.test(s)) { out.sala.limpieza = 'Malo'; out.entendi.push('Limpieza: Malo'); }
+  if (/\bsala limpia\b/.test(s)) { out.sala.limpieza = 'Bueno'; out.entendi.push('Limpieza: Bueno'); }
+  if (/\b(mobiliario|mesas?|sillas?) (rayad[oa]s?|escrit[oa]s?|danad[oa]s?)\b|\bhay (mesas|sillas|mobiliario) rayad/.test(s)) { out.sala.rayado = 'Sí'; out.entendi.push('Mobiliario rayado: Sí'); }
+  else if (/\b(mobiliario|mesas?|sillas?) (bien|sin rayar|no (esta|estan) rayad)/.test(s)) { out.sala.rayado = 'No'; out.entendi.push('Mobiliario rayado: No'); }
+  if (/\b(sala sin internet|no hay internet|se corto (el )?internet|sin internet en (toda )?la sala)\b/.test(s)) { out.sala.internet = 'No'; out.entendi.push('Internet: No en toda la sala'); }
+  else if (/\b(hay internet|internet (anda|funciona|bien))\b/.test(s)) { out.sala.internet = 'Sí'; out.entendi.push('Internet: Sí en toda la sala'); }
+  if (/\b(todos los equipos|todas las (compus|computadoras)) (estan |andan )?(bien|ok)\b/.test(s)) { out.sala.todoBien = true; out.entendi.push('Todos los equipos: todo bien'); }
+  if (/\b(docente|responsable|profesora?|maestra?)\b/.test(s)) { const d = textoOriginal(orig, 'docente|responsable'); if (d && !/\b(observacion|nota)\b/.test(sinTildes(d))) { out.sala.responsable = d.replace(/\s+(limpieza|orden|observaci[oó]n).*$/i, ''); out.entendi.push('Docente: ' + out.sala.responsable); } }
+  if (/\b(observacion|nota|anotar)\b/.test(s)) { const o = textoOriginal(orig, 'observaci[oó]n|nota|anotar'); if (o) { out.sala.obs = o; out.entendi.push('Observación de la sala: ' + o); } }
+  if (/\bguardar( el)? relevamiento\b/.test(s)) { out.sala.guardar = true; out.entendi.push('Guardar el relevamiento'); }
+}
+function describir(c) {
+  if (c.enciende === 'Sí' && c.monitor === 'Bien' && c.teclado === 'Bien' && c.raton === 'Bien' && c.internet === 'Sí' && Object.keys(c).length >= 8) return 'todo bien';
+  return fallasEq({ ...EQ_DEF, ...c }).concat(c.obs ? ['observación: ' + c.obs] : []).join(', ') || Object.entries(c).map(([k, v]) => k + ' ' + v).join(', ');
+}
+function aplicarVoz(r) {
+  Object.entries(r.eq).forEach(([n, c]) => { if (+n >= 1 && +n <= F.total) setEq(+n, c); });
+  const s = r.sala;
+  if (s.todoBien) for (let n = 1; n <= F.total; n++) setEq(n, { ...EQ_DEF, obs: eqDe(n).obs });
+  if (s.internet) for (let n = 1; n <= F.total; n++) setEq(n, { internet: s.internet });
+  ['limpieza', 'orden', 'rayado'].forEach(k => { if (s[k]) F[k] = s[k]; });
+  ['poder', 'video'].forEach(k => { if (s[k]) { F[k] = s[k]; F.manual[k] = true; } });
+  if (s.responsable) F.responsable = s.responsable;
+  if (s.obs) F.obs = (F.obs ? F.obs + '. ' : '') + s.obs;
+  const fuera = Object.keys(r.eq).filter(n => +n < 1 || +n > F.total);
+  return fuera;
+}
+let REC = null;
+function dictar() {
+  if (!SR) return toast('Este navegador no permite dictar. Probá con Chrome en Android o Safari en iPhone.');
+  if (REC) { REC.stop(); return; }
+  const rec = new SR(); REC = rec;
+  rec.lang = 'es-UY'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+  const box = $('voz-txt'), btn = $('voz-btn');
+  btn.classList.add('rec'); btn.querySelector('b').textContent = 'Escuchando… tocá para terminar';
+  box.innerHTML = '<span class="muted">Hablá ahora…</span>';
+  let final = '';
+  rec.onresult = e => {
+    let interino = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) final += e.results[i][0].transcript + ' '; else interino += e.results[i][0].transcript; }
+    box.innerHTML = `“${esc(final + interino)}”`;
+  };
+  rec.onerror = e => {
+    const m = { 'not-allowed': 'El navegador no dejó usar el micrófono. Permitilo en el candado de la barra de direcciones. Si estás en la app de Apps Script, abrí la página del QR.', 'no-speech': 'No escuché nada. Probá de nuevo más cerca del celular.', 'network': 'El dictado necesita internet.', 'audio-capture': 'No encuentro el micrófono.' };
+    box.innerHTML = `<span class="err-t">${esc(m[e.error] || 'No pude usar el dictado: ' + e.error)}</span>`;
+  };
+  rec.onend = () => {
+    REC = null; btn.classList.remove('rec'); btn.querySelector('b').textContent = 'Dictar';
+    if (!final.trim()) return;
+    const r = interpretar(final), fuera = aplicarVoz(r);
+    const ok = r.entendi.length ? `<ul>${r.entendi.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<span class="err-t">No entendí qué cambiar. Probá con “equipo 5 no enciende” o “limpieza regular”.</span>';
+    pintarRelevarTodo();
+    $('voz-txt').innerHTML = `“${esc(final.trim())}”${ok}${fuera.length ? `<span class="err-t">La sala no tiene el equipo ${fuera.join(', ')}.</span>` : ''}`;
+    if (r.sala.guardar) guardarRel();
+  };
+  try { rec.start(); } catch (e) { REC = null; toast('No pude empezar el dictado'); }
 }
 
 /* ---------- MANTENIMIENTO ---------- */
@@ -704,11 +933,11 @@ function bindRep() {
 /* ---------- SALAS ---------- */
 function vSalas() {
   return `<h2>Escuelas y salas</h2><p class="sub">Lo que cargues acá alimenta las listas de todas las pantallas.</p>
-  ${DB.salas.length ? `<div class="scroll"><table><thead><tr><th>Escuela</th><th>Sala</th><th class="n">Equipos</th><th>Numeración</th><th>Referente</th><th>QR</th></tr></thead><tbody>${DB.salas.map((s, i) => `<tr><td>${esc(s.escuela)}</td><td>${esc(s.sala)}</td><td class="n">${s.equipos}</td><td>${esc(s.numeracion)}</td><td>${esc(s.referente)}</td><td><button class="btn ghost sm" type="button" data-qr="${i}" aria-label="Código QR de ${esc(s.sala)}">Ver QR</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Todavía no hay salas cargadas.</div>'}
+  ${DB.salas.length ? `<div class="scroll"><table><thead><tr><th>Escuela</th><th>Sala</th><th class="n">Equipos</th><th>Numeración</th><th>Docente</th><th>QR</th></tr></thead><tbody>${DB.salas.map((s, i) => `<tr><td>${esc(s.escuela)}</td><td>${esc(s.sala)}</td><td class="n">${s.equipos}</td><td>${esc(s.numeracion)}</td><td>${esc(s.referente)}</td><td><button class="btn ghost sm" type="button" data-qr="${i}" aria-label="Código QR de ${esc(s.sala)}">Ver QR</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Todavía no hay salas cargadas.</div>'}
   <form id="fs" class="panel" style="margin-top:22px;display:grid;gap:12px"><h2>Agregar o actualizar una sala</h2>
     <div class="row"><label class="f">Escuela<input name="escuela" list="dl-esc" required placeholder="Ej. Escuela N.º 12"><span class="hint">Escribila siempre igual para que se agrupe</span></label><datalist id="dl-esc">${escuelas().map(e => `<option value="${esc(e)}">`).join('')}</datalist>
     <label class="f">Sala<input name="sala" required placeholder="Ej. Sala 1 o Laboratorio"><span class="hint">Nombre con que la conocen</span></label><label class="f">Cantidad de equipos<input type="number" name="equipos" min="1" max="200" required placeholder="Ej. 20"><span class="hint">Computadoras de la sala</span></label>
-    <label class="f">Numeración<input name="numeracion" placeholder="Ej. 1 a 20 o PC01 a PC20"><span class="hint">Cómo están etiquetados los equipos</span></label><label class="f">Referente<input name="referente" placeholder="Ej. Prof. García"><span class="hint">Docente a cargo de la sala</span></label></div>
+    <label class="f">Numeración<input name="numeracion" placeholder="Ej. 1 a 20 o PC01 a PC20"><span class="hint">Cómo están etiquetados los equipos</span></label><label class="f">Docente<input name="referente" placeholder="Ej. Prof. García"><span class="hint">Docente a cargo de la sala</span></label></div>
     <p class="small muted" style="margin:0">Si la escuela y la sala ya existen, se actualizan sus datos.</p>
     <div><button class="btn" type="submit">Guardar sala</button></div></form>`;
 }
@@ -728,12 +957,17 @@ function bindSalas() {
 
 
 /* ---------- QR DE CADA SALA ---------- */
-// El QR lleva escuela y sala en el enlace. La fecha y la hora se toman al escanearlo.
-function baseApp() { return ONLINE ? (DB.appUrl || '') : location.origin + location.pathname; }
+// El QR lleva escuela, sala y docente en el enlace. La fecha y la hora se toman al escanearlo.
+// Página pública (GitHub Pages) que abre el QR en el celular: ahí funcionan el dictado por voz y la cámara.
+// Desde la app de Apps Script el QR apunta a esta página y le pasa la URL /exec para que quede conectada sola.
+// Si la dejás vacía, el QR abre directamente la app de Apps Script.
+const PAGINA_PUBLICA = 'https://adelvalle2010.github.io/relevamiento-salas/app-web/Index.html';
+function baseApp() { return ONLINE ? (PAGINA_PUBLICA && DB.appUrl ? PAGINA_PUBLICA : DB.appUrl || '') : location.origin + location.pathname; }
 // Fuera de Apps Script, si la página está conectada, el QR lleva también la URL /exec (y la clave)
 // en el # del enlace, para que el celular que lo escanee quede conectado solo. El # no viaja al servidor.
-function enlaceSala(s) {
-  let u = baseApp() + '?escuela=' + encodeURIComponent(s.escuela) + '&sala=' + encodeURIComponent(s.sala) + '#relevar';
+function enlaceSala(s, docente) {
+  let u = baseApp() + '?escuela=' + encodeURIComponent(s.escuela) + '&sala=' + encodeURIComponent(s.sala) + (docente ? '&docente=' + encodeURIComponent(docente) : '') + '#relevar';
+  if (ONLINE && PAGINA_PUBLICA && DB.appUrl) u += '&conectar=' + DB.appUrl.replace(/[%&#+ ]/g, c => encodeURIComponent(c));
   // La URL va legible (sin %2F) para que se vea al escanear; solo se escapan los caracteres que cortarían el enlace.
   const legible = t => String(t).replace(/[%&#+ ]/g, c => encodeURIComponent(c));
   if (!ONLINE && API) u += '&conectar=' + legible(API) + (CLAVE ? '&clave=' + legible(CLAVE) : '');
@@ -743,22 +977,28 @@ let QR_ACTUAL = null;
 function mostrarQR(s) {
   if (!s) return;
   if (typeof qrcode === 'undefined') { toast('No se pudo cargar el generador de QR. Revisá la conexión.'); return; }
-  const url = enlaceSala(s), qr = qrcode(0, 'M'); qr.addData(url); qr.make();
-  const d = new Date(), cuando = `Generado el ${fmtF(hoy())} a las ${ahora()}`;
-  QR_ACTUAL = { s, url, qr, cuando };
-  $('qr-card').innerHTML = `<img alt="Código QR de ${esc(s.sala)}" src="${qr.createDataURL(8, 2)}"><div class="esc">${esc(s.escuela)}</div><div class="sala">${esc(s.sala)}</div><div class="cuando">${esc(cuando)}</div>`;
-  $('qr-aviso').textContent = ONLINE ? 'Se abre en la app de la planilla.' : (API ? 'Este QR incluye la dirección de tu planilla: el celular que lo escanee queda conectado solo. Pegalo solo donde lo vean personas de confianza.' : 'Ojo: esta página está en vista previa. Conectá tu planilla para que el QR cargue datos reales.');
+  $('qr-doc').value = s.referente || '';
+  pintarQR(s);
+  $('qr-aviso').textContent = ONLINE ? (PAGINA_PUBLICA ? 'Se abre en el celular en la vista de la sala, conectada a esta planilla. Pegalo solo donde lo vean personas de confianza.' : 'Se abre en la app de la planilla.') : (API ? 'Este QR incluye la dirección de tu planilla: el celular que lo escanee queda conectado solo. Pegalo solo donde lo vean personas de confianza.' : 'Ojo: esta página está en vista previa. Conectá tu planilla para que el QR cargue datos reales.');
   $('qr').showModal();
 }
+function pintarQR(s) {
+  const docente = $('qr-doc').value.trim(), url = enlaceSala(s, docente), qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+  const cuando = `Generado el ${fmtF(hoy())} a las ${ahora()}`;
+  QR_ACTUAL = { s, url, qr, cuando, docente };
+  $('qr-card').innerHTML = `<img alt="Código QR de ${esc(s.sala)}" src="${qr.createDataURL(8, 2)}"><div class="esc">${esc(s.escuela)}</div><div class="sala">${esc(s.sala)}</div>${docente ? `<div class="esc">Docente: ${esc(docente)}</div>` : ''}<div class="cuando">${esc(cuando)}</div>`;
+}
+$('qr-doc').oninput = () => { if (QR_ACTUAL) pintarQR(QR_ACTUAL.s); };
 function canvasQR() {
-  const { s, qr, cuando } = QR_ACTUAL, n = qr.getModuleCount(), cell = 10, m = 4 * cell, w = n * cell + 2 * m, h = w + 120;
+  const { s, qr, cuando, docente } = QR_ACTUAL, n = qr.getModuleCount(), cell = 10, m = 4 * cell, w = n * cell + 2 * m, h = w + (docente ? 150 : 120);
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
   g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#000';
   for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) g.fillRect(m + k * cell, m + r * cell, cell, cell);
   g.textAlign = 'center'; g.fillStyle = '#13213c';
   g.font = '600 18px Figtree, sans-serif'; g.fillText(s.escuela, w / 2, w + 10);
   g.font = '800 28px Figtree, sans-serif'; g.fillText(s.sala, w / 2, w + 48);
-  g.font = '15px Figtree, sans-serif'; g.fillStyle = '#56627c'; g.fillText(cuando, w / 2, w + 80);
+  if (docente) { g.font = '600 18px Figtree, sans-serif'; g.fillText('Docente: ' + docente, w / 2, w + 80); }
+  g.font = '15px Figtree, sans-serif'; g.fillStyle = '#56627c'; g.fillText(cuando, w / 2, w + (docente ? 110 : 80));
   return c;
 }
 $('qr-png').onclick = () => {
@@ -780,7 +1020,7 @@ $('qr-print').onclick = () => {
 function leerParametros() {
   return new Promise(ok => {
     if (ONLINE) { try { google.script.url.getLocation(l => ok(l.parameter || {})); } catch (e) { ok({}); } return; }
-    const q = new URLSearchParams(location.search), p = { escuela: q.get('escuela'), sala: q.get('sala') };
+    const q = new URLSearchParams(location.search), p = { escuela: q.get('escuela'), sala: q.get('sala'), docente: q.get('docente') };
     if (p.sala) history.replaceState(null, '', location.pathname + location.hash);
     ok(p);
   });
@@ -791,7 +1031,9 @@ async function abrirDesdeQR() {
   const s = DB.salas.find(x => x.escuela === p.escuela && x.sala === p.sala);
   if (!s) { toast(REAL() ? `No encontré la sala “${p.sala}” en la planilla` : 'Conectá tu planilla para relevar esta sala'); return; }
   ls.set('ultimaSala', { escuela: s.escuela, sala: s.sala });
+  FOCO = true; GUARDADO = null; ss.set('relev.foco', '1');
   nuevoForm(); F.fecha = hoy(); F.hora = ahora();
+  const doc = p.docente || s.referente; if (doc) F.responsable = doc;
   if (location.hash !== '#relevar') location.hash = 'relevar'; else render();
   toast(`${s.sala} lista para relevar`);
 }
@@ -804,7 +1046,8 @@ const SIN_DRIVE = VIDEO_ID.startsWith('ID_') || AUDIO_ID.startsWith('ID_');
 function vAyuda() {
   const pasos = [
     ['Cargá tus salas', 'En <b>Salas</b> escribí la escuela, la sala, cuántos equipos tiene y cómo están numerados. Se hace una sola vez.'],
-    ['Elegí la sala', 'En <b>Relevar</b> elegí escuela y sala, o escaneá el QR de la puerta. La fecha y la hora se completan solas. Escribí tu nombre.'],
+    ['Elegí la sala', 'En <b>Relevar</b> elegí escuela y sala, o escaneá el QR de la puerta: se abre la vista para celular de esa sala con docente, fecha y hora cargados.'],
+    ['Dictá o sacá fotos', 'Tocá <b>Dictar</b> y decí, por ejemplo, “equipo 5 no enciende” o “limpieza regular”. Con <b>Sacar foto</b> sumás fotos de la sala o de un equipo; se guardan en Drive.'],
     ['Revisá cada equipo', 'Tocá un monitor y marcá si enciende, monitor, teclado (y teclas faltantes), ratón, internet y cables. Con <b>Siguiente</b> pasás al próximo. Amarillo: con fallas; rojo: no funciona.'],
     ['Completá la sala', 'Teclados, ratones, teclas, internet y cables se calculan solos desde los equipos. Marcá limpieza, orden y mobiliario.'],
     ['Mirá puntaje y pendientes', 'El puntaje de 0 a 100 se calcula solo. Destildá los pendientes sugeridos que no correspondan.'],
@@ -828,6 +1071,8 @@ function vAyuda() {
   <ol class="help-steps" style="margin-top:12px">${pasos.map(([t, d]) => `<li><b>${t}</b><div class="small">${d}</div></li>`).join('')}</ol>
   <h2 style="margin-top:28px">Preguntas frecuentes</h2>
   <details><summary>¿Puedo corregir un relevamiento ya guardado?</summary><p>Sí, en la hoja <i>Relevamiento</i> de la planilla. No borres las columnas grises (Puntaje y Estado): tienen fórmulas.</p></details>
+  <details><summary>¿Qué puedo decir con el dictado?</summary><p>Por equipo: “equipo 5 no enciende”, “equipos 3, 7 y 12 sin internet”, “del equipo 1 al 4 todo bien”, “equipo 4 faltan 2 teclas”, “equipo 8 sin teclado”, “equipo 9 monitor parpadea”, “equipo 6 falta el cable HDMI”, “equipo 2 ratón anda mal”, “equipo 11 observación pide contraseña”. De la sala: “limpieza regular”, “orden malo”, “mesas rayadas”, “sala sin internet”, “todos los equipos bien”, “docente Ana Pérez”, “observación …” y “guardar relevamiento”. Funciona en Chrome (Android o computadora) y en Safari del iPhone, con internet.</p></details>
+  <details><summary>¿Dónde quedan las fotos?</summary><p>En una carpeta de tu Drive llamada «Relevamiento de salas - Fotos», y cada una enlazada en la hoja <i>Fotos</i> de la planilla con la fecha, la sala y el equipo. Se achican antes de enviarse para que no pesen.</p></details>
   <details><summary>¿Dónde queda el detalle de cada equipo?</summary><p>En la hoja <i>Equipos</i> de la planilla (se crea sola la primera vez): una fila por equipo en cada relevamiento, con su estado y lo que le pasa. La hoja <i>Relevamiento</i> sigue teniendo una fila por sala con los totales.</p></details>
   <details><summary>Tengo que revisar muchos equipos, ¿hay algo más rápido?</summary><p>Sí: en «Al tocar un equipo» elegí <b>Marcar que no enciende</b> para marcar en rojo de un toque, como antes. Y si la sala tiene fallas que siguen de la vez anterior, tocá <b>Traer las fallas del último relevamiento</b>.</p></details>
   <details><summary>¿Puedo usar la página de GitHub con mi planilla?</summary><p>Sí. Tocá <b>Conectar mi planilla</b> y pegá la URL de tu app de Apps Script (termina en /exec). La implementación tiene que tener acceso <b>Cualquier usuario</b>. La URL queda guardada solo en tu navegador, no en la página pública. Si le ponés una clave (propiedad CLAVE en Apps Script), escribila también.</p></details>
@@ -844,8 +1089,9 @@ function render() {
   document.querySelectorAll('#tabs a').forEach(a => { if (a.getAttribute('href') === '#' + v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   $('app').innerHTML = (REAL() ? '' : '<div class="demo-note"><span>Vista previa con datos de ejemplo: lo que cargues acá no se guarda en la planilla.</span><button class="btn sm" type="button" data-conectar>Conectar mi planilla</button></div>') + VIEWS[v][0]();
   VIEWS[v][1]();
-  $('bar').hidden = !(v === 'relevar' && DB.salas.length);
-  if (v === 'relevar') pintarRelevar();
+  document.body.classList.toggle('foco', FOCO && v === 'relevar');
+  $('bar').hidden = !(v === 'relevar' && DB.salas.length) || !!(FOCO && GUARDADO);
+  if (v === 'relevar' && !(FOCO && GUARDADO)) pintarRelevar();
 }
 window.addEventListener('hashchange', render);
 $('save').onclick = guardarRel;

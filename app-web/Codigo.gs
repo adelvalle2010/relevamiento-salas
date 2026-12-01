@@ -9,8 +9,11 @@ const HOJAS = {
   rel: 'Relevamiento',
   mant: 'Mantenimiento',
   pend: 'Pendientes',
-  eq: 'Equipos'
+  eq: 'Equipos',
+  fotos: 'Fotos'
 };
+const FOTOS_COLS = ['Fecha', 'Hora', 'Escuela', 'Sala', 'Equipo', 'Foto', 'Responsable'];
+const CARPETA_FOTOS = 'Relevamiento de salas - Fotos';
 
 /* Hoja Equipos: una fila por equipo en cada relevamiento. Se crea sola si no existe. */
 const EQ_COLS = ['Fecha', 'Hora', 'Escuela', 'Sala', 'Equipo', 'Estado', 'Enciende', 'Monitor', 'Teclado',
@@ -31,6 +34,11 @@ function doGet(e) {
  * Opcional pero recomendado: en Configuración del proyecto > Propiedades de la secuencia de comandos,
  * agregá la propiedad CLAVE con una palabra secreta. Sin esa clave nadie puede leer ni escribir.
  */
+/** Ejecutala una vez desde el editor (botón Ejecutar) para autorizar el acceso a Drive que usan las fotos. */
+function autorizarFotos() {
+  return 'Carpeta de fotos lista: ' + carpetaFotos_().getUrl();
+}
+
 function apiFunciones_() {
   return {
     obtenerDatos: obtenerDatos, guardarRelevamiento: guardarRelevamiento, guardarMantenimiento: guardarMantenimiento,
@@ -133,6 +141,42 @@ function hojaEquipos_(crear) {
   return sh;
 }
 
+/** Carpeta de Drive para las fotos (se crea la primera vez y se recuerda su ID). */
+function carpetaFotos_() {
+  const props = PropertiesService.getScriptProperties(), id = props.getProperty('CARPETA_FOTOS');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  const it = DriveApp.getFoldersByName(CARPETA_FOTOS);
+  const c = it.hasNext() ? it.next() : DriveApp.createFolder(CARPETA_FOTOS);
+  props.setProperty('CARPETA_FOTOS', c.getId());
+  return c;
+}
+
+/** Guarda las fotos (JPEG en base64) en Drive y las enlaza en la hoja Fotos. Devuelve un aviso si algo falló. */
+function guardarFotos_(d) {
+  const fotos = Array.isArray(d.fotos) ? d.fotos.slice(0, 12) : [];
+  if (!fotos.length) return '';
+  try {
+    const carpeta = carpetaFotos_(), ss = SpreadsheetApp.getActive();
+    let sh = ss.getSheetByName(HOJAS.fotos);
+    if (!sh) {
+      sh = ss.insertSheet(HOJAS.fotos);
+      sh.getRange(1, 1, 1, FOTOS_COLS.length).setValues([FOTOS_COLS]).setFontWeight('bold').setBackground('#1d3fa8').setFontColor('#ffffff');
+      sh.setFrozenRows(1); sh.getRange('A:A').setNumberFormat('dd/mm/yyyy'); sh.getRange('B:B').setNumberFormat('@');
+      sh.setColumnWidths(1, FOTOS_COLS.length, 120);
+    }
+    const filas = fotos.map((f, i) => {
+      const nombre = [d.fecha, String(d.hora || '').replace(':', '.'), d.escuela, d.sala, f.equipo ? 'equipo ' + f.equipo : 'sala', i + 1].join(' - ') + '.jpg';
+      const archivo = carpeta.createFile(Utilities.newBlob(Utilities.base64Decode(String(f.data || '')), 'image/jpeg', nombre));
+      return [aFecha_(d.fecha), d.hora || '', d.escuela, d.sala, f.equipo ? Number(f.equipo) : 'Sala',
+        '=HYPERLINK("' + archivo.getUrl() + '","Ver foto")', d.responsable || ''];
+    });
+    sh.getRange(sh.getLastRow() + 1, 1, filas.length, FOTOS_COLS.length).setValues(filas);
+    return '';
+  } catch (err) {
+    return 'El relevamiento se guardó, pero las fotos no: ' + (err && err.message || err) + '. Abrí Apps Script y autorizá el acceso a Drive.';
+  }
+}
+
 /** Filas de la hoja Equipos con algún problema u observación (el resto es "todo bien" y no hace falta mandarlo). */
 function equiposConFallas_() {
   const sh = hojaEquipos_(false);
@@ -206,7 +250,10 @@ function guardarRelevamiento(d) {
     }
     // Tareas pendientes creadas desde el relevamiento
     (d.pendientes || []).forEach(p => guardarPendiente_(p));
-    return obtenerDatos();
+    const aviso = guardarFotos_(d);
+    const datos = obtenerDatos();
+    if (aviso) datos.avisoFotos = aviso;
+    return datos;
   } finally { lock.releaseLock(); }
 }
 
