@@ -2,36 +2,103 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1424" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Salas">
+<meta name="format-detection" content="telephone=no">
 <title>Relevamiento de salas informáticas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#ffffff;--ink:#13213c;--muted:#56627c;--line:#dce3ef;--panel:#f3f6fc;--blue:#1d4ed8;--band:#1d3fa8}
-@media (prefers-color-scheme:dark){:root{--bg:#0d1424;--ink:#e6ecfa;--muted:#a3b2d0;--line:#27334d;--panel:#141e35;--blue:#7aa2ff;--band:#142a72}}
+:root{--bg:#ffffff;--ink:#13213c;--muted:#56627c;--line:#dce3ef;--panel:#f3f6fc;--blue:#1d4ed8;--band:#1d3fa8;
+  --nav:rgba(255,255,255,.72);--nav-solid:#ffffff;--hair:rgba(19,33,60,.12);
+  --shadow:0 1px 2px rgba(19,33,60,.06),0 6px 20px rgba(19,33,60,.08);--shadow-up:0 2px 4px rgba(19,33,60,.06),0 14px 32px rgba(19,33,60,.12);
+  --ease-out:cubic-bezier(.23,1,.32,1);--nav-h:52px}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1424;--ink:#e6ecfa;--muted:#a3b2d0;--line:#27334d;--panel:#141e35;--blue:#7aa2ff;--band:#142a72;
+  --nav:rgba(13,20,36,.7);--nav-solid:#0d1424;--hair:rgba(230,236,250,.12);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);--shadow-up:0 2px 4px rgba(0,0,0,.3),0 14px 32px rgba(0,0,0,.35)}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,sans-serif;line-height:1.5}
-header{background:var(--band);color:#fff;padding:48px 16px 56px}
-.wrap{max-width:960px;margin:0 auto}
-h1{font-size:clamp(28px,5vw,44px);font-weight:800;margin:0 0 8px;line-height:1.1}
-header p{margin:0;max-width:620px;opacity:.9;font-size:18px}
-main{padding:0 16px 48px}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(var(--nav-h) + env(safe-area-inset-top,0px) + 12px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,-apple-system,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+a,button{touch-action:manipulation}
+.wrap{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* Barra de navegación translúcida (material de iOS). Sin transparencia si el sistema la reduce o el navegador no la soporta. */
+.nav{position:sticky;top:0;z-index:10;padding-top:env(safe-area-inset-top,0px);background:var(--nav-solid);border-bottom:.5px solid transparent;transition:border-color 200ms ease}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  .nav{background:var(--nav);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}}
+@media (prefers-reduced-transparency:reduce){.nav{background:var(--nav-solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-contrast:more){.nav{background:var(--nav-solid);border-bottom-color:var(--line)}}
+.nav.scrolled{border-bottom-color:var(--hair)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:var(--nav-h)}
+.nav .brand{font-weight:800;font-size:17px;color:var(--ink);text-decoration:none;letter-spacing:-.01em;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.nav .brand i{width:26px;height:26px;border-radius:7px;background:var(--band);display:grid;place-items:center;color:#fff;font-style:normal;font-size:14px}
+.nav ul{list-style:none;display:flex;gap:2px;margin:0;padding:0;overflow-x:auto;scrollbar-width:none}
+.nav ul::-webkit-scrollbar{display:none}
+.nav ul a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;color:var(--muted);text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
+.nav ul a.cta{color:var(--blue)}
+@media (max-width:560px){.nav .hide-sm{display:none}}
+
+header.hero{background:var(--band);color:#fff;padding:40px 0 56px}
+h1{font-size:clamp(28px,5vw,44px);font-weight:800;margin:0 0 8px;line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+header.hero p{margin:0;max-width:620px;opacity:.9;font-size:18px;text-wrap:pretty}
+main{padding-bottom:48px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:-28px}
-a.card{display:block;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:22px;text-decoration:none;color:inherit;box-shadow:0 6px 20px rgba(0,0,0,.08)}
-a.card:hover{border-color:var(--blue)}
-.card h2{margin:0 0 6px;font-size:20px;color:var(--blue)}
+a.card{display:block;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:22px;text-decoration:none;color:inherit;box-shadow:var(--shadow);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  transition:transform 160ms var(--ease-out),box-shadow 200ms ease,border-color 200ms ease}
+a.card:active{transform:scale(.97)}
+a.card:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.card h2{margin:0 0 6px;font-size:20px;color:var(--blue);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h2::after{content:"›";font-size:26px;line-height:1;color:var(--muted);transition:transform 200ms var(--ease-out)}
 .card p{margin:0;color:var(--muted)}
 section{margin-top:40px}
 section h2{font-size:22px;margin:0 0 10px}
-ul{padding-left:20px;margin:0}
-li{margin:4px 0}
+ul.pasos{padding-left:20px;margin:0}
+ul.pasos li{margin:6px 0}
 code{background:var(--panel);padding:1px 6px;border-radius:6px}
-footer{border-top:1px solid var(--line);padding:20px 16px;color:var(--muted);font-size:14px}
+footer{border-top:1px solid var(--line);padding:20px 0 calc(20px + env(safe-area-inset-bottom,0px));color:var(--muted);font-size:14px}
 a{color:var(--blue)}
+
+/* Hover solo con mouse: en pantallas táctiles el hover queda "pegado" después del toque. */
+@media (hover:hover) and (pointer:fine){
+  .nav ul a:hover{background:var(--panel);color:var(--ink)}
+  a.card:hover{border-color:var(--blue);box-shadow:var(--shadow-up)}
+  a.card:hover h2::after{transform:translateX(3px)}
+}
+
+/* Entrada de las tarjetas: una sola vez al cargar, escalonada. */
+@keyframes entra{from{opacity:0;transform:translateY(12px)}}
+.cards .card{animation:entra 420ms var(--ease-out) backwards}
+.cards .card:nth-child(2){animation-delay:50ms}
+.cards .card:nth-child(3){animation-delay:90ms}
+.cards .card:nth-child(4){animation-delay:120ms}
+header.hero .wrap{animation:entra 420ms var(--ease-out) backwards}
+
+/* Movimiento reducido: sin desplazamientos, solo un fundido corto. */
+@media (prefers-reduced-motion:reduce){
+  @keyframes entra{from{opacity:0}}
+  .cards .card,header.hero .wrap{animation-duration:200ms;animation-delay:0s}
+  a.card,a.card:active{transform:none}
+  .card h2::after{transition:none}
+}
 </style>
 </head>
 <body>
-<header><div class="wrap">
+<nav class="nav" id="nav" aria-label="Principal"><div class="wrap">
+  <a class="brand" href="#"><i aria-hidden="true">▦</i>Relevamiento</a>
+  <ul>
+    <li><a href="manual/manual.html">Manual</a></li>
+    <li class="hide-sm"><a href="imprimibles/index.html">Imprimibles</a></li>
+    <li><a class="cta" href="app-web/Index.html">Abrir la app</a></li>
+  </ul>
+</div></nav>
+<header class="hero"><div class="wrap">
   <h1>Relevamiento de salas informáticas</h1>
   <p>Registrá en pocos toques el estado de cada sala: equipos, teclados y ratones, internet, cables, limpieza, orden y mobiliario. Con pendientes, mantenimiento y reportes por mes, semestre y año.</p>
 </div></header>
@@ -42,9 +109,9 @@ a{color:var(--blue)}
     <a class="card" href="imprimibles/index.html"><h2>Imprimibles de la sala</h2><p>Horarios de los asistentes, numeración de equipos con el logo y reglamento, listos para imprimir.</p></a>
     <a class="card" href="planilla/Relevamiento%20de%20salas%20informaticas.xlsx"><h2>Descargar la planilla</h2><p>Archivo .xlsx para abrir en Google Sheets.</p></a>
   </div>
-  <section>
+  <section id="instalar">
     <h2>Usarla con tu propia planilla</h2>
-    <ul>
+    <ul class="pasos">
       <li>Subí la planilla a Google Drive y abrila como Hoja de cálculo de Google.</li>
       <li>En la planilla, andá a <b>Extensiones &gt; Apps Script</b> y pegá <code>Codigo.gs</code> e <code>Index.html</code> de la carpeta <a href="https://github.com/adelvalle2010/relevamiento-salas/tree/main/app-web">app-web</a>.</li>
       <li>Implementala como app web con acceso <b>Cualquier usuario</b>. Los pasos completos están en <a href="https://github.com/adelvalle2010/relevamiento-salas/blob/main/app-web/INSTALAR.md">INSTALAR.md</a>.</li>
@@ -53,5 +120,14 @@ a{color:var(--blue)}
   </section>
 </div></main>
 <footer><div class="wrap">Código en <a href="https://github.com/adelvalle2010/relevamiento-salas">GitHub</a>.</div></footer>
+<script>
+// La línea fina bajo la barra aparece recién cuando el contenido pasa por debajo (como en iOS).
+(function(){
+  var nav=document.getElementById('nav');
+  if(!('IntersectionObserver' in window)){nav.classList.add('scrolled');return;}
+  var s=document.createElement('div');s.style.cssText='position:absolute;top:0;height:1px;width:1px';document.body.prepend(s);
+  new IntersectionObserver(function(e){nav.classList.toggle('scrolled',!e[0].isIntersecting);}).observe(s);
+})();
+</script>
 </body>
 </html>
