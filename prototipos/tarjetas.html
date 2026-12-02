@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Prototipo: tarjetas de la portada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--ink:#13213c;--muted:#56627c;--line:#dce3ef;--panel:#f3f6fc;--group:#f2f2f7;--blue:#1d4ed8;--band:#1d3fa8;
+  --c1:#1d4ed8;--c2:#0f9d8a;--c3:#c2410c;--c4:#7c3aed;--ease-out:cubic-bezier(.23,1,.32,1)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1424;--ink:#e6ecfa;--muted:#a3b2d0;--line:#27334d;--panel:#141e35;--group:#0a101d;--blue:#7aa2ff;--band:#142a72;
+  --c1:#4f7cff;--c2:#22b8a3;--c3:#f0743a;--c4:#9b6bff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,-apple-system,sans-serif;line-height:1.5;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+.top{padding:calc(20px + env(safe-area-inset-top,0px)) 0 12px}
+.top h1{font-size:22px;margin:0 0 4px}
+.top p{margin:0 0 14px;color:var(--muted)}
+.seg{display:inline-flex;background:var(--panel);border-radius:10px;padding:3px;gap:2px}
+.seg button{appearance:none;border:0;background:none;font:inherit;font-weight:600;font-size:15px;color:var(--muted);padding:8px 14px;min-height:40px;border-radius:8px;cursor:pointer;transition:background-color 200ms ease,color 200ms ease}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.nota{margin:14px 0 0;color:var(--muted);font-size:15px;max-width:62ch}
+.hero{background:var(--band);color:#fff;padding:28px 0 52px;margin-top:16px}
+.hero h2{margin:0 0 4px;font-size:clamp(24px,4vw,34px);line-height:1.1}
+.hero p{margin:0;opacity:.9}
+.v{display:none;margin-top:-28px;padding-bottom:48px}
+.v.on{display:block}
+.v.on > *{animation:entra 320ms var(--ease-out) backwards}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}}
+a{color:inherit;text-decoration:none;-webkit-user-select:none;user-select:none}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* A · Lista agrupada (como Ajustes de iOS) */
+.lista{background:var(--bg);border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 20px rgba(0,0,0,.08);border:1px solid var(--line)}
+.lista a{display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:64px;position:relative;transition:background-color 120ms ease}
+.lista a+a::before{content:"";position:absolute;top:0;left:62px;right:0;border-top:.5px solid var(--line)}
+.lista a:active{background:var(--panel);transition:none}
+.lista .sq{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:#fff;flex:none}
+.lista .sq .ico{width:18px;height:18px}
+.lista b{display:block;font-weight:600;font-size:17px}
+.lista span{display:block;color:var(--muted);font-size:14px;line-height:1.35}
+.lista .chev{margin-left:auto;color:var(--muted);flex:none;font-size:22px}
+
+/* B · Tarjeta con ícono (evolución de la actual) */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.tb{display:flex;flex-direction:column;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 20px rgba(0,0,0,.08);transition:transform 160ms var(--ease-out)}
+.tb:active{transform:scale(.97)}
+.tb .sq{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--panel)}
+.tb b{font-size:19px;font-weight:700;color:var(--blue);display:flex;justify-content:space-between;align-items:center}
+.tb b::after{content:"→";color:var(--muted);transition:transform 200ms var(--ease-out)}
+.tb span{color:var(--muted)}
+@media (hover:hover) and (pointer:fine){.tb:hover{border-color:var(--blue)}.tb:hover b::after{transform:translateX(3px)}}
+
+/* C · Mosaico de colores (como widgets) */
+.mos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:720px){.mos{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tc{aspect-ratio:1/1;border-radius:22px;padding:16px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 8px 24px rgba(0,0,0,.14);transition:transform 160ms var(--ease-out)}
+.tc:active{transform:scale(.96)}
+.tc .ico{width:30px;height:30px}
+.tc b{font-size:18px;line-height:1.15;font-weight:700}
+.tc span{display:block;font-size:13px;opacity:.85;font-weight:400;margin-top:2px}
+.k1{background:var(--c1)}.k2{background:var(--c2)}.k3{background:var(--c3)}.k4{background:var(--c4)}
+
+@media (prefers-reduced-motion:reduce){.v.on > *{animation:fade 200ms ease}@keyframes fade{from{opacity:0}}.tb,.tc{transition:none}.tb:active,.tc:active{transform:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-app" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol>
+  <symbol id="i-man" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></symbol>
+  <symbol id="i-imp" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7"/></symbol>
+  <symbol id="i-xls" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+</svg>
+<div class="wrap top">
+  <h1>Tres versiones de la tarjeta de la portada</h1>
+  <p>Mismo contenido, tres formas. Tocá cada opción y probala en el celular.</p>
+  <div class="seg" role="group" aria-label="Versión">
+    <button type="button" data-v="a" aria-pressed="true">A · Lista</button>
+    <button type="button" data-v="b" aria-pressed="false">B · Tarjeta</button>
+    <button type="button" data-v="c" aria-pressed="false">C · Mosaico</button>
+  </div>
+  <p class="nota" id="nota"></p>
+</div>
+<div class="hero"><div class="wrap"><h2>Relevamiento de salas informáticas</h2><p>Registrá en pocos toques el estado de cada sala.</p></div></div>
+<div class="wrap">
+  <div class="v on" id="v-a"><nav class="lista">
+    <a href="#"><i class="sq k1"><svg class="ico"><use href="#i-app"/></svg></i><div><b>Abrir la app</b><span>Arranca en vista previa</span></div><i class="chev">›</i></a>
+    <a href="#"><i class="sq k2"><svg class="ico"><use href="#i-man"/></svg></i><div><b>Manual de uso</b><span>Video de 2 minutos y paso a paso</span></div><i class="chev">›</i></a>
+    <a href="#"><i class="sq k3"><svg class="ico"><use href="#i-imp"/></svg></i><div><b>Imprimibles de la sala</b><span>Horarios, numeración y reglamento</span></div><i class="chev">›</i></a>
+    <a href="#"><i class="sq k4"><svg class="ico"><use href="#i-xls"/></svg></i><div><b>Descargar la planilla</b><span>Archivo .xlsx para Google Sheets</span></div><i class="chev">›</i></a>
+  </nav></div>
+  <div class="v" id="v-b"><div class="grid">
+    <a class="tb" href="#"><i class="sq" style="color:var(--c1)"><svg class="ico"><use href="#i-app"/></svg></i><b>Abrir la app</b><span>Arranca en vista previa. Con “Conectar mi planilla” guarda en tu Google Sheet.</span></a>
+    <a class="tb" href="#"><i class="sq" style="color:var(--c2)"><svg class="ico"><use href="#i-man"/></svg></i><b>Manual de uso</b><span>Video narrado de 2 minutos, audio y paso a paso con capturas.</span></a>
+    <a class="tb" href="#"><i class="sq" style="color:var(--c3)"><svg class="ico"><use href="#i-imp"/></svg></i><b>Imprimibles de la sala</b><span>Horarios de los asistentes, numeración de equipos y reglamento.</span></a>
+    <a class="tb" href="#"><i class="sq" style="color:var(--c4)"><svg class="ico"><use href="#i-xls"/></svg></i><b>Descargar la planilla</b><span>Archivo .xlsx para abrir en Google Sheets.</span></a>
+  </div></div>
+  <div class="v" id="v-c"><div class="mos">
+    <a class="tc k1" href="#"><svg class="ico"><use href="#i-app"/></svg><b>Abrir la app<span>Vista previa o tu planilla</span></b></a>
+    <a class="tc k2" href="#"><svg class="ico"><use href="#i-man"/></svg><b>Manual<span>Video de 2 min</span></b></a>
+    <a class="tc k3" href="#"><svg class="ico"><use href="#i-imp"/></svg><b>Imprimibles<span>Horarios y reglamento</span></b></a>
+    <a class="tc k4" href="#"><svg class="ico"><use href="#i-xls"/></svg><b>Planilla<span>Descargar .xlsx</span></b></a>
+  </div></div>
+</div>
+<script>
+const NOTAS={a:'A · Lista agrupada, como Ajustes de iOS. La más nativa en el celular: filas de 64 px, ícono de color y flecha. Ocupa poco alto.',
+  b:'B · La tarjeta actual con ícono y flecha. Mantiene los textos largos; se hunde un poco al tocarla.',
+  c:'C · Mosaico de 2 × 2, como widgets. Lo más visual y rápido de tocar, con textos más cortos.'};
+const bs=document.querySelectorAll('.seg button');
+function ver(v){bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.getElementById('nota').textContent=NOTAS[v];}
+bs.forEach(b=>b.onclick=()=>ver(b.dataset.v));
+document.querySelectorAll('.v a').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
+ver(new URLSearchParams(location.search).get('v')||'a');
+</script>
+</body>
+</html>
