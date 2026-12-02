@@ -2,6 +2,8 @@
 
 Proyecto para relevar a diario las salas de informática, registrar mantenimiento y pendientes, y sacar reportes mensuales, semestrales y anuales. Los datos se guardan en Google Sheets.
 
+> Antes de crear o cambiar la interfaz, leé [DESIGN.md](DESIGN.md).
+
 ## Página web
 https://adelvalle2010.github.io/relevamiento-salas/ : vista previa de la app con datos de ejemplo, manual con video y descarga de la planilla.
 
