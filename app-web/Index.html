@@ -131,6 +131,19 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mo i{display:block;width:100%;max-width:38px;border-radius:4px 4px 0 0;background:var(--teal)}
 .mo i.sel{background:linear-gradient(180deg,#cbfffc,#7fd8d2)}
 .mo span{font-weight:500;font-variant-numeric:tabular-nums}
+button.mo{appearance:none;border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;position:relative;border-radius:6px}
+button.mo:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+/* Gráficas: las barras crecen al abrir el reporte; cada mes muestra su dato con el mouse o el teclado, y al tocarlo abre ese mes. */
+.mo i{transform-origin:bottom;animation:crece 500ms var(--ease-out) backwards;animation-delay:calc(var(--i,0) * 25ms)}
+@keyframes crece{from{transform:scaleY(0)}}
+.hbar div{transform-origin:left;animation:creceX 500ms var(--ease-out) backwards}
+@keyframes creceX{from{transform:scaleX(0)}}
+button.mo::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translate(-50%,4px);background:var(--mist);color:#012624;font-size:12px;font-weight:500;padding:5px 8px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity 120ms ease,transform 160ms var(--ease-out);z-index:2}
+button.mo:nth-child(-n+2)::after{left:0;transform:translate(0,4px)}
+button.mo:nth-last-child(-n+2)::after{left:auto;right:0;transform:translate(0,4px)}
+button.mo:focus-visible::after{opacity:1;transform:translate(-50%,0)}
+button.mo:nth-child(-n+2):focus-visible::after,button.mo:nth-last-child(-n+2):focus-visible::after{transform:none}
+@media(hover:hover) and (pointer:fine){button.mo:hover::after{opacity:1;transform:translate(-50%,0)}button.mo:nth-child(-n+2):hover::after,button.mo:nth-last-child(-n+2):hover::after{transform:none}button.mo:hover i:not(.sel){background:#03a39b}}
 .mlab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;font-size:12px;color:var(--muted);text-align:center;margin-top:6px}
 .hbar{display:grid;grid-template-columns:minmax(8em,14em) minmax(0,1fr) 3em;gap:10px;align-items:center;padding:6px 0;font-size:14px}
 .hbar div{height:10px;border-radius:3px;background:var(--bad)}
@@ -235,7 +248,7 @@ footer{background:var(--deep);border-top:1px solid var(--line);padding:40px 0 ca
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;align-items:flex-start}
 footer b{color:var(--ink);font-weight:500}
 footer p{margin:4px 0;max-width:60ch}
-@media(prefers-reduced-motion:reduce){.vozbtn.rec{animation:none}.pc .scr,.btn,.card-link{transition:none}.pc:active .scr,.btn:active:not(:disabled),.card-link:active{transform:none}
+@media(prefers-reduced-motion:reduce){.vozbtn.rec{animation:none}.mo i,.hbar div{animation:none}button.mo::after{transition:opacity 120ms ease}.pc .scr,.btn,.card-link{transition:none}.pc:active .scr,.btn:active:not(:disabled),.card-link:active{transform:none}
   dialog,dialog[open]{transform:none!important;transition:opacity 200ms ease,overlay 200ms allow-discrete,display 200ms allow-discrete}dialog:not([open]){opacity:0}@starting-style{dialog[open]{opacity:0;transform:none}}
   .toast{transition:opacity 200ms ease}@starting-style{.toast{opacity:0;transform:translateX(-50%)}}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:7px 5px}.chk{grid-template-columns:minmax(0,1fr)}.hbar{grid-template-columns:minmax(0,7em) minmax(0,1fr) 2.4em}.months{height:150px}.mo span{font-size:11px}.bar .ring{width:48px;height:48px}.ring b{width:38px;height:38px;font-size:15px}.big{font-size:40px}.bar .btn{padding:10px 14px}}
@@ -1052,8 +1065,8 @@ function vRep() {
     <div class="kpi"><div class="v">${abiertos}</div><div class="l">pendientes abiertos hoy</div></div>
   </div>
   <div class="grid2" style="margin-top:0">
-    <section class="panel"><h2>Puntaje promedio por mes, ${R.anio}</h2><div class="months">${porMes.map((v, i) => `<div class="mo">${v == null ? '<span class="muted">–</span>' : `<span>${Math.round(v)}</span><i class="${selM(i) ? 'sel' : ''}" style="height:${v}%"></i>`}</div>`).join('')}</div><div class="mlab">${MESES.map(m => `<span>${m}</span>`).join('')}</div></section>
-    <section class="panel"><h2>Problemas más frecuentes</h2><p class="small muted" style="margin:0 0 8px">Días con el problema, en el período</p>${rel.length ? probs.map(([l, n]) => `<div class="hbar"><span>${l}</span><div style="width:${n / maxP * 100}%;opacity:${n ? 1 : .2}"></div><span>${n}</span></div>`).join('') : '<div class="empty">Sin datos en el período.</div>'}</section>
+    <section class="panel"><h2>Puntaje promedio por mes, ${R.anio}</h2><div class="months">${porMes.map((v, i) => `<button type="button" class="mo" data-mes="${i + 1}" style="--i:${i}" ${v == null ? `aria-label="${MESES_L[i]}: sin relevamientos" data-tip="Sin datos"` : `aria-label="Ver ${MESES_L[i]}: puntaje ${Math.round(v)}" data-tip="${MESES_L[i]} · ${Math.round(v)} · ${estadoDe(Math.round(v))[0].toLowerCase()}"`}>${v == null ? '<span class="muted">–</span>' : `<span>${Math.round(v)}</span><i class="${selM(i) ? 'sel' : ''}" style="height:${v}%"></i>`}</button>`).join('')}</div><div class="mlab">${MESES.map(m => `<span>${m}</span>`).join('')}</div></section>
+    <section class="panel"><h2>Problemas más frecuentes</h2><p class="small muted" style="margin:0 0 8px">Días con el problema, en el período</p>${rel.length ? probs.map(([l, n]) => `<div class="hbar" title="${l}: ${n} ${n === 1 ? 'día' : 'días'}"><span>${l}</span><div style="width:${n / maxP * 100}%;opacity:${n ? 1 : .2}"></div><span>${n}</span></div>`).join('') : '<div class="empty">Sin datos en el período.</div>'}</section>
   </div>
   <section style="margin-top:24px"><h2>Por sala</h2><div class="scroll"><table><thead><tr><th>Sala</th><th class="n">Relev.</th><th class="n">Puntaje</th><th class="n">Mínimo</th><th class="n">Equipos sin func. (prom.)</th><th class="n">Días con internet con fallas</th><th class="n">Arreglos</th><th class="n">Gasto</th><th class="n">Pend.</th></tr></thead><tbody>${filas.map(f => `<tr><td>${esc(f.s.sala)}<div class="small muted">${esc(f.s.escuela)}</div></td><td class="n">${f.n}</td><td class="n">${f.p == null ? '–' : `<span class="pill ${estadoDe(f.p)[1]}">${f.p}</span>`}</td><td class="n">${f.min ?? '–'}</td><td class="n">${f.nf ?? '–'}</td><td class="n">${f.n ? f.net : '–'}</td><td class="n">${f.rep}</td><td class="n">${money(f.gasto)}</td><td class="n">${f.pend}</td></tr>`).join('')}</tbody></table></div></section>
   <section style="margin-top:24px"><h2>Equipos con más fallas</h2><p class="small muted" style="margin:0 0 8px">Veces que cada equipo tuvo algún problema en el período (sale de la hoja Equipos)</p>${peores.length ? `<div class="scroll"><table><thead><tr><th>Equipo</th><th>Sala</th><th class="n">Veces con fallas</th><th class="n">Sin funcionar</th><th>Qué le pasa más seguido</th></tr></thead><tbody>${peores.map(g => `<tr><td><b>${g.e.n}</b></td><td>${esc(g.e.sala)}<div class="small muted">${esc(g.e.escuela)}</div></td><td class="n">${g.n}</td><td class="n">${g.nf}</td><td>${esc(Object.entries(g.f).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${k} (${v})`).join(', '))}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Sin fallas por equipo registradas en el período.</div>'}</section>
@@ -1064,6 +1077,7 @@ function bindRep() {
   const app = $('app');
   app.onclick = e => {
     const b = e.target.closest('[data-seg] button'); if (b) { R.tipo = b.dataset.v; return render(); }
+    const mo = e.target.closest('[data-mes]'); if (mo) { R.tipo = 'Mes'; R.mes = +mo.dataset.mes; return render(); }
     if (e.target.closest('#rep-print')) imprimirDoc(`Reporte de salas · ${REP_TITULO}`, DB.salas.length ? [...new Set(DB.salas.map(x => x.escuela))].join(' · ') : '', $('reporte').innerHTML);
   };
   app.oninput = null;
@@ -1086,7 +1100,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .pill{display:inline-block;padding:1px 6px;border-radius:4px;font-size:9.5px;border:1px solid #c7d6d4}.pill.g{background:#e3f6ee;color:#11603f}.pill.y{background:#fdf3d8;color:#7a5800}.pill.r{background:#fde5e1;color:#9b2a1d}.pill.n{background:#f1f4f4;color:#4d6664}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.panel{border:1px solid #d3dedd;border-radius:8px;padding:10px 12px}
 .months{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:110px;border-bottom:1px solid #b9cac8;margin-top:6px}
-.mo{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:2px;font-size:8.5px}.mo i{display:block;width:100%;background:#00827c;border-radius:2px 2px 0 0}.mo i.sel{background:#012624}
+.mo{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:2px;font-size:8.5px;border:0;background:none;padding:0;font-family:inherit;color:inherit}.mo::after{display:none}.mo i,.hbar div{animation:none!important}.mo i{display:block;width:100%;background:#00827c;border-radius:2px 2px 0 0}.mo i.sel{background:#012624}
 .mlab{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;font-size:8.5px;color:#4d6664;text-align:center}
 .hbar{display:grid;grid-template-columns:13em 1fr 2.5em;gap:6px;align-items:center;font-size:10px;padding:2px 0}.hbar div{height:7px;background:#c4554a;border-radius:2px}.hbar span:last-child{text-align:right}
 .empty{color:#4d6664;font-style:italic;padding:6px 0}.noprint,.tools,button,select,.seg{display:none!important}

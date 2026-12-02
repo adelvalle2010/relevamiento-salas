@@ -14,3 +14,11 @@ jobs:
         with:
           fetch-depth: 0
       - run: git push --force origin HEAD:gh-pages
+  verificar-version:
+    # No frena la publicación: solo avisa si comun.css/js cambió y no se subió ?v= (DESIGN.md › Publicación).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: bash herramientas/verificar_version.sh "${{ github.event.before || 'HEAD~1' }}"
