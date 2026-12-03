@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tres versiones de la portada</title>
+<meta name="theme-color" content="#100904">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<script>document.documentElement.className='js'</script>
+<link rel="stylesheet" href="oryzo.css?v=1">
+<style>
+/* Comparador: las tres versiones lado a lado, cada una en vivo dentro de un marco. */
+main{padding:96px var(--pad) 0}
+.cab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--g);align-items:end;padding-bottom:28px;border-bottom:1px dashed var(--corcho)}
+@media (max-width:860px){.cab{grid-template-columns:1fr}}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--g);margin-top:36px}
+@media (max-width:980px){.tres{grid-template-columns:1fr;gap:56px}}
+.op{display:grid;gap:16px;align-content:start}
+.vivo-m{position:relative;aspect-ratio:1440/900;border-radius:12px;overflow:hidden;background:var(--corteza);border:1px solid var(--corcho)}
+.vivo-m iframe{position:absolute;left:0;top:0;width:1440px;height:900px;border:0;transform-origin:0 0;pointer-events:none}
+.op .letra{display:flex;justify-content:space-between;align-items:baseline}
+.op .letra b{font-size:var(--t-h);font-weight:500;line-height:.9}
+.op p{font-size:16px;font-weight:400;line-height:1.35;text-transform:none;color:var(--crema-2)}
+.op .acc{display:flex;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<nav class="barra" aria-label="Principal"><a class="marca" href="../index.html"><b>RS</b>Relevamiento</a><ul><li><a href="../index.html">Volver a la portada</a></li></ul></nav>
+<main>
+  <div class="cab">
+    <h1 class="h letras">Tres versiones / de la portada</h1>
+    <p class="cuerpo-s">Las tres usan el mismo estilo: crema sobre nogal, todo en mayúsculas y la portada a todo el ancho. Cambian la composición y el movimiento. La A es la que está publicada ahora.</p>
+  </div>
+  <div class="tres">
+    <article class="op">
+      <a class="vivo-m" href="../index.html" data-puntero="Abrir" aria-label="Abrir la versión A"><iframe src="../index.html" title="Vista previa de la versión A" loading="lazy" tabindex="-1"></iframe></a>
+      <div class="letra"><b>A · Editorial</b><span class="apagado">Publicada</span></div>
+      <p>Título enorme a todo el ancho con la tarjeta de inicio abajo, la sala de 20 equipos para tocar, galería de pantallas y una lista con vista previa que sigue al mouse.</p>
+      <div class="acc"><a class="btn" href="../index.html">Ver la A <span class="fl">→</span></a></div>
+    </article>
+    <article class="op">
+      <a class="vivo-m" href="cine.html" data-puntero="Abrir" aria-label="Abrir la versión B"><iframe src="cine.html" title="Vista previa de la versión B" loading="lazy" tabindex="-1"></iframe></a>
+      <div class="letra"><b>B · Cine</b><span class="apagado">Al desplazar</span></div>
+      <p>La pantalla de la app sube inclinada y llena el ancho al bajar. Después, cuatro capítulos fijos que cambian de imagen y texto mientras bajás.</p>
+      <div class="acc"><a class="btn-f" href="cine.html">Ver la B</a></div>
+    </article>
+    <article class="op">
+      <a class="vivo-m" href="mosaico.html" data-puntero="Abrir" aria-label="Abrir la versión C"><iframe src="mosaico.html" title="Vista previa de la versión C" loading="lazy" tabindex="-1"></iframe></a>
+      <div class="letra"><b>C · Mosaico</b><span class="apagado">Con el mouse</span></div>
+      <p>Una pared de pantallas reales que se mueve en profundidad con el mouse, cifras que cuentan, una tira para arrastrar y capturas que se abren grandes.</p>
+      <div class="acc"><a class="btn-f" href="mosaico.html">Ver la C</a></div>
+    </article>
+  </div>
+</main>
+<footer class="pie" style="margin-top:96px"><hr class="raya"><div class="fila"><span class="apagado">Elegí una y queda como portada</span><a class="credito" href="https://github.com/adelvalle2010/relevamiento-salas">Hecho por Prof. Andrés del Valle · código en GitHub</a></div></footer>
+<script src="oryzo.js?v=1"></script>
+<script>
+// Escala cada vista previa al ancho de su marco.
+(function(){
+  function ajustar(){document.querySelectorAll('.vivo-m').forEach(function(m){m.querySelector('iframe').style.transform='scale('+(m.clientWidth/1440)+')'})}
+  addEventListener('resize',ajustar);ajustar();
+})();
+</script>
+</body>
+</html>
