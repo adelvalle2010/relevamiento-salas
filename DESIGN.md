@@ -21,15 +21,18 @@ Reglas de diseño de este repo, salidas de correcciones del autor. Antes de crea
   Lo controla `herramientas/verificar_version.sh`, que corre en el workflow de publicación.
   <!-- 2026-12-01: el autor vio la versión anterior después de fusionar el PR #9. -->
 
-## Portada (diciembre 2026, en prueba)
+## Portada (diciembre 2026)
 
 - **La portada no usa capturas de la app como imagen.** Las imágenes son dibujos propios (SVG) que
   se animan y se pueden tocar: la sala de 20 equipos en isométrico, en plano o como tablero.
   Por qué: el usuario rechazó las capturas («no me gustan para nada», 3 dic 2026) y antes el
   rediseño índigo/turquesa (PR #14).
-- Hay tres versiones hasta que el usuario elija: 1 Taller (`index.html`, estilo ORYZO del usuario:
-  crema `#ffedd7` sobre nogal `#100904`, mayúsculas Inter 500, brasa `#dc5000` solo en el crédito),
-  2 Plano (`estilos/plano.html`, papel y tinta con lapicera roja) y 3 Señal (`estilos/senal.html`,
-  verde `#133621` y amarillo `#f4d96c`). Comparador en `estilos/index.html`. Después se borran las otras.
+- **Quedan las tres versiones publicadas** (lo pidió el usuario el 3 dic 2026): 1 Taller (`index.html`,
+  estilo ORYZO del usuario: crema `#ffedd7` sobre nogal `#100904`, mayúsculas Inter 500, brasa `#dc5000`
+  solo en el crédito), 2 Plano (`estilos/plano.html`, papel y tinta con lapicera roja) y 3 Señal
+  (`estilos/senal.html`, verde `#133621` y amarillo `#f4d96c`). Arriba de cada una, en la barra, hay un
+  selector «1 Taller · 2 Plano · 3 Señal» con el activo marcado ✓; el navegador recuerda el elegido
+  (`localStorage relev.portada`) y `index.html` abre ese, salvo con `?estilo=taller`. Comparador en
+  `estilos/index.html`. Un cambio de contenido de la portada va en las tres.
 - Movimiento y gráficas comunes en `estilos/portada.js`; estilo ORYZO en `estilos/oryzo.css`
   (subir `?v=` al cambiarlos). La app y los imprimibles siguen con su estilo propio.

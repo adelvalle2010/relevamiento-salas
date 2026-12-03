@@ -1,5 +1,21 @@
 // Movimiento y piezas comunes de la portada: títulos que suben, apariciones, cifras que cuentan y gráficas de ejemplo.
 (function(){
+  // Selector de estilo de la portada (1 Taller, 2 Plano, 3 Señal). El elegido se recuerda en este navegador.
+  var sel=document.querySelector('[data-estilos]');
+  if(sel){
+    var raiz=sel.dataset.estilos==='raiz'?'':'../',act=sel.dataset.actual;
+    var E=[['taller','1','Taller',raiz+'index.html?estilo=taller'],['plano','2','Plano',raiz+'estilos/plano.html'],['senal','3','Señal',raiz+'estilos/senal.html']];
+    sel.className='estilos';sel.setAttribute('role','group');sel.setAttribute('aria-label','Estilo de la página');
+    sel.innerHTML=E.map(function(e){var on=e[0]===act;return '<a href="'+e[3]+'" data-e="'+e[0]+'"'+(on?' aria-current="page"':'')+' title="Estilo '+e[1]+': '+e[2]+'">'+(on?'✓ ':'')+e[1]+'<span class="t"> '+e[2]+'</span></a>'}).join('');
+    sel.addEventListener('click',function(ev){var a=ev.target.closest('a');if(a)try{localStorage.setItem('relev.portada',a.dataset.e)}catch(e){}});
+    var st=document.createElement('style');
+    st.textContent='.estilos{display:flex;gap:2px;border:1px solid currentColor;border-radius:999px;padding:2px;font-size:12px;line-height:1;text-transform:none}'+
+      '.estilos a{padding:6px 10px;border-radius:999px;text-decoration:none;opacity:.62;white-space:nowrap;background:none!important;transition:opacity .2s}'+
+      '.estilos a:hover{opacity:1}.estilos a[aria-current]{opacity:1;box-shadow:inset 0 0 0 1px currentColor;font-weight:600}'+
+      '@media (max-width:860px){.estilos .t{display:none}}';
+    document.head.appendChild(st);
+  }
+
   var quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
   var conMouse=matchMedia('(hover: hover) and (pointer: fine)').matches;
   var raiz=document.documentElement;

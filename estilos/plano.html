@@ -34,6 +34,7 @@ h2 em,h1 em{font-style:italic}
 .barra ul a:not(.btn){text-decoration:none;background:linear-gradient(currentColor,currentColor) left 100%/0 1px no-repeat;transition:background-size .3s var(--ease)}
 .barra ul a:not(.btn):hover{background-size:100% 1px}
 @media (max-width:700px){.barra .ancho{display:none}}
+@media (max-width:480px){.barra .mov,.barra .nom{display:none}}
 
 .btn{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 24px;border-radius:2px;background:var(--tinta);color:var(--papel);text-decoration:none;font-weight:500;font-size:16px;border:1px solid var(--tinta);transition:transform .2s var(--ease),background-color .2s}
 .btn.sec{background:transparent;color:var(--tinta)}
@@ -168,8 +169,9 @@ html.js [data-ap].ok{opacity:1;transform:none}
 </head>
 <body>
 <nav class="barra" aria-label="Principal"><div class="in">
-  <a class="marca" href="#">Relevamiento de salas</a>
-  <ul><li><a href="../manual/manual.html">Manual</a></li><li class="ancho"><a href="../imprimibles/index.html">Imprimibles</a></li><li class="ancho"><a href="#instalar">Instalar</a></li><li><a class="btn" href="../app-web/Index.html" style="height:40px;padding:0 18px;font-size:15px">Abrir la app</a></li></ul>
+  <a class="marca" href="#">Relevamiento<span class="nom"> de salas</span></a>
+  <div data-estilos="estilos" data-actual="plano"></div>
+  <ul><li class="mov"><a href="../manual/manual.html">Manual</a></li><li class="ancho"><a href="../imprimibles/index.html">Imprimibles</a></li><li class="ancho"><a href="#instalar">Instalar</a></li><li><a class="btn" href="../app-web/Index.html" style="height:40px;padding:0 18px;font-size:15px">Abrir la app</a></li></ul>
 </div></nav>
 
 <header class="portada">
@@ -248,7 +250,7 @@ html.js [data-ap].ok{opacity:1;transform:none}
 </section>
 </main>
 <footer><ul><li><a href="../app-web/Index.html">Abrir la app</a></li><li><a href="../manual/manual.html">Manual</a></li><li><a href="../imprimibles/index.html">Imprimibles</a></li><li><a href="index.html">Otras versiones</a></li></ul><a href="https://github.com/adelvalle2010/relevamiento-salas">Hecho por Prof. Andrés del Valle · código en GitHub</a></footer>
-<script src="portada.js?v=2"></script>
+<script src="portada.js?v=3"></script>
 <script>
 // Plano de la sala: paredes, puerta con QR, escritorio del docente y 20 puestos. Tocar un puesto lo marca en rojo.
 (function(){

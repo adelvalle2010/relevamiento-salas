@@ -30,7 +30,7 @@ h2{font-size:clamp(38px,5vw,84px)}
 .barra ul{display:flex;gap:clamp(14px,2.4vw,32px);list-style:none;margin:0;padding:0;align-items:center;font-weight:500;font-size:15px}
 .barra ul a:not(.btn){text-decoration:none;opacity:.8;transition:opacity .2s}.barra ul a:not(.btn):hover{opacity:1}
 @media (max-width:700px){.barra .ancho{display:none}}
-@media (max-width:480px){.barra .mov{display:none}}
+@media (max-width:480px){.barra .mov,.barra .nom{display:none}}
 .btn{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 24px;border-radius:999px;background:var(--am);color:var(--fondo);text-decoration:none;font-weight:600;font-size:16px;border:1.5px solid var(--am);transition:transform .2s var(--ease),background-color .2s}
 .btn.sec{background:transparent;color:var(--tx);border-color:var(--tx)}
 .btn:hover{transform:translateY(-1px)}.btn:not(.sec):hover{background:#f7e28c}.btn.sec:hover{background:rgba(244,239,224,.08)}
@@ -153,7 +153,8 @@ html.js [data-ap].ok{opacity:1;transform:none}
 </head>
 <body>
 <nav class="barra" aria-label="Principal">
-  <a class="marca" href="#"><i aria-hidden="true"></i>Relevamiento</a>
+  <a class="marca" href="#"><i aria-hidden="true"></i><span class="nom">Relevamiento</span></a>
+  <div data-estilos="estilos" data-actual="senal"></div>
   <ul><li class="mov"><a href="../manual/manual.html">Manual</a></li><li class="ancho"><a href="../imprimibles/index.html">Imprimibles</a></li><li class="ancho"><a href="#instalar">Instalar</a></li><li><a class="btn" href="../app-web/Index.html" style="height:40px;padding:0 18px;font-size:15px">Abrir la app</a></li></ul>
 </nav>
 
@@ -229,7 +230,7 @@ html.js [data-ap].ok{opacity:1;transform:none}
   <p class="nombre" aria-hidden="true">Relevamiento</p>
   <div class="fila"><ul><li><a href="../app-web/Index.html">Abrir la app</a></li><li><a href="../manual/manual.html">Manual</a></li><li><a href="../imprimibles/index.html">Imprimibles</a></li><li><a href="index.html">Otras versiones</a></li></ul><a href="https://github.com/adelvalle2010/relevamiento-salas">Hecho por Prof. Andrés del Valle · código en GitHub</a></div>
 </footer>
-<script src="portada.js?v=2"></script>
+<script src="portada.js?v=3"></script>
 <script>
 // Tablero: 20 fichas que se dan vuelta para mostrar su estado. Cada tanto alguna cambia sola, como un cartel de estación.
 (function(){

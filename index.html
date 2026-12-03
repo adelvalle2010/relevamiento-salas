@@ -9,7 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
-<script>document.documentElement.className='js'</script>
+<script>document.documentElement.className='js';
+// Si en este navegador se eligió otro estilo de portada, se abre ese (salvo que el enlace pida uno).
+try{var e=localStorage.getItem('relev.portada');if(!/[?&]estilo=/.test(location.search)&&(e==='plano'||e==='senal'))location.replace('estilos/'+e+'.html'+location.hash)}catch(x){}</script>
 <link rel="stylesheet" href="estilos/oryzo.css?v=2">
 <style>
 /* Versión 1 · Taller: estilo ORYZO con una sala isométrica dibujada a mano en lugar de capturas. */
@@ -28,6 +30,7 @@
 .lienzo{position:relative;margin-right:calc(var(--pad)*-1);align-self:center}
 .lienzo svg{width:100%;height:auto;display:block;overflow:visible}
 .lateral{position:absolute;right:calc(var(--pad) - 4px);bottom:var(--pad);writing-mode:vertical-rl;font-size:11px;color:var(--madera);z-index:3}
+@media (max-width:480px){.barra .mov,.barra .nom{display:none}}
 @media (max-width:900px){.portada{grid-template-columns:1fr;padding-top:92px}.lienzo{margin:0 calc(var(--pad)*-1);order:-1;margin-top:-10px}.lateral{display:none}.portada .txt{gap:24px}}
 
 /* Sala isométrica */
@@ -104,9 +107,10 @@ html.js [data-dibujo] div:nth-child(3n) svg *{transition-delay:.3s}
 <body class="franjas">
 <div class="grano" aria-hidden="true"></div>
 <nav class="barra" aria-label="Principal">
-  <a class="marca" href="#"><b>RS</b>Relevamiento</a>
+  <a class="marca" href="#"><b>RS</b><span class="nom">Relevamiento</span></a>
+  <div data-estilos="raiz" data-actual="taller"></div>
   <ul>
-    <li><a href="manual/manual.html">Manual</a></li>
+    <li class="mov"><a href="manual/manual.html">Manual</a></li>
     <li class="solo-ancho"><a href="imprimibles/index.html">Imprimibles</a></li>
     <li class="solo-ancho"><a href="#instalar">Instalar</a></li>
     <li><a href="app-web/Index.html">Abrir la app</a></li>
@@ -203,7 +207,7 @@ html.js [data-dibujo] div:nth-child(3n) svg *{transition-delay:.3s}
   <p class="grande" aria-hidden="true">Relevamiento</p>
   <p class="micro">Las gráficas de esta página usan datos de ejemplo. Google Sheets y Google Drive son marcas de Google LLC.</p>
 </footer>
-<script src="estilos/portada.js?v=2"></script>
+<script src="estilos/portada.js?v=3"></script>
 <script>
 // Sala isométrica: 20 puestos dibujados en proyección isométrica. Un recorrido revisa equipo por equipo;
 // tocar uno lo marca con falla y actualiza la cuenta y el puntaje.

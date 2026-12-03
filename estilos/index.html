@@ -35,15 +35,15 @@ article p{margin:0;color:var(--m);font-size:15px;max-width:52ch}
 </head>
 <body>
 <header>
-  <div><h1>Tres versiones de la portada</h1><p>Ninguna usa capturas de la app: las imágenes son dibujos propios que se mueven y se pueden tocar. Elegí una y queda como portada.</p></div>
+  <div><h1>Tres versiones de la portada</h1><p>Ninguna usa capturas de la app: las imágenes son dibujos propios que se mueven y se pueden tocar. Las tres quedan publicadas: arriba de cada página hay un selector para pasar de una a otra, y cada navegador recuerda la última elegida.</p></div>
   <div class="vista" role="group" aria-label="Tamaño de la vista previa"><button type="button" aria-pressed="true" data-v="pc">Computadora</button><button type="button" aria-pressed="false" data-v="cel">Celular</button></div>
 </header>
 <main>
   <article>
-    <a class="marco" href="../index.html" aria-label="Abrir la versión 1"><iframe src="../index.html" title="Vista previa de la versión 1" loading="lazy" tabindex="-1"></iframe></a>
+    <a class="marco" href="../index.html?estilo=taller" aria-label="Abrir la versión 1"><iframe src="../index.html?estilo=taller" title="Vista previa de la versión 1" loading="lazy" tabindex="-1"></iframe></a>
     <div class="tit"><b>1 · Taller</b><span>Oscuro cálido · publicada ahora</span></div>
     <p>El estilo de tu archivo ORYZO. La imagen es una sala dibujada en perspectiva: los 20 monitores se encienden, un recorrido revisa equipo por equipo y tocás cualquiera para marcarle una falla.</p>
-    <a class="ir" href="../index.html">Ver la 1 →</a>
+    <a class="ir" href="../index.html?estilo=taller">Ver la 1 →</a>
   </article>
   <article>
     <a class="marco" href="plano.html" aria-label="Abrir la versión 2"><iframe src="plano.html" title="Vista previa de la versión 2" loading="lazy" tabindex="-1"></iframe></a>
@@ -65,6 +65,7 @@ article p{margin:0;color:var(--m);font-size:15px;max-width:52ch}
   document.querySelectorAll('.vista button').forEach(function(b){b.onclick=function(){document.body.classList.toggle('cel',b.dataset.v==='cel');
     document.querySelectorAll('.vista button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});ajustar()}});
   addEventListener('resize',ajustar);ajustar();
+  document.querySelectorAll('a.ir,a.marco').forEach(function(a){a.addEventListener('click',function(){var h=a.getAttribute('href');try{localStorage.setItem('relev.portada',/plano/.test(h)?'plano':/senal/.test(h)?'senal':'taller')}catch(e){}})});
 })();
 </script>
 </body>
