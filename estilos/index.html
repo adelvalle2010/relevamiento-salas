@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tres versiones de la portada</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#17171a">
+<style>
+/* Comparador neutro: las tres versiones en vivo, lado a lado. */
+:root{--f:#17171a;--s:#222226;--t:#f2f2f0;--m:#a3a3a8;--l:#38383d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--f);color:var(--t);font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+header{padding:40px clamp(16px,3vw,48px) 28px;border-bottom:1px solid var(--l);display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;align-items:end}
+h1{margin:0;font-weight:600;font-size:clamp(28px,3vw,40px);letter-spacing:-.02em}
+header p{margin:0;color:var(--m);max-width:56ch}
+.vista{display:flex;gap:6px}
+.vista button{appearance:none;font:inherit;font-size:14px;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--l);background:none;color:var(--m);cursor:pointer}
+.vista button[aria-pressed=true]{border-color:var(--t);color:var(--t)}
+main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding:28px clamp(16px,3vw,48px) 56px}
+@media (max-width:1000px){main{grid-template-columns:1fr}}
+article{display:grid;gap:14px;align-content:start}
+.marco{position:relative;aspect-ratio:1440/900;border-radius:12px;overflow:hidden;border:1px solid var(--l);background:var(--s);display:block;transition:transform .25s cubic-bezier(.23,1,.32,1),border-color .2s}
+.marco:hover{transform:translateY(-2px);border-color:var(--m)}
+.marco iframe{position:absolute;left:0;top:0;width:1440px;height:900px;border:0;transform-origin:0 0;pointer-events:none}
+body.cel .marco{aspect-ratio:390/700;max-width:300px}
+body.cel .marco iframe{width:390px;height:700px}
+.tit{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.tit b{font-size:22px;font-weight:600;letter-spacing:-.01em}
+.tit span{font-size:13px;color:var(--m)}
+article p{margin:0;color:var(--m);font-size:15px;max-width:52ch}
+.ir{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px;border-radius:999px;background:var(--t);color:var(--f);text-decoration:none;font-weight:600;font-size:15px;justify-self:start}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Tres versiones de la portada</h1><p>Ninguna usa capturas de la app: las imágenes son dibujos propios que se mueven y se pueden tocar. Las tres quedan publicadas: arriba de cada página hay un selector para pasar de una a otra, y cada navegador recuerda la última elegida.</p></div>
+  <div class="vista" role="group" aria-label="Tamaño de la vista previa"><button type="button" aria-pressed="true" data-v="pc">Computadora</button><button type="button" aria-pressed="false" data-v="cel">Celular</button></div>
+</header>
+<main>
+  <article>
+    <a class="marco" href="../index.html?estilo=taller" aria-label="Abrir la versión 1"><iframe src="../index.html?estilo=taller" title="Vista previa de la versión 1" loading="lazy" tabindex="-1"></iframe></a>
+    <div class="tit"><b>1 · Taller</b><span>Oscuro cálido · publicada ahora</span></div>
+    <p>El estilo de tu archivo ORYZO. La imagen es una sala dibujada en perspectiva: los 20 monitores se encienden, un recorrido revisa equipo por equipo y tocás cualquiera para marcarle una falla.</p>
+    <a class="ir" href="../index.html?estilo=taller">Ver la 1 →</a>
+  </article>
+  <article>
+    <a class="marco" href="plano.html" aria-label="Abrir la versión 2"><iframe src="plano.html" title="Vista previa de la versión 2" loading="lazy" tabindex="-1"></iframe></a>
+    <div class="tit"><b>2 · Plano</b><span>Papel, tinta y lapicera roja</span></div>
+    <p>La sala como plano de arquitectura que se dibuja solo, con las fallas encerradas en rojo como al corregir. La planilla aparece fila por fila y un formulario se tilda solo.</p>
+    <a class="ir" href="plano.html">Ver la 2 →</a>
+  </article>
+  <article>
+    <a class="marco" href="senal.html" aria-label="Abrir la versión 3"><iframe src="senal.html" title="Vista previa de la versión 3" loading="lazy" tabindex="-1"></iframe></a>
+    <div class="tit"><b>3 · Señal</b><span>Verde pizarrón y amarillo</span></div>
+    <p>Gráfica y directa: un tablero de 20 fichas que se dan vuelta como un cartel de estación para mostrar qué equipo falla, cifras grandes y una cinta con lo que se revisa.</p>
+    <a class="ir" href="senal.html">Ver la 3 →</a>
+  </article>
+</main>
+<script>
+(function(){
+  function ajustar(){var cel=document.body.classList.contains('cel'),w=cel?390:1440;
+    document.querySelectorAll('.marco').forEach(function(m){m.querySelector('iframe').style.transform='scale('+(m.clientWidth/w)+')'})}
+  document.querySelectorAll('.vista button').forEach(function(b){b.onclick=function(){document.body.classList.toggle('cel',b.dataset.v==='cel');
+    document.querySelectorAll('.vista button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});ajustar()}});
+  addEventListener('resize',ajustar);ajustar();
+  document.querySelectorAll('a.ir,a.marco').forEach(function(a){a.addEventListener('click',function(){var h=a.getAttribute('href');try{localStorage.setItem('relev.portada',/plano/.test(h)?'plano':/senal/.test(h)?'senal':'taller')}catch(e){}})});
+})();
+</script>
+</body>
+</html>

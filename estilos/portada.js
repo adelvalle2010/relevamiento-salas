@@ -1,5 +1,21 @@
-// Movimiento y piezas interactivas comunes a las tres versiones de la portada.
+// Movimiento y piezas comunes de la portada: títulos que suben, apariciones, cifras que cuentan y gráficas de ejemplo.
 (function(){
+  // Selector de estilo de la portada (1 Taller, 2 Plano, 3 Señal). El elegido se recuerda en este navegador.
+  var sel=document.querySelector('[data-estilos]');
+  if(sel){
+    var raiz=sel.dataset.estilos==='raiz'?'':'../',act=sel.dataset.actual;
+    var E=[['taller','1','Taller',raiz+'index.html?estilo=taller'],['plano','2','Plano',raiz+'estilos/plano.html'],['senal','3','Señal',raiz+'estilos/senal.html']];
+    sel.className='estilos';sel.setAttribute('role','group');sel.setAttribute('aria-label','Estilo de la página');
+    sel.innerHTML=E.map(function(e){var on=e[0]===act;return '<a href="'+e[3]+'" data-e="'+e[0]+'"'+(on?' aria-current="page"':'')+' title="Estilo '+e[1]+': '+e[2]+'">'+(on?'✓ ':'')+e[1]+'<span class="t"> '+e[2]+'</span></a>'}).join('');
+    sel.addEventListener('click',function(ev){var a=ev.target.closest('a');if(a)try{localStorage.setItem('relev.portada',a.dataset.e)}catch(e){}});
+    var st=document.createElement('style');
+    st.textContent='.estilos{display:flex;gap:2px;border:1px solid currentColor;border-radius:999px;padding:2px;font-size:12px;line-height:1;text-transform:none}'+
+      '.estilos a{padding:6px 10px;border-radius:999px;text-decoration:none;opacity:.62;white-space:nowrap;background:none!important;transition:opacity .2s}'+
+      '.estilos a:hover{opacity:1}.estilos a[aria-current]{opacity:1;box-shadow:inset 0 0 0 1px currentColor;font-weight:600}'+
+      '@media (max-width:860px){.estilos .t{display:none}}';
+    document.head.appendChild(st);
+  }
+
   var quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
   var conMouse=matchMedia('(hover: hover) and (pointer: fine)').matches;
   var raiz=document.documentElement;
@@ -15,7 +31,7 @@
   });
 
   // Aparición al entrar en pantalla (una sola vez).
-  var vistos=document.querySelectorAll('[data-ap],.letras,[data-grafica],[data-sala]');
+  var vistos=document.querySelectorAll('[data-ap],.letras,[data-grafica],[data-sala],[data-dibujo]');
   if(quieto||!('IntersectionObserver' in window)){vistos.forEach(function(e){e.classList.add('ok');if(e.hasAttribute('data-grafica'))e.classList.add('gr')})}
   else{
     var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var t=e.target;
@@ -80,7 +96,13 @@
     addEventListener('scroll',function(){if(!pend){pend=true;requestAnimationFrame(cuadro)}},{passive:true});
     addEventListener('resize',cuadro);cuadro();
   }
-  window.ORYZO={quieto:quieto,conMouse:conMouse};
+  window.ORYZO=window.PORTADA={quieto:quieto,conMouse:conMouse};
+
+  // Cifras que cuentan hasta su valor al aparecer.
+  var cifras=document.querySelectorAll('[data-hasta]');
+  function contarHasta(b){var fin=+b.dataset.hasta,t0=performance.now(),d=quieto?0:1400;
+    (function paso(t){var k=d?Math.min(1,(t-t0)/d):1;b.textContent=Math.round(fin*(1-Math.pow(1-k,4)));if(k<1)requestAnimationFrame(paso)})(t0)}
+  if(cifras.length){if('IntersectionObserver' in window){var io3=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){contarHasta(e.target);io3.unobserve(e.target)}})},{threshold:.5});cifras.forEach(function(b){io3.observe(b)})}else cifras.forEach(contarHasta)}
 
   // Gráficas de ejemplo.
   document.querySelectorAll('[data-grafica]').forEach(function(sec){

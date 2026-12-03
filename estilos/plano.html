@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Relevamiento de salas informáticas</title>
+<meta name="description" content="Planilla y app para registrar el estado de las salas de informática, con reportes por mes, semestre y año.">
+<meta name="theme-color" content="#f3eee4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<script>document.documentElement.className='js'</script>
+<style>
+/* Versión 2 · Plano: papel, tinta y lapicera roja. La sala dibujada como plano de arquitectura. */
+:root{--papel:#f3eee4;--papel2:#e9e2d4;--tinta:#1d1b17;--gris:#6b645a;--linea:#d3cab9;--rojo:#c8331f;
+  --pad:clamp(16px,4vw,64px);--ease:cubic-bezier(.23,1,.32,1);--cine:cubic-bezier(.65,0,.35,1)}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--papel);color:var(--tinta);font:400 17px/1.55 "Instrument Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:-.015em}
+h2{font-size:clamp(36px,4.4vw,68px);line-height:1}
+h2 em,h1 em{font-style:italic}
+.mano{font-family:Caveat,cursive;color:var(--rojo);font-size:24px;line-height:1}
+.etq{font-size:13px;font-weight:500;color:var(--gris)}
+:focus-visible{outline:2px solid var(--rojo);outline-offset:3px}
+::selection{background:var(--tinta);color:var(--papel)}
+
+.barra{position:sticky;top:0;z-index:20;background:var(--papel);border-bottom:1px solid var(--linea)}
+.barra .in{display:flex;align-items:center;justify-content:space-between;height:64px;padding:0 var(--pad)}
+.barra .marca{font-family:"Instrument Serif",serif;font-size:clamp(19px,2vw,24px);text-decoration:none;white-space:nowrap}
+.barra ul{display:flex;gap:clamp(14px,2.4vw,32px);list-style:none;margin:0;padding:0;align-items:center;font-size:15px;font-weight:500}
+.barra ul a:not(.btn){text-decoration:none;background:linear-gradient(currentColor,currentColor) left 100%/0 1px no-repeat;transition:background-size .3s var(--ease)}
+.barra ul a:not(.btn):hover{background-size:100% 1px}
+@media (max-width:700px){.barra .ancho{display:none}}
+@media (max-width:480px){.barra .mov,.barra .nom{display:none}}
+
+.btn{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 24px;border-radius:2px;background:var(--tinta);color:var(--papel);text-decoration:none;font-weight:500;font-size:16px;border:1px solid var(--tinta);transition:transform .2s var(--ease),background-color .2s}
+.btn.sec{background:transparent;color:var(--tinta)}
+.btn:hover{transform:translateY(-1px)}.btn.sec:hover{background:var(--papel2)}
+.btn:active{transform:translateY(1px) scale(.985)}
+.btn i{font-style:normal;transition:transform .3s var(--ease)}.btn:hover i{transform:translateX(3px)}
+.acciones{display:flex;gap:12px;flex-wrap:wrap}
+
+/* Portada */
+.portada{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,72px);padding:clamp(40px,6vw,88px) var(--pad) clamp(48px,6vw,88px);min-height:calc(100svh - 64px);align-items:center}
+.portada h1{font-size:clamp(52px,6.4vw,112px);line-height:.95;margin:16px 0 24px}
+.portada .lead{font-size:clamp(18px,1.4vw,21px);max-width:34ch;color:#3b3731;margin-bottom:32px}
+.hechos{display:flex;gap:28px;flex-wrap:wrap;margin-top:40px;padding-top:20px;border-top:1px solid var(--linea)}
+.hechos b{display:block;font-family:"Instrument Serif",serif;font-weight:400;font-size:40px;line-height:1}
+.hechos span{font-size:13px;color:var(--gris)}
+@media (max-width:900px){.portada{grid-template-columns:1fr;min-height:0}}
+
+/* Lámina con el plano */
+.lamina{background:#fbf8f2;border:1px solid var(--tinta);position:relative;
+  background-image:linear-gradient(var(--linea) 1px,transparent 1px),linear-gradient(90deg,var(--linea) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}
+.lamina svg{display:block;width:100%;height:auto}
+.rotulo{display:grid;grid-template-columns:2fr 1fr 1fr;border-top:1px solid var(--tinta);background:#fbf8f2;font-size:12px}
+.rotulo div{padding:8px 12px;border-right:1px solid var(--tinta)}.rotulo div:last-child{border-right:0}
+.rotulo b{display:block;font-weight:500;font-size:14px;color:var(--tinta)}
+.rotulo span{color:var(--gris)}
+.plano .muro{fill:none;stroke:var(--tinta);stroke-width:6;stroke-linecap:square}
+.plano .fino{fill:none;stroke:var(--tinta);stroke-width:1}
+.plano .tenue{fill:none;stroke:var(--gris);stroke-width:.8;stroke-dasharray:3 3}
+.plano .mesa{fill:#fbf8f2;stroke:var(--tinta);stroke-width:1.2}
+.plano .silla{fill:none;stroke:var(--tinta);stroke-width:1}
+.plano .monitor{fill:var(--tinta)}
+.plano text{font:500 10px "Instrument Sans",sans-serif;fill:var(--tinta)}
+.plano .cota{font-size:9px;fill:var(--gris)}
+.plano .pc{cursor:pointer;outline:none}
+.plano .pc:hover .mesa,.plano .pc:focus-visible .mesa{fill:var(--papel2)}
+.plano .roja{fill:none;stroke:var(--rojo);stroke-width:2.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .7s var(--cine)}
+.plano .pc.falla .roja{stroke-dashoffset:0}
+.plano .nota{font:500 19px Caveat,cursive;fill:var(--rojo);opacity:0;transition:opacity .4s .4s}
+.plano .pc.falla .nota{opacity:1}
+html.js .plano .dib{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s var(--cine)}
+html.js .plano.ok .dib{stroke-dashoffset:0}
+html.js .plano .pc{opacity:0;transition:opacity .5s var(--ease);transition-delay:calc(var(--i)*40ms + 700ms)}
+html.js .plano.ok .pc{opacity:1}
+
+section{padding:clamp(72px,10vw,150px) var(--pad) 0}
+.cab{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,72px);margin-bottom:clamp(32px,4vw,56px);align-items:end}
+.cab p{max-width:46ch;color:#3b3731}
+@media (max-width:900px){.cab{grid-template-columns:1fr;gap:16px}}
+
+/* Planilla hecha en HTML */
+.hoja{position:relative;border:1px solid var(--tinta);background:#fbf8f2;overflow-x:auto}
+.hoja table{border-collapse:collapse;width:100%;min-width:820px;font-size:14px;font-variant-numeric:tabular-nums}
+.hoja th,.hoja td{border-right:1px solid var(--linea);border-bottom:1px solid var(--linea);padding:10px 12px;text-align:left;white-space:nowrap}
+.hoja thead th{background:var(--papel2);font-weight:500;font-size:12px;color:var(--gris);text-align:center;padding:6px}
+.hoja .cols th{background:#fbf8f2;color:var(--tinta);font-size:13px;text-align:left;padding:10px 12px;border-bottom:1px solid var(--tinta)}
+.hoja tbody th{background:var(--papel2);font-weight:500;font-size:12px;color:var(--gris);width:40px;text-align:center}
+.hoja tbody tr{transition:background-color .2s}
+.hoja tbody tr:hover{background:#f1ebdd}
+.hoja td.n{text-align:right}
+.hoja .pje{display:flex;align-items:center;gap:10px;justify-content:flex-end}
+.hoja .pje i{display:block;height:6px;width:64px;background:var(--papel2);position:relative}
+.hoja .pje i::after{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--v)*1%);background:var(--tinta);transform-origin:left;transform:scaleX(0);transition:transform 1s var(--cine);transition-delay:calc(var(--f)*90ms)}
+.hoja.ok .pje i::after{transform:scaleX(1)}
+.hoja tr.baja .pje b{position:relative}
+.hoja tr.baja .pje b::after{content:"";position:absolute;inset:-8px -12px;border:2px solid var(--rojo);border-radius:50%;transform:rotate(-4deg);clip-path:inset(0 100% 0 0);transition:clip-path .8s var(--cine) 1.4s}
+.hoja.ok tr.baja .pje b::after{clip-path:inset(0 0 0 0)}
+.hoja .anot{position:absolute;right:16px;bottom:-34px;transform:rotate(-3deg)}
+html.js .hoja tbody tr{opacity:0;transform:translateY(8px);transition:opacity .5s var(--ease),transform .6s var(--ease),background-color .2s;transition-delay:calc(var(--f)*90ms)}
+html.js .hoja.ok tbody tr{opacity:1;transform:none}
+
+/* Formulario de control */
+.form{display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(24px,4vw,72px);border-top:1px solid var(--tinta)}
+.form label{display:grid;grid-template-columns:28px 1fr auto;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--linea);font-size:18px;cursor:pointer}
+.form input{position:absolute;opacity:0;pointer-events:none}
+.form .cj{width:24px;height:24px;border:1.5px solid var(--tinta);display:grid;place-items:center}
+.form .cj svg{width:22px;height:22px;fill:none;stroke:var(--rojo);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .45s var(--cine)}
+.form input:checked+.cj svg{stroke-dashoffset:0}
+.form input:focus-visible+.cj{outline:2px solid var(--rojo);outline-offset:2px}
+.form .q{font-size:13px;color:var(--gris)}
+@media (max-width:760px){.form{grid-template-columns:1fr}}
+
+/* Gráfica en tinta */
+.graf{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:clamp(24px,4vw,72px);border-top:1px solid var(--tinta);padding-top:28px}
+.filtros{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:24px}
+.filtros button{appearance:none;font:500 14px "Instrument Sans",sans-serif;height:36px;padding:0 14px;border:1px solid var(--linea);background:transparent;color:var(--gris);border-radius:2px;cursor:pointer}
+.filtros button[aria-pressed=true]{border-color:var(--tinta);color:var(--tinta);background:#fbf8f2}
+.barras{display:flex;align-items:flex-end;gap:clamp(6px,1vw,14px);height:clamp(200px,24vw,320px);border-bottom:1px solid var(--tinta)}
+.barras button{flex:1;height:100%;appearance:none;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;font:500 12px "Instrument Sans",sans-serif;color:var(--tinta)}
+.barras button b{font-weight:500;opacity:0;transition:opacity .2s;font-variant-numeric:tabular-nums}
+.barras button i{display:block;height:calc(var(--h)*100%);background:var(--tinta);transform-origin:bottom;transform:scaleY(0);transition:transform 1s var(--cine),background-color .2s;transition-delay:calc(var(--n)*50ms)}
+.gr .barras button i{transform:scaleY(1)}
+.barras button:hover i,.barras button.on i,.barras button:focus-visible i{background:var(--rojo)}
+.barras button:hover b,.barras button.on b,.barras button:focus-visible b{opacity:1}
+.meses{display:flex;gap:clamp(6px,1vw,14px);margin-top:8px;font-size:12px;color:var(--gris)}.meses span{flex:1;text-align:center}
+.lectura{margin-top:14px;min-height:1.4em}
+.numero{font-family:"Instrument Serif",serif;font-size:clamp(72px,8vw,128px);line-height:.85}
+.apilada{display:flex;height:12px;gap:3px;margin-top:18px}
+.ley{list-style:none;margin:14px 0 0;padding:0}
+.ley li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--linea);font-size:15px}
+.ley li span:last-child{margin-left:auto;font-variant-numeric:tabular-nums}
+.ley i{width:12px;height:12px}
+.c-ok{background:var(--tinta)}.c-fa{background:#9b9387}.c-no{background:transparent;border:1.5px solid var(--rojo)}
+@media (max-width:900px){.graf{grid-template-columns:1fr}}
+
+.pasos{list-style:none;margin:0;padding:0;counter-reset:p;border-top:1px solid var(--tinta)}
+.pasos li{counter-increment:p;display:grid;grid-template-columns:64px 1fr;gap:16px;padding:22px 0;border-bottom:1px solid var(--linea)}
+.pasos li::before{content:counter(p);font-family:"Instrument Serif",serif;font-size:40px;line-height:.9}
+.pasos code{font:400 .88em ui-monospace,Menlo,monospace;background:var(--papel2);padding:1px 6px}
+.piezas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--tinta)}
+.piezas a{text-decoration:none;padding:22px 20px 26px 0;border-bottom:1px solid var(--linea);display:grid;gap:8px;transition:padding .35s var(--ease)}
+.piezas a:hover{padding-left:10px}
+.piezas b{font-family:"Instrument Serif",serif;font-weight:400;font-size:30px;line-height:1}
+.piezas p{font-size:15px;color:var(--gris);max-width:28ch}
+@media (max-width:900px){.piezas{grid-template-columns:1fr 1fr}}
+footer{margin-top:clamp(80px,10vw,150px);padding:28px var(--pad) 32px;border-top:1px solid var(--tinta);display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;font-size:14px;color:var(--gris)}
+footer ul{display:flex;flex-wrap:wrap;gap:12px 24px;list-style:none;margin:0;padding:0}
+footer a{text-decoration:none}footer a:hover{color:var(--tinta)}
+
+html.js [data-ap]{opacity:0;transform:translateY(16px);transition:opacity .8s var(--ease),transform .9s var(--ease)}
+html.js [data-ap].ok{opacity:1;transform:none}
+.letras>span{display:inline-block;overflow:hidden;vertical-align:top;padding:.12em 0 .08em;margin:-.12em 0 -.08em}
+.letras>span>span{display:inline-block;transform:translateY(105%);transition:transform 1s var(--cine);transition-delay:calc(var(--i)*60ms + var(--d,0ms))}
+.letras.ok>span>span{transform:none}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  html.js [data-ap],html.js .hoja tbody tr{opacity:1;transform:none;transition:none}
+  .letras>span>span{transform:none;transition:none}
+  html.js .plano .dib,.plano .roja{transition:none}html.js .plano .pc{opacity:1;transition:none}
+  .barras button i,.hoja .pje i::after{transform:none;transition:none}
+}
+</style>
+</head>
+<body>
+<nav class="barra" aria-label="Principal"><div class="in">
+  <a class="marca" href="#">Relevamiento<span class="nom"> de salas</span></a>
+  <div data-estilos="estilos" data-actual="plano"></div>
+  <ul><li class="mov"><a href="../manual/manual.html">Manual</a></li><li class="ancho"><a href="../imprimibles/index.html">Imprimibles</a></li><li class="ancho"><a href="#instalar">Instalar</a></li><li><a class="btn" href="../app-web/Index.html" style="height:40px;padding:0 18px;font-size:15px">Abrir la app</a></li></ul>
+</div></nav>
+
+<header class="portada">
+  <div>
+    <p class="etq">Planilla y app para docentes de informática</p>
+    <h1 class="letras">Relevamiento de salas <em>informáticas</em></h1>
+    <p class="lead">Registrá en pocos toques el estado de cada equipo, los cables, internet, la limpieza y el mobiliario. La planilla arma sola los reportes del mes, el semestre y el año.</p>
+    <div class="acciones"><a class="btn" href="../app-web/Index.html">Abrir la app <i>→</i></a><a class="btn sec" href="../manual/manual.html">Ver el manual</a></div>
+    <div class="hechos"><div><b>9</b><span>controles por sala</span></div><div><b>0 a 100</b><span>puntaje de cada sala</span></div><div><b>1 QR</b><span>en la puerta</span></div></div>
+  </div>
+  <figure class="lamina" style="margin:0" data-ap data-demora="200">
+    <svg class="plano" id="plano" viewBox="0 0 720 500" role="group" aria-label="Plano de una sala con 20 equipos. Cada equipo es un botón: tocalo para marcarle una falla en rojo."></svg>
+    <figcaption class="rotulo"><div><b>Sala 1 · Escuela N.º 12</b><span>Relevamiento del día</span></div><div><b id="p-ok">20 / 20</b><span>funcionan</span></div><div><b id="p-pje">100</b><span>puntaje</span></div></figcaption>
+  </figure>
+</header>
+
+<main>
+<section id="planilla">
+  <div class="cab"><h2>La planilla, <em>fila por fila</em></h2><p>Cada relevamiento es una fila en tu Google Sheet. El puntaje se calcula solo y los reportes salen de ahí.</p></div>
+  <div class="hoja" id="hoja" aria-label="Ejemplo de la hoja Relevamiento">
+    <table>
+      <thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th><th>H</th></tr>
+      <tr class="cols"><th>1</th><th>Fecha</th><th>Escuela</th><th>Sala</th><th>Funcionan</th><th>Teclas faltantes</th><th>Internet</th><th>Limpieza</th><th style="text-align:right">Puntaje</th></tr></thead>
+      <tbody>
+        <tr style="--f:0"><th>2</th><td>02/12/2026</td><td>Escuela N.º 12</td><td>Sala 1</td><td class="n">20 de 20</td><td class="n">0</td><td>Sí</td><td>Buena</td><td><span class="pje"><i style="--v:96;--f:0"></i><b>96</b></span></td></tr>
+        <tr style="--f:1"><th>3</th><td>02/12/2026</td><td>Escuela N.º 12</td><td>Sala 2</td><td class="n">15 de 16</td><td class="n">3</td><td>Sí</td><td>Regular</td><td><span class="pje"><i style="--v:81;--f:1"></i><b>81</b></span></td></tr>
+        <tr style="--f:2" class="baja"><th>4</th><td>01/12/2026</td><td>Liceo N.º 3</td><td>Laboratorio</td><td class="n">19 de 24</td><td class="n">7</td><td>Parcial</td><td>Regular</td><td><span class="pje"><i style="--v:62;--f:2"></i><b>62</b></span></td></tr>
+        <tr style="--f:3"><th>5</th><td>28/11/2026</td><td>Escuela N.º 12</td><td>Sala 1</td><td class="n">19 de 20</td><td class="n">2</td><td>Sí</td><td>Buena</td><td><span class="pje"><i style="--v:90;--f:3"></i><b>90</b></span></td></tr>
+        <tr style="--f:4"><th>6</th><td>27/11/2026</td><td>Liceo N.º 3</td><td>Laboratorio</td><td class="n">21 de 24</td><td class="n">4</td><td>Sí</td><td>Buena</td><td><span class="pje"><i style="--v:77;--f:4"></i><b>77</b></span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="mano" style="text-align:right;margin-top:14px;transform:rotate(-2deg)">← el laboratorio necesita una vuelta</p>
+</section>
+
+<section id="controles">
+  <div class="cab"><h2>Lo que se <em>controla</em></h2><p>Marcá lo que revisarías hoy en tu sala. Son los mismos puntos que pide la app.</p></div>
+  <div class="form" data-ap>
+    <label><input type="checkbox"><span class="cj"><svg viewBox="0 0 24 24"><path pathLength="1" d="M4 13l5 5L21 5"/></svg></span><span>Equipos que encienden</span><span class="q">por PC</span></label>
+    <label><input type="checkbox"><span class="cj"><svg viewBox="0 0 24 24"><path pathLength="1" d="M4 13l5 5L21 5"/></svg></span><span>Monitor</span><span class="q">por PC</span></label>
+    <label><input type="checkbox"><span class="cj"><svg viewBox="0 0 24 24"><path pathLength="1" d="M4 13l5 5L21 5"/></svg></span><span>Teclado y teclas faltantes</span><span class="q">cuántas</span></label>
+    <label><input type="checkbox"><span class="cj"><svg viewBox="0 0 24 24"><path pathLength="1" d="M4 13l5 5L21 5"/></svg></span><span>Ratón</span><span class="q">por PC</span></label>
+    <label><input type="checkbox"><span class="cj"><svg viewBox="0 0 24 24"><path pathLength="1" d="M4 13l5 5L21 5"/></svg></span><span>Internet</span><span class="q">sí · parcial · no</span></label>
+    <label><input type="checkbox"><span class="cj"><svg viewBox="0 0 24 24"><path pathLength="1" d="M4 13l5 5L21 5"/></svg></span><span>Cables de poder y de video</span><span class="q">VGA · HDMI · DP</span></label>
+    <label><input type="checkbox"><span class="cj"><svg viewBox="0 0 24 24"><path pathLength="1" d="M4 13l5 5L21 5"/></svg></span><span>Limpieza</span><span class="q">buena · regular · mala</span></label>
+    <label><input type="checkbox"><span class="cj"><svg viewBox="0 0 24 24"><path pathLength="1" d="M4 13l5 5L21 5"/></svg></span><span>Orden de sillas y equipos</span><span class="q">sala</span></label>
+  </div>
+</section>
+
+<section id="reportes" data-grafica>
+  <div class="cab"><h2>Reportes <em>de un vistazo</em></h2><p>Datos de ejemplo. Tocá un mes para ver su puntaje.</p></div>
+  <div class="graf">
+    <div><div class="filtros" role="group" aria-label="Sala"><button type="button" data-v="todas" aria-pressed="true">Todas</button><button type="button" data-v="s1" aria-pressed="false">Sala 1</button><button type="button" data-v="s2" aria-pressed="false">Sala 2</button></div>
+      <div class="barras"></div><div class="meses" aria-hidden="true"></div><p class="lectura mano" aria-live="polite"></p></div>
+    <div><p class="etq" style="margin-bottom:10px">Último relevamiento</p><span class="numero"></span><p class="de" style="margin-top:6px;color:var(--gris)"></p><div class="apilada" aria-hidden="true"></div><ul class="ley"></ul></div>
+  </div>
+</section>
+
+<section id="instalar">
+  <div class="cab"><h2>Con tu <em>propia planilla</em></h2><p>Unos diez minutos, una sola vez.</p></div>
+  <ol class="pasos">
+    <li><p>Subí la planilla a Google Drive y abrila como Hoja de cálculo de Google.</p></li>
+    <li><p>En la planilla, andá a <b>Extensiones › Apps Script</b> y pegá <code>Codigo.gs</code> e <code>Index.html</code> de la carpeta <a href="https://github.com/adelvalle2010/relevamiento-salas/tree/main/app-web">app-web</a>.</p></li>
+    <li><p>Implementala como app web con acceso <b>Cualquier usuario</b>. Los pasos completos están en <a href="https://github.com/adelvalle2010/relevamiento-salas/blob/main/app-web/INSTALAR.md">INSTALAR.md</a>.</p></li>
+    <li><p>Abrí <a href="../app-web/Index.html">la app</a>, tocá <b>Conectar mi planilla</b> y pegá la URL que termina en <code>/exec</code>. Queda guardada solo en tu navegador.</p></li>
+  </ol>
+</section>
+
+<section>
+  <div class="piezas">
+    <a href="../app-web/Index.html"><b>La app →</b><p>Arranca en vista previa. Con «Conectar mi planilla» guarda en tu Google Sheet.</p></a>
+    <a href="../manual/manual.html"><b>Manual →</b><p>Video narrado de 2 minutos, audio y paso a paso.</p></a>
+    <a href="../imprimibles/index.html"><b>Imprimibles →</b><p>Horarios, numeración de equipos y reglamento.</p></a>
+    <a href="../planilla/Relevamiento%20de%20salas%20informaticas.xlsx"><b>Planilla ↓</b><p>Archivo .xlsx para abrir en Google Sheets.</p></a>
+  </div>
+</section>
+</main>
+<footer><ul><li><a href="../app-web/Index.html">Abrir la app</a></li><li><a href="../manual/manual.html">Manual</a></li><li><a href="../imprimibles/index.html">Imprimibles</a></li><li><a href="index.html">Otras versiones</a></li></ul><a href="https://github.com/adelvalle2010/relevamiento-salas">Hecho por Prof. Andrés del Valle · código en GitHub</a></footer>
+<script src="portada.js?v=3"></script>
+<script>
+// Plano de la sala: paredes, puerta con QR, escritorio del docente y 20 puestos. Tocar un puesto lo marca en rojo.
+(function(){
+  var svg=document.getElementById('plano'),NS='http://www.w3.org/2000/svg',P=window.PORTADA||{};
+  function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
+  // Muros con hueco de puerta y ventana
+  el('path',{class:'muro dib',pathLength:1,d:'M40 40H680V460H40V360M40 290V40'});
+  el('path',{class:'fino dib',pathLength:1,d:'M40 290A70 70 0 0 1 110 360M40 290L110 290'});
+  el('path',{class:'fino',d:'M260 40h200',style:'stroke-width:10;stroke:#fbf8f2'});
+  el('path',{class:'fino dib',pathLength:1,d:'M260 36h200M260 44h200'});
+  el('text',{x:60,y:384}).textContent='Puerta · QR';
+  el('rect',{x:116,y:300,width:16,height:16,class:'fino'});
+  el('path',{class:'fino',d:'M119 303h4v4h-4zM125 303h4v4h-4zM119 309h4v4h-4zM126 310h3v3h-3z',style:'fill:#1d1b17;stroke:none'});
+  el('text',{x:330,y:30,class:'cota'}).textContent='ventana';
+  // Escritorio del docente
+  el('rect',{class:'mesa',x:70,y:80,width:120,height:52});
+  el('text',{x:86,y:112}).textContent='Docente';
+  // Cotas
+  el('path',{class:'tenue',d:'M40 482H680M40 476v12M680 476v12'});
+  el('text',{x:340,y:478,class:'cota'}).textContent='9,60 m';
+  // Puestos: 4 filas × 5
+  var pcs=[],fallas={7:'faltan 2 teclas',14:'no enciende'};
+  for(var r=0;r<4;r++)for(var c=0;c<5;c++){
+    var n=r*5+c+1,x=232+c*86,y=96+r*90;
+    var g=el('g',{class:'pc',tabindex:0,role:'button','aria-pressed':'false','aria-label':'Equipo '+n,style:'--i:'+(n-1)});
+    el('rect',{class:'mesa',x:x,y:y,width:70,height:34},g);
+    el('rect',{class:'monitor',x:x+20,y:y+5,width:30,height:4},g);
+    el('rect',{class:'fino',x:x+22,y:y+16,width:26,height:8},g);
+    el('path',{class:'silla',d:'M'+(x+22)+' '+(y+42)+'h26v14h-26zM'+(x+22)+' '+(y+42)+'v-3h26v3'},g);
+    el('text',{x:x+4,y:y+30},g).textContent=n<10?'0'+n:n;
+    var cx=x+35,cy=y+24;
+    el('path',{class:'roja',pathLength:1,d:'M'+(cx-44)+' '+(cy-2)+'C'+(cx-46)+' '+(cy-30)+' '+(cx+40)+' '+(cy-34)+' '+(cx+46)+' '+(cy-6)+'S'+(cx+6)+' '+(cy+38)+' '+(cx-38)+' '+(cy+22)+'S'+(cx-30)+' '+(cy-26)+' '+(cx+2)+' '+(cy-30)},g);
+    el('text',{class:'nota',x:x-6,y:y+78},g).textContent=fallas[n]||'revisar';
+    pcs.push(g);
+  }
+  var ok=document.getElementById('p-ok'),pje=document.getElementById('p-pje');
+  function contar(){var f=pcs.filter(function(p){return p.classList.contains('falla')}).length;ok.textContent=(20-f)+' / 20';pje.textContent=Math.round((20-f)/20*100)}
+  function alternar(p){var f=!p.classList.contains('falla');p.classList.toggle('falla',f);p.setAttribute('aria-pressed',f);contar()}
+  pcs.forEach(function(p){p.addEventListener('click',function(){alternar(p)});p.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();alternar(p)}})});
+  function arrancar(){svg.classList.add('ok');[7,14].forEach(function(n,k){setTimeout(function(){alternar(pcs[n-1])},P.quieto?0:2200+k*700)})}
+  if('IntersectionObserver' in window&&!P.quieto){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){arrancar();io.disconnect()}});io.observe(svg)}else arrancar();
+  // Formulario: la lapicera tilda los puntos uno por uno al aparecer.
+  var form=document.querySelector('.form');
+  function tildar(){[].forEach.call(form.querySelectorAll('input'),function(c,i){if(i<6)setTimeout(function(){c.checked=true},P.quieto?0:400+i*260)})}
+  if('IntersectionObserver' in window&&!P.quieto){var io3=new IntersectionObserver(function(es){if(es[0].isIntersecting){tildar();io3.disconnect()}},{threshold:.4});io3.observe(form)}else tildar();
+  // Planilla: las filas aparecen y el puntaje bajo se encierra en rojo.
+  var hoja=document.getElementById('hoja');
+  if('IntersectionObserver' in window&&!P.quieto){var io2=new IntersectionObserver(function(es){if(es[0].isIntersecting){hoja.classList.add('ok');io2.disconnect()}},{threshold:.3});io2.observe(hoja)}else hoja.classList.add('ok');
+})();
+</script>
+</body>
+</html>
