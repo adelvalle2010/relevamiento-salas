@@ -21,16 +21,15 @@ Reglas de diseño de este repo, salidas de correcciones del autor. Antes de crea
   Lo controla `herramientas/verificar_version.sh`, que corre en el workflow de publicación.
   <!-- 2026-12-01: el autor vio la versión anterior después de fusionar el PR #9. -->
 
-## Portada: estilo ORYZO (diciembre 2026)
+## Portada (diciembre 2026, en prueba)
 
-La portada (`index.html`) y sus variantes en `estilos/` usan el estilo ORYZO que pidió el usuario:
-crema `#ffedd7` sobre nogal `#100904`, corteza `#382416` como única superficie llena, bordes
-punteados `#40372e`, todo en mayúsculas con Inter 500 (`"ss01" on`) salvo el texto de lectura,
-sin sombras, y brasa `#dc5000` solo en la línea de crédito. Tokens y piezas comunes en
-`estilos/oryzo.css` y `estilos/oryzo.js` (subir `?v=` al cambiarlos).
-
-- **Por qué:** lo pidió el usuario con su propio archivo de estilo; el rediseño índigo/turquesa
-  (PR #14) fue rechazado.
-- **Cómo aplicarlo:** la app y los imprimibles siguen con su estilo propio. El usuario eligió la
-  versión «cine» (la pantalla de la app sube y llena el ancho; capítulos fijos al bajar); las
-  versiones editorial y mosaico se descartaron.
+- **La portada no usa capturas de la app como imagen.** Las imágenes son dibujos propios (SVG) que
+  se animan y se pueden tocar: la sala de 20 equipos en isométrico, en plano o como tablero.
+  Por qué: el usuario rechazó las capturas («no me gustan para nada», 3 dic 2026) y antes el
+  rediseño índigo/turquesa (PR #14).
+- Hay tres versiones hasta que el usuario elija: 1 Taller (`index.html`, estilo ORYZO del usuario:
+  crema `#ffedd7` sobre nogal `#100904`, mayúsculas Inter 500, brasa `#dc5000` solo en el crédito),
+  2 Plano (`estilos/plano.html`, papel y tinta con lapicera roja) y 3 Señal (`estilos/senal.html`,
+  verde `#133621` y amarillo `#f4d96c`). Comparador en `estilos/index.html`. Después se borran las otras.
+- Movimiento y gráficas comunes en `estilos/portada.js`; estilo ORYZO en `estilos/oryzo.css`
+  (subir `?v=` al cambiarlos). La app y los imprimibles siguen con su estilo propio.

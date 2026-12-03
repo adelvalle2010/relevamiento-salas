@@ -1,4 +1,4 @@
-// Movimiento y piezas interactivas comunes a las tres versiones de la portada.
+// Movimiento y piezas comunes de la portada: títulos que suben, apariciones, cifras que cuentan y gráficas de ejemplo.
 (function(){
   var quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
   var conMouse=matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -15,7 +15,7 @@
   });
 
   // Aparición al entrar en pantalla (una sola vez).
-  var vistos=document.querySelectorAll('[data-ap],.letras,[data-grafica],[data-sala]');
+  var vistos=document.querySelectorAll('[data-ap],.letras,[data-grafica],[data-sala],[data-dibujo]');
   if(quieto||!('IntersectionObserver' in window)){vistos.forEach(function(e){e.classList.add('ok');if(e.hasAttribute('data-grafica'))e.classList.add('gr')})}
   else{
     var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var t=e.target;
@@ -80,7 +80,13 @@
     addEventListener('scroll',function(){if(!pend){pend=true;requestAnimationFrame(cuadro)}},{passive:true});
     addEventListener('resize',cuadro);cuadro();
   }
-  window.ORYZO={quieto:quieto,conMouse:conMouse};
+  window.ORYZO=window.PORTADA={quieto:quieto,conMouse:conMouse};
+
+  // Cifras que cuentan hasta su valor al aparecer.
+  var cifras=document.querySelectorAll('[data-hasta]');
+  function contarHasta(b){var fin=+b.dataset.hasta,t0=performance.now(),d=quieto?0:1400;
+    (function paso(t){var k=d?Math.min(1,(t-t0)/d):1;b.textContent=Math.round(fin*(1-Math.pow(1-k,4)));if(k<1)requestAnimationFrame(paso)})(t0)}
+  if(cifras.length){if('IntersectionObserver' in window){var io3=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){contarHasta(e.target);io3.unobserve(e.target)}})},{threshold:.5});cifras.forEach(function(b){io3.observe(b)})}else cifras.forEach(contarHasta)}
 
   // Gráficas de ejemplo.
   document.querySelectorAll('[data-grafica]').forEach(function(sec){
