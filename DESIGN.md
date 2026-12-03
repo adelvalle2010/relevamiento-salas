@@ -35,4 +35,12 @@ Reglas de diseño de este repo, salidas de correcciones del autor. Antes de crea
   (`localStorage relev.portada`) y `index.html` abre ese, salvo con `?estilo=taller`. Comparador en
   `estilos/index.html`. Un cambio de contenido de la portada va en las tres.
 - Movimiento y gráficas comunes en `estilos/portada.js`; estilo ORYZO en `estilos/oryzo.css`
-  (subir `?v=` al cambiarlos). La app y los imprimibles siguen con su estilo propio.
+  (subir `?v=` al cambiarlos). Los imprimibles siguen con su estilo propio.
+
+## App (diciembre 2026)
+
+- La app (`app-web/Index.html`) tiene cuatro estilos: Original (el verde azulado de siempre, por
+  defecto), Plano, Taller y Señal, elegidos por el usuario el 3 dic 2026. Selector «Estilo» arriba,
+  con el activo marcado ✓. Comparte la clave `localStorage relev.portada` con la portada.
+- Los estilos solo cambian variables (`:root[data-tema=plano|taller|senal]`). Un color nuevo en la app
+  va como variable con valor en los cuatro estilos, nunca fijo en una regla.
