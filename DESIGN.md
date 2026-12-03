@@ -21,7 +21,7 @@ Reglas de diseño de este repo, salidas de correcciones del autor. Antes de crea
   Lo controla `herramientas/verificar_version.sh`, que corre en el workflow de publicación.
   <!-- 2026-12-01: el autor vio la versión anterior después de fusionar el PR #9. -->
 
-## Portada: estilo ORYZO (diciembre 2026, en prueba)
+## Portada: estilo ORYZO (diciembre 2026)
 
 La portada (`index.html`) y sus variantes en `estilos/` usan el estilo ORYZO que pidió el usuario:
 crema `#ffedd7` sobre nogal `#100904`, corteza `#382416` como única superficie llena, bordes
@@ -31,6 +31,6 @@ sin sombras, y brasa `#dc5000` solo en la línea de crédito. Tokens y piezas co
 
 - **Por qué:** lo pidió el usuario con su propio archivo de estilo; el rediseño índigo/turquesa
   (PR #14) fue rechazado.
-- **Cómo aplicarlo:** la app y los imprimibles siguen con su estilo propio. Hay tres versiones
-  (A editorial en `index.html`, B `estilos/cine.html`, C `estilos/mosaico.html`) hasta que el
-  usuario elija una; después se borran las otras.
+- **Cómo aplicarlo:** la app y los imprimibles siguen con su estilo propio. El usuario eligió la
+  versión «cine» (la pantalla de la app sube y llena el ancho; capítulos fijos al bajar); las
+  versiones editorial y mosaico se descartaron.

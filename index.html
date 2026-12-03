@@ -12,72 +12,69 @@
 <script>document.documentElement.className='js'</script>
 <link rel="stylesheet" href="estilos/oryzo.css?v=1">
 <style>
-/* Versión A · Editorial: portada de tipografía enorme a todo el ancho, sala interactiva y lista índice. */
-.portada{position:relative;height:100svh;min-height:560px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--pad) var(--pad)}
-.portada .fondo{position:absolute;inset:0;z-index:0}
-.portada .fondo img{width:100%;height:100%;object-fit:cover;opacity:.2;filter:sepia(.8) saturate(.5) hue-rotate(-14deg) blur(3px);
-  transform:scale(1.18);transition:transform 2.6s var(--ease) .2s}
-.abierto .portada .fondo img{transform:scale(1.02)}
-.portada .fondo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,9,4,.2) 0%,rgba(16,9,4,.55) 55%,var(--nogal) 100%)}
-.portada>*{position:relative;z-index:1}
-.portada .sobre{font-size:12px;display:flex;justify-content:space-between;gap:20px;margin-bottom:clamp(12px,2vw,28px);color:var(--crema-2)}
-.portada h1{margin-left:-.04em;--d:600ms;font-size:clamp(40px,12.6vw,260px)}
-@media (max-width:560px){.portada h1{font-size:10.6vw}}
-.portada .pie-hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr) minmax(0,3fr);gap:var(--g);margin-top:clamp(20px,3vw,44px);align-items:end}
-.tarjeta-info{background:rgba(56,36,22,.62);border-radius:12px;padding:22px;display:grid;gap:18px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-@media (prefers-reduced-transparency:reduce){.tarjeta-info{background:var(--corteza);backdrop-filter:none}}
-.tarjeta-info p{font-size:clamp(16px,1.25vw,20px);line-height:1.3;font-weight:400;text-transform:none}
-.tarjeta-info .acciones{display:flex;gap:10px;flex-wrap:wrap}
-.dato{font-size:12px;color:var(--crema-2);display:grid;gap:6px;align-self:end}
-.dato b{font-size:clamp(20px,2vw,32px);font-weight:500;color:var(--crema);line-height:.9}
-.video{display:block;position:relative;aspect-ratio:16/9;border-radius:12px}
-.video .play{position:absolute;inset:auto auto 12px 12px;z-index:1;display:flex;gap:10px;align-items:center;font-size:11px}
-.video .play i{width:34px;height:34px;border-radius:9999px;background:var(--crema);color:var(--nogal);display:grid;place-items:center;font-style:normal;font-size:11px;transition:transform .35s var(--ease)}
-.video:hover .play i{transform:scale(1.15)}
-.lateral{position:absolute;right:calc(var(--pad) - 4px);top:50%;transform:translateY(-50%) rotate(90deg);transform-origin:right center;font-size:11px;color:var(--madera);z-index:2;white-space:nowrap;translate:50% 0}
-@media (max-width:900px){.portada .pie-hero{grid-template-columns:1fr 1fr}.tarjeta-info{grid-column:1/-1}.lateral{display:none}}
-@media (max-width:560px){.portada .pie-hero{grid-template-columns:1fr}.dato{display:none}.portada .sobre span+span{display:none}.portada .video{display:none}.tarjeta-info{padding:18px}.portada .sobre{margin-bottom:10px}}
+/* Portada (estilo ORYZO, versión cine): la pantalla de la app sube y llena el ancho al bajar; después, una historia en capítulos fijos. */
+.apertura{position:relative;height:240vh}
+.apertura .fijo{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;grid-template-rows:auto 1fr;padding:clamp(76px,9vw,120px) var(--pad) 0}
+.apertura .titulos{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--g);align-items:end;
+  opacity:calc(1 - var(--p,0)*2.2);transform:translateY(calc(var(--p,0)*-80px))}
+.apertura h1{font-size:clamp(40px,7.4vw,150px);line-height:.86;letter-spacing:-.02em;--d:500ms}
+.apertura .meta{display:grid;gap:14px;justify-items:end;text-align:right;font-size:12px;color:var(--crema-2);padding-bottom:8px}
+.pantalla{align-self:start;justify-self:center;margin-top:clamp(20px,3vw,40px);perspective:1400px;
+  width:calc(56% + var(--p,0)*44%);transition:width 0s}
+.pantalla .marco{border-radius:calc(14px - var(--p,0)*14px);overflow:hidden;background:var(--corteza);border:1px solid var(--corcho);
+  transform:rotateX(calc(22deg - var(--p,0)*22deg)) translateY(calc(var(--p,0)*-6vh));transform-origin:50% 0;aspect-ratio:1200/760}
+.pantalla img{width:100%;height:100%;object-fit:cover;filter:sepia(calc(.85 - var(--p,0)*.85)) saturate(calc(.6 + var(--p,0)*.4)) brightness(calc(.8 + var(--p,0)*.2))}
+.entrar .pantalla{animation:sube 1.6s var(--cine) .4s backwards}
+@keyframes sube{from{transform:translateY(40vh);opacity:0}}
+@media (max-width:760px){.apertura{height:auto}.apertura .fijo{position:relative;height:auto;padding-bottom:40px}.apertura .titulos{grid-template-columns:1fr;opacity:1;transform:none}.apertura .meta{justify-items:start;text-align:left}
+  .pantalla{width:100%}.pantalla .marco{transform:none;border-radius:12px}.pantalla img{filter:none}}
 
-section{padding:clamp(80px,12vw,180px) var(--pad) 0}
+/* Historia: 4 capítulos, título · pantalla · texto */
+.historia{position:relative;height:420vh}
+.historia .fijo{position:sticky;top:0;height:100svh;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,5fr) minmax(0,3fr);gap:var(--g);align-items:center;padding:0 var(--pad)}
+.capitulos{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.capitulos li{font-size:clamp(22px,2.6vw,41px);line-height:.95;color:var(--corcho);transition:color .5s var(--ease),transform .5s var(--ease);transform-origin:left}
+.capitulos li.ya{color:var(--madera)}
+.capitulos li.ahora{color:var(--crema);transform:translateX(12px)}
+.capitulos li small{display:block;font-size:11px;margin-bottom:6px}
+.escena{position:relative;aspect-ratio:1200/800;border-radius:12px;overflow:hidden;background:var(--corteza)}
+.escena img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:0 0;clip-path:inset(100% 0 0 0);transform:scale(1.12);
+  transition:clip-path 1s var(--cine),transform 1.4s var(--cine)}
+.escena img.ahora{clip-path:inset(0 0 0 0);transform:none}
+.escena img.ya{clip-path:inset(0 0 0 0);transform:none}
+.escena .barra-p{position:absolute;left:14px;right:14px;bottom:14px;height:2px;background:rgba(255,237,215,.25);z-index:2}
+.escena .barra-p i{display:block;height:100%;background:var(--crema);width:calc(var(--p,0)*100%)}
+.textos{position:relative;min-height:9em}
+.textos p{position:absolute;inset:0 auto auto 0;opacity:0;transform:translateY(24px);transition:opacity .6s var(--ease),transform .8s var(--cine)}
+.textos p.ahora{opacity:1;transform:none}
+@media (max-width:860px){
+  .historia{height:auto}.historia .fijo{position:relative;height:auto;grid-template-columns:1fr;padding-block:80px;gap:28px}
+  .capitulos{display:none}.escena{display:none}.textos{display:none}
+  .lista-m{display:grid!important}
+}
+.lista-m{display:none;gap:56px}
+.lista-m figure{margin:0;display:grid;gap:14px}
+.lista-m .grado{aspect-ratio:1200/760}
+
+/* Cinta de palabras */
+.cinta{overflow:hidden;border-block:1px dashed var(--corcho);padding:22px 0;margin-top:clamp(40px,8vw,120px)}
+.cinta div{display:flex;gap:48px;width:max-content;animation:cinta 38s linear infinite;font-size:clamp(28px,4vw,64px);line-height:1}
+.cinta:hover div{animation-play-state:paused}
+.cinta span::after{content:"✳";margin-left:48px;color:var(--madera)}
+@keyframes cinta{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.cinta div{animation:none}.entrar .pantalla{animation:none}
+  .apertura{height:auto}.apertura .fijo{position:relative;height:auto;padding-bottom:40px}.pantalla{width:100%}.pantalla .marco{transform:none}.pantalla img{filter:none}
+  .historia{height:auto}.historia .fijo{position:relative;height:auto;grid-template-columns:1fr;padding-block:80px}.capitulos,.escena,.textos{display:none}.lista-m{display:grid!important}}
+
+section.bloque{padding:clamp(80px,12vw,180px) var(--pad) 0}
 .cabeza{display:flex;justify-content:space-between;gap:20px;font-size:12px;color:var(--madera);padding-bottom:16px;border-bottom:1px dashed var(--corcho);margin-bottom:clamp(28px,4vw,56px)}
-
-/* Revelado de producto: título · sala · texto */
-.revela{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,3fr);gap:var(--g);align-items:start}
-.revela .centro{display:grid;gap:22px}
-.marcador{display:flex;justify-content:space-between;align-items:end;border-top:1px dashed var(--corcho);padding-top:14px}
-.marcador .numero{font-size:clamp(56px,6vw,96px)}
-.marcador small{font-size:12px;color:var(--crema-2)}
-@media (max-width:900px){.revela{grid-template-columns:1fr}.revela .centro{order:2}.revela .der{order:3}}
-
-/* Galería editorial a todo el ancho */
-.galeria{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--g)}
-.galeria figure{margin:0;display:grid;gap:10px;align-content:start}
-.galeria figcaption{display:flex;justify-content:space-between;font-size:12px;color:var(--crema-2)}
-.galeria .g1{grid-column:1/9}.galeria .g1 .grado{aspect-ratio:1200/760}
-.galeria .g2{grid-column:9/13;grid-row:span 2}.galeria .g2 .grado{aspect-ratio:1082/2202;max-height:96vh}
-.galeria .g3{grid-column:1/5;margin-top:clamp(0px,6vw,120px)}.galeria .g4{grid-column:5/9}
-.galeria .g3 .grado,.galeria .g4 .grado{aspect-ratio:1200/760}
-@media (max-width:760px){.galeria{grid-template-columns:1fr 1fr}.galeria .g1{grid-column:1/-1}.galeria .g2{grid-column:1/2;grid-row:auto}.galeria .g3{grid-column:2/3;margin-top:0}.galeria .g4{grid-column:1/-1}}
-
-/* Lista índice con vista previa que sigue al mouse */
-.indice ul{list-style:none;margin:0;padding:0;border-top:1px dashed var(--corcho)}
-.indice a{display:grid;grid-template-columns:clamp(40px,6vw,96px) 1fr auto;gap:var(--g);align-items:baseline;padding:clamp(18px,2.4vw,34px) 0;border-bottom:1px dashed var(--corcho);transition:padding .45s var(--ease),color .3s}
-.indice .n{font-size:14px;color:var(--madera)}
-.indice .t{font-size:var(--t-h);line-height:.9}
-.indice .d{font-size:12px;color:var(--crema-2);text-align:right;max-width:28ch}
-@media (hover:hover) and (pointer:fine){.indice a:hover{padding-left:24px}.indice ul:hover a:not(:hover){color:var(--madera)}}
-@media (max-width:640px){.indice a{grid-template-columns:36px 1fr}.indice .d{grid-column:2;text-align:left}}
-.vista{position:fixed;left:0;top:0;width:min(30vw,420px);aspect-ratio:1200/760;border-radius:12px;overflow:hidden;pointer-events:none;z-index:15;
-  opacity:0;scale:.85;transition:opacity .3s,scale .45s var(--ease)}
-.vista.ver{opacity:1;scale:1}
-.vista img{width:100%;height:100%;object-fit:cover;filter:sepia(.35) saturate(.85)}
-
-.graf{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:clamp(24px,4vw,64px)}
-.graf .top{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:28px}
-.lectura{font-size:12px;color:var(--crema-2);min-height:1em}
+.graf{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,7fr);gap:clamp(24px,4vw,64px)}
+.graf .izq{display:grid;gap:24px;align-content:start}
+.lectura{font-size:12px;color:var(--crema-2);min-height:1em;margin-top:16px}
 @media (max-width:900px){.graf{grid-template-columns:1fr}}
-.dos{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,7fr);gap:var(--g)}
-@media (max-width:900px){.dos{grid-template-columns:1fr;gap:28px}}
+.cierre{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,3fr);gap:var(--g);align-items:end}
+.cierre .acc{display:flex;gap:10px;flex-wrap:wrap}
+@media (max-width:900px){.cierre{grid-template-columns:1fr;gap:28px}}
 </style>
 </head>
 <body class="franjas">
@@ -87,115 +84,102 @@ section{padding:clamp(80px,12vw,180px) var(--pad) 0}
   <ul>
     <li><a href="manual/manual.html">Manual</a></li>
     <li class="solo-ancho"><a href="imprimibles/index.html">Imprimibles</a></li>
-    <li class="solo-ancho"><a href="#reportes">Reportes</a></li>
+    <li class="solo-ancho"><a href="#instalar">Instalar</a></li>
     <li><a href="app-web/Index.html">Abrir la app</a></li>
   </ul>
 </nav>
 
-<header class="portada">
-  <div class="fondo" aria-hidden="true"><img src="manual/img/salas.jpg" alt="" width="1200" height="760" fetchpriority="high"></div>
-  <span class="lateral" aria-hidden="true">Control de salas informáticas — Uruguay, 2026</span>
-  <div class="sobre"><span>Planilla y app para docentes de informática</span><span>Google Sheets · celular · QR</span></div>
-  <h1 class="display letras">Relevamiento / de salas</h1>
-  <div class="pie-hero">
-    <div class="tarjeta-info" data-ap data-demora="900">
-      <p>Registrá en pocos toques el estado de cada sala: equipos, teclados y ratones, internet, cables, limpieza, orden y mobiliario.</p>
-      <hr class="raya">
-      <div class="acciones"><a class="btn" href="app-web/Index.html">Abrir la app <span class="fl">→</span></a><a class="btn-f" href="planilla/Relevamiento%20de%20salas%20informaticas.xlsx">Descargar planilla</a></div>
+<header class="apertura entrar" data-escena>
+  <div class="fijo">
+    <div class="titulos">
+      <h1 class="letras">Relevamiento / de salas / informáticas</h1>
+      <div class="meta"><span>Planilla y app para docentes</span><span>Equipos · cables · internet · limpieza</span><a class="btn" href="app-web/Index.html">Abrir la app <span class="fl">→</span></a></div>
     </div>
-    <div class="dato" data-ap data-demora="1050"><span>Reportes por</span><b>Mes · semestre · año</b></div>
-    <a class="video grado" href="manual/manual.html" data-ap data-demora="1200" data-puntero="Ver" aria-label="Manual en video, 2 minutos">
-      <img src="manual/img/poster.jpg" alt="" width="960" height="540">
-      <span class="play"><i>▶</i>Manual en video · 2 min</span>
-    </a>
+    <div class="pantalla"><div class="marco"><img src="manual/img/relevar.jpg" alt="La app abierta en la pantalla Relevar, con los 20 equipos de la sala" width="1200" height="760" fetchpriority="high"></div></div>
   </div>
 </header>
 
-<main>
-<section id="sala">
-  <div class="cabeza"><span>01 — Equipo por equipo</span><span>Probalo acá</span></div>
-  <div class="revela">
-    <div><h2 class="h letras">La sala, equipo por equipo</h2><p class="cuerpo-s" style="margin-top:22px">Monitor, teclado, ratón, internet y cables de cada PC.</p></div>
-    <div class="centro">
-      <div class="sala" id="sala-a" data-sala="20" role="group" aria-label="Sala de ejemplo con 20 equipos. Tocá uno para marcarle una falla."></div>
-      <div class="marcador"><div><span class="numero" data-cuenta="sala-a">0</span> <small>de 20 funcionan</small></div><small>Puntaje <span data-puntaje="sala-a">0</span></small></div>
-    </div>
-    <p class="cuerpo der" data-ap>Tocá un equipo para marcarle una falla. El puntaje de la sala se recalcula solo, igual que en la app.</p>
-  </div>
-</section>
-
-<section id="ver">
-  <div class="cabeza"><span>02 — Así se ve</span><span>Pasá el mouse para ver el color real</span></div>
-  <div class="galeria">
-    <figure class="g1" data-ap><a class="grado" href="app-web/Index.html" data-puntero="Abrir"><img src="manual/img/relevar.jpg" alt="Pantalla Relevar: escuela, sala, fecha y los 20 equipos" width="1200" height="760" loading="lazy"></a><figcaption><span>Relevar una sala</span><span>01</span></figcaption></figure>
-    <figure class="g2" data-ap data-demora="120"><div class="grado"><img src="manual/img/movil.jpg" alt="La app en el celular, abierta desde el QR de la sala" width="1082" height="2202" loading="lazy"></div><figcaption><span>Desde el celular, con el QR</span><span>02</span></figcaption></figure>
-    <figure class="g3" data-ap><div class="grado"><img src="manual/img/rep.jpg" alt="Reportes con puntaje por mes" width="1200" height="760" loading="lazy"></div><figcaption><span>Reportes</span><span>03</span></figcaption></figure>
-    <figure class="g4" data-ap data-demora="120"><div class="grado"><img src="manual/img/pend.jpg" alt="Lista de pendientes con prioridad" width="1200" height="760" loading="lazy"></div><figcaption><span>Pendientes</span><span>04</span></figcaption></figure>
-  </div>
-</section>
-
-<section id="todo">
-  <div class="cabeza"><span>03 — Todo lo que trae</span><span>4 piezas</span></div>
-  <nav class="indice" aria-label="Piezas del proyecto"><ul>
-    <li><a href="app-web/Index.html" data-img="manual/img/equipos.jpg"><span class="n">01</span><span class="t">La app</span><span class="d">Arranca en vista previa. Con «Conectar mi planilla» guarda en tu Google Sheet.</span></a></li>
-    <li><a href="manual/manual.html" data-img="manual/img/poster.jpg"><span class="n">02</span><span class="t">Manual de uso</span><span class="d">Video narrado de 2 minutos, audio y paso a paso con capturas.</span></a></li>
-    <li><a href="imprimibles/index.html" data-img="manual/img/imprimir.jpg"><span class="n">03</span><span class="t">Imprimibles</span><span class="d">Horarios, numeración de equipos con el logo y reglamento.</span></a></li>
-    <li><a href="planilla/Relevamiento%20de%20salas%20informaticas.xlsx" data-img="manual/img/mant.jpg"><span class="n">04</span><span class="t">La planilla</span><span class="d">Archivo .xlsx para abrir en Google Sheets.</span></a></li>
-  </ul></nav>
-</section>
-
-<section id="reportes" data-grafica>
-  <div class="cabeza"><span>04 — Reportes de un vistazo</span><span>Datos de ejemplo</span></div>
-  <div class="graf">
-    <div>
-      <div class="top"><h2 class="h">Puntaje por mes</h2><div class="filtros" role="group" aria-label="Sala"><button type="button" data-v="todas" aria-pressed="true">Todas</button><button type="button" data-v="s1" aria-pressed="false">Sala 1</button><button type="button" data-v="s2" aria-pressed="false">Sala 2</button></div></div>
-      <div class="barras"></div><div class="meses" aria-hidden="true"></div>
-      <p class="lectura" aria-live="polite" style="margin-top:16px"></p>
-    </div>
-    <div>
-      <p class="hs" style="margin-bottom:18px">Último relevamiento</p>
-      <span class="numero"></span><p class="de cuerpo-s" style="margin-top:8px"></p>
-      <div class="apilada" aria-hidden="true"></div><ul class="ley"></ul>
-    </div>
-  </div>
-</section>
-
-<section id="instalar">
-  <div class="cabeza"><span>05 — Con tu propia planilla</span><span>4 pasos</span></div>
-  <div class="dos">
-    <h2 class="h letras">Instalala en tu Drive</h2>
-    <ol class="pasos">
-      <li><p>Subí la planilla a Google Drive y abrila como Hoja de cálculo de Google.</p></li>
-      <li><p>En la planilla, andá a <b>Extensiones › Apps Script</b> y pegá <code>Codigo.gs</code> e <code>Index.html</code> de la carpeta <a href="https://github.com/adelvalle2010/relevamiento-salas/tree/main/app-web">app-web</a>.</p></li>
-      <li><p>Implementala como app web con acceso <b>Cualquier usuario</b>. Los pasos completos están en <a href="https://github.com/adelvalle2010/relevamiento-salas/blob/main/app-web/INSTALAR.md">INSTALAR.md</a>.</p></li>
-      <li><p>Abrí <a href="app-web/Index.html">la app</a>, tocá <b>Conectar mi planilla</b> y pegá la URL que termina en <code>/exec</code>. Queda guardada solo en tu navegador.</p></li>
+<section class="historia" data-escena aria-label="Cómo se usa, en cuatro pasos">
+  <div class="fijo">
+    <ol class="capitulos" aria-hidden="true">
+      <li><small>01</small>Relevar</li><li><small>02</small>Equipo por equipo</li><li><small>03</small>Desde el QR</li><li><small>04</small>Reportes</li>
     </ol>
+    <div class="escena" data-puntero="Ver">
+      <img src="manual/img/salas.jpg" alt="" width="1200" height="760">
+      <img src="manual/img/equipos.jpg" alt="" width="1200" height="760" loading="lazy">
+      <img src="manual/img/movil.jpg" alt="" width="1082" height="2202" loading="lazy" style="object-position:50% 12%">
+      <img src="manual/img/rep.jpg" alt="" width="1200" height="760" loading="lazy">
+      <div class="barra-p"><i></i></div>
+    </div>
+    <div class="textos">
+      <p class="cuerpo">Elegís escuela y sala. Fecha, hora y docente se completan solos.</p>
+      <p class="cuerpo">Tocás cada PC y marcás monitor, teclado, ratón, internet y cables.</p>
+      <p class="cuerpo">Cada sala tiene su QR en la puerta. Lo escaneás y se abre lista para relevar.</p>
+      <p class="cuerpo">Puntaje por mes, semestre o año, con los problemas que más se repiten.</p>
+    </div>
+    <div class="lista-m">
+      <figure><div class="grado"><img src="manual/img/salas.jpg" alt="Pantalla de salas y escuelas" width="1200" height="760" loading="lazy"></div><p class="hs">01 Relevar</p><p class="cuerpo">Elegís escuela y sala. Fecha, hora y docente se completan solos.</p></figure>
+      <figure><div class="grado"><img src="manual/img/equipos.jpg" alt="Detalle de un equipo" width="1200" height="760" loading="lazy"></div><p class="hs">02 Equipo por equipo</p><p class="cuerpo">Tocás cada PC y marcás monitor, teclado, ratón, internet y cables.</p></figure>
+      <figure><div class="grado"><img src="manual/img/fotos.jpg" alt="Fotos adjuntas a un equipo" width="1200" height="760" loading="lazy"></div><p class="hs">03 Desde el QR</p><p class="cuerpo">Cada sala tiene su QR en la puerta. Lo escaneás y se abre lista para relevar.</p></figure>
+      <figure><div class="grado"><img src="manual/img/rep.jpg" alt="Reportes por mes" width="1200" height="760" loading="lazy"></div><p class="hs">04 Reportes</p><p class="cuerpo">Puntaje por mes, semestre o año, con los problemas que más se repiten.</p></figure>
+    </div>
   </div>
 </section>
-</main>
+
+<div class="cinta" aria-hidden="true"><div>
+  <span>Equipos</span><span>Teclados</span><span>Ratones</span><span>Internet</span><span>Cables</span><span>Limpieza</span><span>Orden</span><span>Mobiliario</span>
+  <span>Equipos</span><span>Teclados</span><span>Ratones</span><span>Internet</span><span>Cables</span><span>Limpieza</span><span>Orden</span><span>Mobiliario</span>
+</div></div>
+
+<section class="bloque" id="reportes" data-grafica>
+  <div class="cabeza"><span>Reportes de un vistazo</span><span>Datos de ejemplo</span></div>
+  <div class="graf">
+    <div class="izq">
+      <h2 class="h letras">Puntaje / por mes</h2>
+      <div class="filtros" role="group" aria-label="Sala"><button type="button" data-v="todas" aria-pressed="true">Todas</button><button type="button" data-v="s1" aria-pressed="false">Sala 1</button><button type="button" data-v="s2" aria-pressed="false">Sala 2</button></div>
+      <div><span class="numero"></span><p class="de cuerpo-s" style="margin-top:8px"></p><div class="apilada" aria-hidden="true"></div><ul class="ley"></ul></div>
+    </div>
+    <div><div class="barras"></div><div class="meses" aria-hidden="true"></div><p class="lectura" aria-live="polite"></p></div>
+  </div>
+</section>
+
+<section class="bloque" id="instalar">
+  <div class="cabeza"><span>Con tu propia planilla</span><span>4 pasos</span></div>
+  <ol class="pasos">
+    <li><p>Subí la planilla a Google Drive y abrila como Hoja de cálculo de Google.</p></li>
+    <li><p>En la planilla, andá a <b>Extensiones › Apps Script</b> y pegá <code>Codigo.gs</code> e <code>Index.html</code> de la carpeta <a href="https://github.com/adelvalle2010/relevamiento-salas/tree/main/app-web">app-web</a>.</p></li>
+    <li><p>Implementala como app web con acceso <b>Cualquier usuario</b>. Los pasos completos están en <a href="https://github.com/adelvalle2010/relevamiento-salas/blob/main/app-web/INSTALAR.md">INSTALAR.md</a>.</p></li>
+    <li><p>Abrí <a href="app-web/Index.html">la app</a>, tocá <b>Conectar mi planilla</b> y pegá la URL que termina en <code>/exec</code>. Queda guardada solo en tu navegador.</p></li>
+  </ol>
+</section>
+
+<section class="bloque">
+  <div class="cierre">
+    <h2 class="h letras">Todo lo / que trae</h2>
+    <a class="grado" href="imprimibles/index.html" data-puntero="Abrir" style="aspect-ratio:1200/760" aria-label="Imprimibles de la sala"><img src="manual/img/imprimir.jpg" alt="" width="820" height="1060" loading="lazy" style="object-position:50% 20%"></a>
+    <div style="display:grid;gap:22px"><p class="cuerpo-s">Manual en video de 2 minutos, imprimibles para la sala y la planilla .xlsx para Google Sheets.</p>
+      <div class="acc"><a class="btn-f" href="manual/manual.html">Manual</a><a class="btn-f" href="imprimibles/index.html">Imprimibles</a><a class="btn-f" href="planilla/Relevamiento%20de%20salas%20informaticas.xlsx">Planilla .xlsx</a></div></div>
+  </div>
+</section>
 
 <footer class="pie" style="margin-top:clamp(80px,12vw,180px)">
   <hr class="raya">
   <div class="fila">
-    <ul><li><a href="app-web/Index.html">Abrir la app</a></li><li><a href="manual/manual.html">Manual</a></li><li><a href="imprimibles/index.html">Imprimibles</a></li><li><a href="estilos/index.html">Otras versiones</a></li></ul>
+    <ul><li><a href="app-web/Index.html">Abrir la app</a></li><li><a href="manual/manual.html">Manual</a></li><li><a href="imprimibles/index.html">Imprimibles</a></li></ul>
     <a class="credito" href="https://github.com/adelvalle2010/relevamiento-salas">Hecho por Prof. Andrés del Valle · código en GitHub</a>
   </div>
   <p class="grande" aria-hidden="true">Relevamiento</p>
   <p class="micro">Las gráficas de esta página usan datos de ejemplo. Google Sheets y Google Drive son marcas de Google LLC.</p>
 </footer>
-<div class="vista" aria-hidden="true"><img alt=""></div>
 <script src="estilos/oryzo.js?v=1"></script>
 <script>
-// Lista índice: una vista previa sigue al mouse sobre cada fila.
+// Historia: el avance de la escena fija elige el capítulo.
 (function(){
-  if(!window.ORYZO||!ORYZO.conMouse||ORYZO.quieto)return;
-  var v=document.querySelector('.vista'),img=v.querySelector('img'),x=0,y=0,cx=0,cy=0,anda=false;
-  document.querySelectorAll('.indice a').forEach(function(a){
-    a.addEventListener('pointerenter',function(){img.src=a.dataset.img;v.classList.add('ver')});
-    a.addEventListener('pointerleave',function(){v.classList.remove('ver')});
-  });
-  document.querySelector('.indice').addEventListener('pointermove',function(e){x=e.clientX+24;y=e.clientY-v.offsetHeight/2;if(!anda){anda=true;requestAnimationFrame(m)}});
-  function m(){cx+=(x-cx)*.16;cy+=(y-cy)*.16;v.style.translate=cx+'px '+cy+'px';if(Math.abs(x-cx)+Math.abs(y-cy)>.5)requestAnimationFrame(m);else anda=false}
+  var h=document.querySelector('.historia'),lis=h.querySelectorAll('.capitulos li'),imgs=h.querySelectorAll('.escena img'),ps=h.querySelectorAll('.textos p'),ult=-1;
+  function poner(i){if(i===ult)return;ult=i;
+    [lis,imgs,ps].forEach(function(g){[].forEach.call(g,function(e,j){e.classList.toggle('ahora',j===i);e.classList.toggle('ya',j<i)})})}
+  h._paso=function(p){poner(Math.min(3,Math.floor(p*4)))};
+  poner(0);
 })();
 </script>
 </body>
