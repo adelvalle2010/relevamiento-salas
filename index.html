@@ -15,18 +15,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* Paleta «Índigo y turquesa»: índigo para marca y datos, turquesa como acento, fondo apenas teñido. */
-:root{--bg:#f6f7fc;--card:#ffffff;--ink:#0f1733;--muted:#58607f;--line:#e2e6f1;--panel:#eef0f9;--blue:#4338ca;--acc:#0f8f86;
-  --band:linear-gradient(135deg,#1e1b4b 0%,#3730a3 52%,#0e7490 100%);--brand:#3730a3;
-  --nav:rgba(246,247,252,.72);--nav-solid:#f6f7fc;--hair:rgba(15,23,51,.12);
-  --shadow:0 1px 2px rgba(15,23,51,.05),0 8px 24px rgba(15,23,51,.07);--shadow-up:0 2px 4px rgba(15,23,51,.06),0 18px 40px rgba(55,48,163,.16);
-  --ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1);--nav-h:52px;
-  --bar:#4f46e5;--ok:#15803d;--warn:#e0a100;--bad:#c0262d;--grid:#e8ebf5;--scrim:rgba(15,23,51,.45)}
-@media (prefers-color-scheme:dark){:root{--bg:#0b0d1a;--card:#12152a;--ink:#eceefe;--muted:#a4a9c9;--line:#252a48;--panel:#181c36;--blue:#a5b4fc;--acc:#2dd4bf;
-  --band:linear-gradient(135deg,#0f0d2e 0%,#272270 52%,#0b4f63 100%);--brand:#4f46e5;
-  --nav:rgba(11,13,26,.7);--nav-solid:#0b0d1a;--hair:rgba(236,238,254,.12);
-  --shadow:0 1px 2px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.3);--shadow-up:0 2px 4px rgba(0,0,0,.35),0 18px 40px rgba(0,0,0,.45);
-  --bar:#7c79f2;--ok:#1f8f4e;--warn:#c98d00;--bad:#d23b3f;--grid:#1c2040;--scrim:rgba(0,0,0,.6)}}
+:root{--bg:#ffffff;--ink:#13213c;--muted:#56627c;--line:#dce3ef;--panel:#f3f6fc;--blue:#1d4ed8;--band:#1d3fa8;
+  --nav:rgba(255,255,255,.72);--nav-solid:#ffffff;--hair:rgba(19,33,60,.12);
+  --shadow:0 1px 2px rgba(19,33,60,.06),0 6px 20px rgba(19,33,60,.08);--shadow-up:0 2px 4px rgba(19,33,60,.06),0 14px 32px rgba(19,33,60,.12);
+  --ease-out:cubic-bezier(.23,1,.32,1);--nav-h:52px;
+  --bar:#1d4ed8;--ok:#15803d;--warn:#e0a100;--bad:#c0262d;--grid:#e6ebf3}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1424;--ink:#e6ecfa;--muted:#a3b2d0;--line:#27334d;--panel:#141e35;--blue:#7aa2ff;--band:#142a72;
+  --nav:rgba(13,20,36,.7);--nav-solid:#0d1424;--hair:rgba(230,236,250,.12);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);--shadow-up:0 2px 4px rgba(0,0,0,.3),0 14px 32px rgba(0,0,0,.35);
+  --bar:#3b6ef5;--ok:#1f8f4e;--warn:#c98d00;--bad:#d23b3f;--grid:#1d2840}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(var(--nav-h) + env(safe-area-inset-top,0px) + 12px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,-apple-system,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
@@ -42,35 +39,24 @@ a,button{touch-action:manipulation}
 .nav.scrolled{border-bottom-color:var(--hair)}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:var(--nav-h)}
 .nav .brand{font-weight:800;font-size:17px;color:var(--ink);text-decoration:none;letter-spacing:-.01em;white-space:nowrap;display:flex;align-items:center;gap:8px}
-.nav .brand i{width:26px;height:26px;border-radius:7px;background:var(--band);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);display:grid;place-items:center;color:#fff;font-style:normal;font-size:14px}
+.nav .brand i{width:26px;height:26px;border-radius:7px;background:var(--band);display:grid;place-items:center;color:#fff;font-style:normal;font-size:14px}
 .nav ul{list-style:none;display:flex;gap:2px;margin:0;padding:0;overflow-x:auto;scrollbar-width:none}
 .nav ul::-webkit-scrollbar{display:none}
 .nav ul a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;color:var(--muted);text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
 .nav ul a.cta{color:var(--blue)}
 @media (max-width:560px){.nav .hide-sm{display:none}}
 
-header.hero{background:var(--band);color:#fff;padding:44px 0 64px;position:relative;overflow:hidden;isolation:isolate}
-header.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 80% at 85% 20%,rgba(45,212,191,.28),transparent 60%),radial-gradient(50% 70% at 10% 100%,rgba(129,140,248,.35),transparent 60%)}
-header.hero::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.12;background-image:linear-gradient(rgba(255,255,255,.5) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.5) 1px,transparent 1px);background-size:32px 32px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);mask-image:linear-gradient(180deg,#000,transparent 85%)}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#99f6e4;margin-bottom:10px}
-.eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:#2dd4bf;box-shadow:0 0 0 4px rgba(45,212,191,.25)}
-.ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.btn{appearance:none;border:0;font:inherit;font-weight:700;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;cursor:pointer;text-decoration:none;transition:transform 160ms var(--ease-out),background-color 200ms ease,box-shadow 200ms ease}
-.btn:active{transform:scale(.97)}
-.btn:focus-visible{outline:2px solid #99f6e4;outline-offset:3px}
-.btn.prim{background:#fff;color:#1e1b4b;box-shadow:0 8px 24px rgba(15,13,46,.35)}
-.btn.sec{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
-.btn .fl{transition:transform 200ms var(--ease-out)}
+header.hero{background:var(--band);color:#fff;padding:40px 0 56px}
 h1{font-size:clamp(28px,5vw,44px);font-weight:800;margin:0 0 8px;line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
 header.hero p{margin:0;max-width:620px;opacity:.9;font-size:18px;text-wrap:pretty}
 main{padding-bottom:48px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:-28px}
-a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;text-decoration:none;color:inherit;box-shadow:var(--shadow);
+a.card{display:block;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:22px;text-decoration:none;color:inherit;box-shadow:var(--shadow);
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
   transition:transform 160ms var(--ease-out),box-shadow 200ms ease,border-color 200ms ease}
 a.card:active{transform:scale(.97)}
 a.card:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
-.card h2{margin:0 0 6px;font-size:20px;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h2{margin:0 0 6px;font-size:20px;color:var(--blue);display:flex;align-items:center;justify-content:space-between;gap:8px}
 .card h2::after{content:"›";font-size:26px;line-height:1;color:var(--muted);transition:transform 200ms var(--ease-out)}
 .card p{margin:0;color:var(--muted)}
 section{margin-top:40px}
@@ -102,9 +88,9 @@ a{color:var(--blue)}
 .demo-tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:3px}
 .filtros{display:inline-flex;background:var(--panel);border-radius:10px;padding:3px;gap:2px;margin-bottom:16px}
 .filtros button{appearance:none;border:0;background:none;font:inherit;font-weight:600;font-size:15px;color:var(--muted);padding:8px 14px;min-height:40px;border-radius:8px;cursor:pointer;transition:background-color 200ms ease,color 200ms ease}
-.filtros button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.filtros button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .graficas{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
-.gpanel{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--card);box-shadow:var(--shadow);position:relative}
+.gpanel{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--bg);position:relative}
 .gpanel h3{margin:0 0 2px;font-size:17px}
 .gpanel .gsub{margin:0 0 14px;color:var(--muted);font-size:14px}
 .barras{position:relative;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;height:180px;align-items:end;
@@ -115,7 +101,7 @@ a{color:var(--blue)}
 .barras.activa button i{opacity:.45}
 .barras.activa button.on i{opacity:1}
 .mlabs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;font-size:12px;color:var(--muted);text-align:center;margin-top:6px}
-.tip{position:absolute;z-index:3;pointer-events:none;background:var(--ink);color:var(--card);border-radius:8px;padding:6px 10px;font-size:13px;line-height:1.3;white-space:nowrap;transform:translate(-50%,calc(-100% - 8px));opacity:0;transition:opacity 120ms ease}
+.tip{position:absolute;z-index:3;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:6px 10px;font-size:13px;line-height:1.3;white-space:nowrap;transform:translate(-50%,calc(-100% - 8px));opacity:0;transition:opacity 120ms ease}
 .tip.ver{opacity:1}
 .tip b{font-size:15px}
 .apilada{display:flex;gap:2px;height:28px;border-radius:6px;overflow:hidden;margin:6px 0 14px}
@@ -134,73 +120,12 @@ details.tabla td.n,details.tabla th.n{text-align:right;font-variant-numeric:tabu
 .gr .barras button i{transform:scaleY(var(--h,0))}
 .gr .apilada span{transform:none}
 
-
-/* Galería: cada captura abre la ventana ampliada */
-.galeria button{appearance:none;border:0;padding:0;background:none;display:block;width:100%;cursor:zoom-in;border-radius:14px;transition:transform 160ms var(--ease-out)}
-.galeria button:active{transform:scale(.97)}
-.galeria button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
-.rev .galeria figure{opacity:0;transform:translateX(24px);transition:opacity 500ms var(--ease-out),transform 500ms var(--ease-out);transition-delay:calc(var(--i,0) * 60ms)}
-.rev.visto .galeria figure{opacity:1;transform:none}
-
-/* Bloque de instalación */
-.instalar{display:grid;gap:16px;align-items:center;grid-template-columns:minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
-@media (min-width:700px){.instalar{grid-template-columns:minmax(0,1fr) auto;padding:28px}}
-.instalar::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--band)}
-.instalar h2{margin:0 0 4px}
-.instalar p{margin:0;color:var(--muted)}
-.btn.ind{background:var(--brand);color:#fff;box-shadow:0 8px 20px rgba(55,48,163,.28)}
-.btn.ind:focus-visible{outline-color:var(--blue)}
-
-/* Ventana modal: centrada en computadora, hoja inferior que se desliza en el celular */
-dialog.modal{border:0;padding:0;border-radius:20px;background:var(--card);color:var(--ink);width:min(640px,calc(100vw - 32px));max-height:min(88dvh,820px);box-shadow:0 24px 64px rgba(0,0,0,.35);overscroll-behavior:contain;
-  opacity:0;transform:scale(.96);transition:opacity 220ms var(--ease-out),transform 220ms var(--ease-out),overlay 220ms allow-discrete,display 220ms allow-discrete}
-dialog.modal[open]{opacity:1;transform:none}
-@starting-style{dialog.modal[open]{opacity:0;transform:scale(.96)}}
-dialog.modal::backdrop{background:var(--scrim);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity 220ms ease,overlay 220ms allow-discrete,display 220ms allow-discrete}
-dialog.modal[open]::backdrop{opacity:1}
-@starting-style{dialog.modal[open]::backdrop{opacity:0}}
-@media (prefers-reduced-transparency:reduce){dialog.modal::backdrop{-webkit-backdrop-filter:none;backdrop-filter:none}}
-.m-hd{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px 12px;background:var(--card)}
-.m-hd h2{margin:0;font-size:20px}
-.m-x{appearance:none;border:0;width:36px;height:36px;border-radius:50%;background:var(--panel);color:var(--ink);font:inherit;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center;flex:none;transition:transform 160ms var(--ease-out)}
-.m-x:active{transform:scale(.92)}
-.m-bd{padding:0 20px 22px}
-.grab{display:none}
-ol.pasos-m{list-style:none;counter-reset:p;margin:0;padding:0;display:grid;gap:12px}
-ol.pasos-m li{counter-increment:p;display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start;background:var(--panel);border-radius:14px;padding:14px}
-ol.pasos-m code{background:var(--card)}
-ol.pasos-m li::before{content:counter(p);width:32px;height:32px;border-radius:10px;background:var(--band);color:#fff;font-weight:800;display:grid;place-items:center}
-dialog[open] ol.pasos-m li{animation:entra 360ms var(--ease-out) backwards;animation-delay:calc(80ms + var(--i,0) * 50ms)}
-.visor{margin:0}
-.visor img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:var(--panel)}
-.visor figcaption{margin-top:10px;color:var(--muted)}
-.visor figcaption b{color:var(--ink);display:block;font-size:17px}
-.visor-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
-.visor-nav .cont{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
-.btn.suave{background:var(--panel);color:var(--ink);min-height:44px;padding:0 16px}
-.btn.suave:disabled{opacity:.4;cursor:default;transform:none}
-#v-img{transition:opacity 160ms ease}
-#v-img.cambia{opacity:0}
-@media (max-width:600px){
-  dialog.modal{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:20px 20px 0 0;max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px));padding-bottom:env(safe-area-inset-bottom,0px);
-    opacity:1;transform:translateY(100%);transition:transform 420ms var(--ease-drawer),overlay 420ms allow-discrete,display 420ms allow-discrete}
-  dialog.modal[open]{transform:none}
-  @starting-style{dialog.modal[open]{opacity:1;transform:translateY(100%)}}
-  dialog.modal.arrastrando{transition:none}
-  .grab{display:block;position:sticky;top:0;z-index:3;height:20px;margin-bottom:-20px;touch-action:none;cursor:grab}
-  .grab::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0}
-  .m-hd{padding-top:24px}
-}
-
 /* Aparición al desplazar: una vez por sección */
 .rev{opacity:0;transform:translateY(16px);transition:opacity 500ms var(--ease-out),transform 500ms var(--ease-out)}
 .rev.visto{opacity:1;transform:none}
 
 /* Hover solo con mouse: en pantallas táctiles el hover queda "pegado" después del toque. */
 @media (hover:hover) and (pointer:fine){
-  .btn.prim:hover{background:#eef2ff}.btn.sec:hover{background:rgba(255,255,255,.2)}.btn:hover .fl{transform:translateX(3px)}
-  .btn.ind:hover{background:#3730a3}.btn.suave:hover:not(:disabled){background:var(--line)}
-  .galeria button:hover img{box-shadow:var(--shadow-up)}
   .nav ul a:hover{background:var(--panel);color:var(--ink)}
   a.card:hover{border-color:var(--blue);box-shadow:var(--shadow-up)}
   a.card:hover h2::after{transform:translateX(3px)}
@@ -222,12 +147,6 @@ header.hero .wrap{animation:entra 420ms var(--ease-out) backwards}
   .card h2::after{transition:none}
   .ilus .pc{animation:none}
   .rev{transform:none;transition:opacity 200ms ease}
-  .rev .galeria figure{transform:none;transition:opacity 200ms ease}
-  .btn,.btn:active,.galeria button:active,.m-x:active{transform:none}
-  dialog.modal,dialog.modal[open]{transform:none!important;transition:opacity 200ms ease,overlay 200ms allow-discrete,display 200ms allow-discrete}
-  @starting-style{dialog.modal[open]{opacity:0;transform:none}}
-  dialog.modal:not([open]){opacity:0}
-  dialog[open] ol.pasos-m li{animation:none}
   .barras button i,.apilada span{transition:none}
 }
 </style>
@@ -242,9 +161,8 @@ header.hero .wrap{animation:entra 420ms var(--ease-out) backwards}
   </ul>
 </div></nav>
 <header class="hero"><div class="wrap hero-in">
-  <div><div class="eyebrow">Para docentes y referentes de sala</div><h1>Relevamiento de salas informáticas</h1>
-  <p>Registrá en pocos toques el estado de cada sala: equipos, teclados y ratones, internet, cables, limpieza, orden y mobiliario. Con pendientes, mantenimiento y reportes por mes, semestre y año.</p>
-  <div class="ctas"><a class="btn prim" href="app-web/Index.html">Abrir la app <span class="fl" aria-hidden="true">→</span></a><button class="btn sec" type="button" data-modal="m-instalar">Cómo instalarla</button></div></div>
+  <div><h1>Relevamiento de salas informáticas</h1>
+  <p>Registrá en pocos toques el estado de cada sala: equipos, teclados y ratones, internet, cables, limpieza, orden y mobiliario. Con pendientes, mantenimiento y reportes por mes, semestre y año.</p></div>
   <svg class="ilus" viewBox="0 0 420 320" role="img" aria-label="Ilustración de una sala con 12 equipos: 10 funcionan bien, uno tiene una falla y uno no enciende"><rect x="4" y="8" width="412" height="304" rx="22" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.18)"/><g class="pc" style="--i:0"><rect x="20" y="30" width="80" height="54" rx="7" fill="#e8efff" stroke="#0f2a7a" stroke-width="3"/><rect x="32" y="44" width="34" height="5" rx="2.5" fill="#b9cbf7"/><rect x="32" y="55" width="50" height="5" rx="2.5" fill="#cfdcfb"/><circle cx="88" cy="73" r="5" fill="#4ade80"/><rect x="54" y="86" width="12" height="8" fill="#0f2a7a"/><rect x="44" y="93" width="32" height="4" rx="2" fill="#0f2a7a"/></g><g class="pc" style="--i:1"><rect x="120" y="30" width="80" height="54" rx="7" fill="#e8efff" stroke="#0f2a7a" stroke-width="3"/><rect x="132" y="44" width="34" height="5" rx="2.5" fill="#b9cbf7"/><rect x="132" y="55" width="50" height="5" rx="2.5" fill="#cfdcfb"/><circle cx="188" cy="73" r="5" fill="#4ade80"/><rect x="154" y="86" width="12" height="8" fill="#0f2a7a"/><rect x="144" y="93" width="32" height="4" rx="2" fill="#0f2a7a"/></g><g class="pc" style="--i:2"><rect x="220" y="30" width="80" height="54" rx="7" fill="#e8efff" stroke="#0f2a7a" stroke-width="3"/><rect x="232" y="44" width="34" height="5" rx="2.5" fill="#b9cbf7"/><rect x="232" y="55" width="50" height="5" rx="2.5" fill="#cfdcfb"/><circle cx="288" cy="73" r="5" fill="#4ade80"/><rect x="254" y="86" width="12" height="8" fill="#0f2a7a"/><rect x="244" y="93" width="32" height="4" rx="2" fill="#0f2a7a"/></g><g class="pc" style="--i:3"><rect x="320" y="30" width="80" height="54" rx="7" fill="#e8efff" stroke="#0f2a7a" stroke-width="3"/><rect x="332" y="44" width="34" height="5" rx="2.5" fill="#b9cbf7"/><rect x="332" y="55" width="50" height="5" rx="2.5" fill="#cfdcfb"/><circle cx="388" cy="73" r="5" fill="#4ade80"/><rect x="354" y="86" width="12" height="8" fill="#0f2a7a"/><rect x="344" y="93" width="32" height="4" rx="2" fill="#0f2a7a"/></g><g class="pc" style="--i:4"><rect x="20" y="122" width="80" height="54" rx="7" fill="#e8efff" stroke="#0f2a7a" stroke-width="3"/><rect x="32" y="136" width="34" height="5" rx="2.5" fill="#b9cbf7"/><rect x="32" y="147" width="50" height="5" rx="2.5" fill="#cfdcfb"/><circle cx="88" cy="165" r="5" fill="#4ade80"/><rect x="54" y="178" width="12" height="8" fill="#0f2a7a"/><rect x="44" y="185" width="32" height="4" rx="2" fill="#0f2a7a"/></g><g class="pc" style="--i:5"><rect x="120" y="122" width="80" height="54" rx="7" fill="#e8efff" stroke="#0f2a7a" stroke-width="3"/><rect x="132" y="136" width="34" height="5" rx="2.5" fill="#b9cbf7"/><rect x="132" y="147" width="50" height="5" rx="2.5" fill="#cfdcfb"/><circle cx="188" cy="165" r="5" fill="#fbbf24"/><rect x="154" y="178" width="12" height="8" fill="#0f2a7a"/><rect x="144" y="185" width="32" height="4" rx="2" fill="#0f2a7a"/></g><g class="pc" style="--i:6"><rect x="220" y="122" width="80" height="54" rx="7" fill="#e8efff" stroke="#0f2a7a" stroke-width="3"/><rect x="232" y="136" width="34" height="5" rx="2.5" fill="#b9cbf7"/><rect x="232" y="147" width="50" height="5" rx="2.5" fill="#cfdcfb"/><circle cx="288" cy="165" r="5" fill="#4ade80"/><rect x="254" y="178" width="12" height="8" fill="#0f2a7a"/><rect x="244" y="185" width="32" height="4" rx="2" fill="#0f2a7a"/></g><g class="pc" style="--i:7"><rect x="320" y="122" width="80" height="54" rx="7" fill="#e8efff" stroke="#0f2a7a" stroke-width="3"/><rect x="332" y="136" width="34" height="5" rx="2.5" fill="#b9cbf7"/><rect x="332" y="147" width="50" height="5" rx="2.5" fill="#cfdcfb"/><circle cx="388" cy="165" r="5" fill="#4ade80"/><rect x="354" y="178" width="12" height="8" fill="#0f2a7a"/><rect x="344" y="185" width="32" height="4" rx="2" fill="#0f2a7a"/></g><g class="pc" style="--i:8"><rect x="20" y="214" width="80" height="54" rx="7" fill="#e8efff" stroke="#0f2a7a" stroke-width="3"/><rect x="32" y="228" width="34" height="5" rx="2.5" fill="#b9cbf7"/><rect x="32" y="239" width="50" height="5" rx="2.5" fill="#cfdcfb"/><circle cx="88" cy="257" r="5" fill="#4ade80"/><rect x="54" y="270" width="12" height="8" fill="#0f2a7a"/><rect x="44" y="277" width="32" height="4" rx="2" fill="#0f2a7a"/></g><g class="pc" style="--i:9"><rect x="120" y="214" width="80" height="54" rx="7" fill="#e8efff" stroke="#0f2a7a" stroke-width="3"/><rect x="132" y="228" width="34" height="5" rx="2.5" fill="#b9cbf7"/><rect x="132" y="239" width="50" height="5" rx="2.5" fill="#cfdcfb"/><circle cx="188" cy="257" r="5" fill="#4ade80"/><rect x="154" y="270" width="12" height="8" fill="#0f2a7a"/><rect x="144" y="277" width="32" height="4" rx="2" fill="#0f2a7a"/></g><g class="pc" style="--i:10"><rect x="220" y="214" width="80" height="54" rx="7" fill="#3a4f8f" stroke="#0f2a7a" stroke-width="3"/><circle cx="288" cy="257" r="5" fill="#f87171"/><rect x="254" y="270" width="12" height="8" fill="#0f2a7a"/><rect x="244" y="277" width="32" height="4" rx="2" fill="#0f2a7a"/></g><g class="pc" style="--i:11"><rect x="320" y="214" width="80" height="54" rx="7" fill="#e8efff" stroke="#0f2a7a" stroke-width="3"/><rect x="332" y="228" width="34" height="5" rx="2.5" fill="#b9cbf7"/><rect x="332" y="239" width="50" height="5" rx="2.5" fill="#cfdcfb"/><circle cx="388" cy="257" r="5" fill="#4ade80"/><rect x="354" y="270" width="12" height="8" fill="#0f2a7a"/><rect x="344" y="277" width="32" height="4" rx="2" fill="#0f2a7a"/></g></svg>
 </div></header>
 <main><div class="wrap">
@@ -257,7 +175,7 @@ header.hero .wrap{animation:entra 420ms var(--ease-out) backwards}
   <section class="rev" id="ver">
     <h2>Así se ve</h2>
     <p class="sec-sub">Deslizá para ver las pantallas principales.</p>
-    <div class="galeria" tabindex="0" aria-label="Capturas de la app"><figure style="--i:0"><button type="button" data-ver="0" aria-label="Ampliar captura"><img src="manual/img/relevar.jpg" alt="Captura: Relevar una sala" loading="lazy" decoding="async" width="1280" height="800"></button><figcaption><b>Relevar una sala</b>Fecha, docente y estado general en una pantalla.</figcaption></figure><figure style="--i:1"><button type="button" data-ver="1" aria-label="Ampliar captura"><img src="manual/img/equipos.jpg" alt="Captura: Equipo por equipo" loading="lazy" decoding="async" width="1280" height="800"></button><figcaption><b>Equipo por equipo</b>Tocás cada PC y marcás monitor, teclado, ratón y cables.</figcaption></figure><figure style="--i:2"><button type="button" data-ver="2" aria-label="Ampliar captura"><img src="manual/img/movil.jpg" alt="Captura: Desde el celular" loading="lazy" decoding="async" width="1280" height="800"></button><figcaption><b>Desde el celular</b>Escaneás el QR de la puerta y se abre la sala.</figcaption></figure><figure style="--i:3"><button type="button" data-ver="3" aria-label="Ampliar captura"><img src="manual/img/rep.jpg" alt="Captura: Reportes" loading="lazy" decoding="async" width="1280" height="800"></button><figcaption><b>Reportes</b>Mes, semestre o año, con puntaje y problemas frecuentes.</figcaption></figure><figure style="--i:4"><button type="button" data-ver="4" aria-label="Ampliar captura"><img src="manual/img/pend.jpg" alt="Captura: Pendientes" loading="lazy" decoding="async" width="1280" height="800"></button><figcaption><b>Pendientes</b>Lo que falta arreglar, con prioridad.</figcaption></figure><figure style="--i:5"><button type="button" data-ver="5" aria-label="Ampliar captura"><img src="manual/img/imprimir.jpg" alt="Captura: Imprimibles" loading="lazy" decoding="async" width="1280" height="800"></button><figcaption><b>Imprimibles</b>Horarios, numeración y reglamento de la sala.</figcaption></figure></div>
+    <div class="galeria" tabindex="0" aria-label="Capturas de la app"><figure><img src="manual/img/relevar.jpg" alt="Captura: Relevar una sala" loading="lazy" decoding="async" width="1280" height="800"><figcaption><b>Relevar una sala</b>Fecha, docente y estado general en una pantalla.</figcaption></figure><figure><img src="manual/img/equipos.jpg" alt="Captura: Equipo por equipo" loading="lazy" decoding="async" width="1280" height="800"><figcaption><b>Equipo por equipo</b>Tocás cada PC y marcás monitor, teclado, ratón y cables.</figcaption></figure><figure><img src="manual/img/movil.jpg" alt="Captura: Desde el celular" loading="lazy" decoding="async" width="1280" height="800"><figcaption><b>Desde el celular</b>Escaneás el QR de la puerta y se abre la sala.</figcaption></figure><figure><img src="manual/img/rep.jpg" alt="Captura: Reportes" loading="lazy" decoding="async" width="1280" height="800"><figcaption><b>Reportes</b>Mes, semestre o año, con puntaje y problemas frecuentes.</figcaption></figure><figure><img src="manual/img/pend.jpg" alt="Captura: Pendientes" loading="lazy" decoding="async" width="1280" height="800"><figcaption><b>Pendientes</b>Lo que falta arreglar, con prioridad.</figcaption></figure><figure><img src="manual/img/imprimir.jpg" alt="Captura: Imprimibles" loading="lazy" decoding="async" width="1280" height="800"><figcaption><b>Imprimibles</b>Horarios, numeración y reglamento de la sala.</figcaption></figure></div>
   </section>
   <section class="rev gsec" id="reportes">
     <h2>Reportes de un vistazo <span class="demo-tag">Datos de ejemplo</span></h2>
@@ -286,26 +204,15 @@ header.hero .wrap{animation:entra 420ms var(--ease-out) backwards}
     </div>
   </section>
   <section id="instalar" class="rev">
-    <div class="instalar">
-      <div><h2>Usarla con tu propia planilla</h2><p>Cuatro pasos, unos 10 minutos. Tus datos quedan en tu Google Drive.</p></div>
-      <button class="btn ind" type="button" data-modal="m-instalar">Ver los pasos <span class="fl" aria-hidden="true">→</span></button>
-    </div>
+    <h2>Usarla con tu propia planilla</h2>
+    <ul class="pasos">
+      <li>Subí la planilla a Google Drive y abrila como Hoja de cálculo de Google.</li>
+      <li>En la planilla, andá a <b>Extensiones &gt; Apps Script</b> y pegá <code>Codigo.gs</code> e <code>Index.html</code> de la carpeta <a href="https://github.com/adelvalle2010/relevamiento-salas/tree/main/app-web">app-web</a>.</li>
+      <li>Implementala como app web con acceso <b>Cualquier usuario</b>. Los pasos completos están en <a href="https://github.com/adelvalle2010/relevamiento-salas/blob/main/app-web/INSTALAR.md">INSTALAR.md</a>.</li>
+      <li>Abrí <a href="app-web/Index.html">la app</a>, tocá <b>Conectar mi planilla</b> y pegá la URL que termina en <code>/exec</code>. Queda guardada solo en tu navegador.</li>
+    </ul>
   </section>
 </div></main>
-<dialog class="modal" id="m-instalar" aria-labelledby="m-instalar-t">
-  <div class="m-hd"><h2 id="m-instalar-t">Usarla con tu propia planilla</h2><button class="m-x" type="button" data-cerrar aria-label="Cerrar">×</button></div>
-  <div class="m-bd"><ol class="pasos-m">
-    <li style="--i:0"><div>Subí <a href="planilla/Relevamiento%20de%20salas%20informaticas.xlsx">la planilla</a> a Google Drive y abrila como Hoja de cálculo de Google.</div></li>
-    <li style="--i:1"><div>En la planilla, andá a <b>Extensiones &gt; Apps Script</b> y pegá <code>Codigo.gs</code> e <code>Index.html</code> de la carpeta <a href="https://github.com/adelvalle2010/relevamiento-salas/tree/main/app-web">app-web</a>.</div></li>
-    <li style="--i:2"><div>Implementala como app web con acceso <b>Cualquier usuario</b>. Los pasos completos están en <a href="https://github.com/adelvalle2010/relevamiento-salas/blob/main/app-web/INSTALAR.md">INSTALAR.md</a>.</div></li>
-    <li style="--i:3"><div>Abrí <a href="app-web/Index.html">la app</a>, tocá <b>Conectar mi planilla</b> y pegá la URL que termina en <code>/exec</code>. Queda guardada solo en tu navegador.</div></li>
-  </ol></div>
-</dialog>
-<dialog class="modal" id="m-visor" aria-labelledby="v-tit">
-  <div class="m-hd"><h2 id="v-tit">Captura</h2><button class="m-x" type="button" data-cerrar aria-label="Cerrar">×</button></div>
-  <div class="m-bd"><figure class="visor"><img id="v-img" alt=""><figcaption id="v-cap"></figcaption></figure>
-    <div class="visor-nav"><button class="btn suave" type="button" id="v-ant">← Anterior</button><span class="cont" id="v-cont"></span><button class="btn suave" type="button" id="v-sig">Siguiente →</button></div></div>
-</dialog>
 <footer><div class="wrap">Código en <a href="https://github.com/adelvalle2010/relevamiento-salas">GitHub</a>.</div></footer>
 <script>
 // La línea fina bajo la barra aparece recién cuando el contenido pasa por debajo (como en iOS).
@@ -333,16 +240,12 @@ header.hero .wrap{animation:entra 420ms var(--ease-out) backwards}
     [].forEach.call(bar.children,function(b,i){b.querySelector('i').style.setProperty('--h',d.m[i]/100);b.setAttribute('aria-label',ML[i]+': puntaje '+d.m[i]+', '+estado(d.m[i]))});
     document.getElementById('t-meses').innerHTML='<tr><th>Mes</th><th class="n">Puntaje</th></tr>'+d.m.map(function(v,i){return '<tr><td>'+ML[i]+'</td><td class="n">'+v+'</td></tr>'}).join('');
     var tot=d.eq[0]+d.eq[1]+d.eq[2];
-    var en=document.getElementById('eq-num');en.innerHTML='<span>'+(sec.classList.contains('gr')?d.eq[0]:0)+'</span> <small>de '+tot+' funcionan</small>';en.dataset.to=d.eq[0];if(sec.classList.contains('gr'))contar();
+    document.getElementById('eq-num').innerHTML=d.eq[0]+' <small>de '+tot+' funcionan</small>';
     document.getElementById('eq-sub').textContent=cur==='todas'?'Las dos salas juntas.':(cur==='s1'?'Sala 1.':'Sala 2.');
     document.getElementById('apilada').innerHTML=EST.map(function(e,i){return '<span style="flex:'+d.eq[i]+' 1 0;background:var(--'+e[0]+')"></span>'}).join('');
     document.getElementById('ley').innerHTML=EST.map(function(e,i){return '<li><span class="sw" style="background:var(--'+e[0]+')">'+e[2]+'</span><span>'+e[1]+'</span><span class="n">'+d.eq[i]+'</span></li>'}).join('');
     if(fijo>=0)mostrar(fijo);
   }
-  // Cifra que cuenta hasta su valor (una vez al aparecer y al cambiar de sala).
-  function contar(){var en=document.getElementById('eq-num'),sp=en.firstChild,to=+en.dataset.to,from=+sp.textContent||0,t0=performance.now();
-    if(matchMedia('(prefers-reduced-motion:reduce)').matches){sp.textContent=to;return;}
-    (function f(t){var k=Math.min(1,(t-t0)/600),e=1-Math.pow(1-k,3);sp.textContent=Math.round(from+(to-from)*e);if(k<1)requestAnimationFrame(f);})(t0);}
   function mostrar(i){
     var b=bar.children[i],v=D[cur].m[i],pr=b.closest('.gpanel').getBoundingClientRect(),r=b.querySelector('i').getBoundingClientRect(),bw=b.getBoundingClientRect();
     tip.innerHTML='<b>'+v+'</b> · '+estado(v)+'<br>'+ML[i];
@@ -363,44 +266,9 @@ header.hero .wrap{animation:entra 420ms var(--ease-out) backwards}
   pintar();
   // Aparición al desplazar (una vez). Las barras crecen cuando la sección entra en pantalla.
   var revs=document.querySelectorAll('.rev');
-  if(!('IntersectionObserver' in window)){revs.forEach(function(r){r.classList.add('visto')});sec.classList.add('gr');pintar();return;}
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;e.target.classList.add('visto');if(e.target===sec)setTimeout(function(){sec.classList.add('gr');contar();},150);io.unobserve(e.target);});},{rootMargin:'0px 0px -12% 0px'});
+  if(!('IntersectionObserver' in window)){revs.forEach(function(r){r.classList.add('visto')});sec.classList.add('gr');return;}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;e.target.classList.add('visto');if(e.target===sec)setTimeout(function(){sec.classList.add('gr')},150);io.unobserve(e.target);});},{rootMargin:'0px 0px -12% 0px'});
   revs.forEach(function(r){io.observe(r)});
-})();
-</script>
-<script>
-// Ventanas modales: abrir, cerrar (botón, fondo, Esc) y deslizar hacia abajo en el celular.
-(function(){
-  var movil=matchMedia('(max-width:600px)'),reduce=matchMedia('(prefers-reduced-motion:reduce)');
-  document.querySelectorAll('[data-modal]').forEach(function(b){b.addEventListener('click',function(){document.getElementById(b.dataset.modal).showModal();});});
-  document.querySelectorAll('dialog.modal').forEach(function(d){
-    var g=document.createElement('div');g.className='grab';g.setAttribute('aria-hidden','true');d.prepend(g);
-    d.addEventListener('click',function(e){if(e.target===d||e.target.closest('[data-cerrar]'))d.close();});
-    var y0=0,x0=0,t0=0,dy=0,arr=false,cand=false;
-    function soltar(){var v=dy/Math.max(1,performance.now()-t0);d.classList.remove('arrastrando');
-      if(dy>d.offsetHeight*.3||(dy>24&&v>.11)){d.style.transform='translateY(100%)';setTimeout(function(){d.close();d.style.transform='';},reduce.matches?0:260);}
-      else d.style.transform='';arr=cand=false;dy=0;}
-    d.addEventListener('touchstart',function(e){if(!movil.matches||e.touches.length>1)return;cand=e.target===g||d.scrollTop<=0;y0=e.touches[0].clientY;x0=e.touches[0].clientX;t0=performance.now();dy=0;},{passive:true});
-    d.addEventListener('touchmove',function(e){if(!cand||e.touches.length>1)return;var t=e.touches[0],m=t.clientY-y0,mx=t.clientX-x0;
-      if(!arr){if(m>6&&m>Math.abs(mx)){arr=true;d.classList.add('arrastrando');y0+=6;t0=performance.now();}else if(Math.abs(m)>6||Math.abs(mx)>6){cand=false;return;}else return;}
-      e.preventDefault();dy=t.clientY-y0;d.style.transform='translateY('+(dy>0?dy:dy/5)+'px)';},{passive:false});
-    d.addEventListener('touchend',function(){if(arr)soltar();cand=false;});
-    d.addEventListener('touchcancel',function(){if(arr)soltar();cand=false;});
-    d.addEventListener('close',function(){d.style.transform='';d.classList.remove('arrastrando');});
-  });
-  // Visor de capturas
-  var figs=[].slice.call(document.querySelectorAll('.galeria figure')),vi=0,dv=document.getElementById('m-visor'),img=document.getElementById('v-img');
-  function ver(i,anim){vi=(i+figs.length)%figs.length;var f=figs[vi],src=f.querySelector('img'),cap=f.querySelector('figcaption');
-    function poner(){img.src=src.getAttribute('src');img.alt=src.alt;document.getElementById('v-tit').textContent=cap.querySelector('b').textContent;
-      document.getElementById('v-cap').textContent=cap.textContent.replace(cap.querySelector('b').textContent,'');
-      document.getElementById('v-cont').textContent=(vi+1)+' de '+figs.length;img.classList.remove('cambia');}
-    if(anim&&!reduce.matches){img.classList.add('cambia');setTimeout(poner,140);}else poner();}
-  figs.forEach(function(f,i){f.querySelector('button').addEventListener('click',function(){ver(i);dv.showModal();});});
-  document.getElementById('v-ant').onclick=function(){ver(vi-1,true);};
-  document.getElementById('v-sig').onclick=function(){ver(vi+1,true);};
-  dv.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')ver(vi-1,true);if(e.key==='ArrowRight')ver(vi+1,true);});
-  var sx=0;img.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;},{passive:true});
-  img.addEventListener('touchend',function(e){var d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50)ver(vi+(d<0?1:-1),true);});
 })();
 </script>
 </body>
