@@ -801,7 +801,8 @@ function fotosHTML(equipo) {
   const l = F.fotos.map((f, i) => ({ ...f, i })).filter(f => equipo == null || String(f.equipo) === String(equipo));
   return l.map(f => `<figure class="foto"><img src="${f.data}" alt="Foto ${f.equipo ? 'del equipo ' + f.equipo : 'de la sala'}"><figcaption>${f.equipo ? 'Eq. ' + f.equipo : 'Sala'}</figcaption><button type="button" data-borrar-foto="${f.i}" aria-label="Quitar foto">${ico('cerrar')}</button></figure>`).join('');
 }
-const botonFoto = (equipo, txt) => `<label class="btn ghost sm fotobtn">${ico('camara')} ${txt}<input type="file" accept="image/*" capture="environment" multiple data-foto="${equipo}" hidden></label>`;
+// accept se arma sin escribir barra y asterisco juntos: Apps Script lo toma como inicio de un comentario y corta el código.
+const botonFoto = (equipo, txt) => `<label class="btn ghost sm fotobtn">${ico('camara')} ${txt}<input type="file" accept="${'image' + String.fromCharCode(47, 42)}" capture="environment" multiple data-foto="${equipo}" hidden></label>`;
 
 /* ---------- DICTADO POR VOZ ---------- */
 // Usa el reconocimiento de voz del navegador (Chrome en Android o computadora, Safari en iPhone).
