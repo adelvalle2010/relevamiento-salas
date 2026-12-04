@@ -13,6 +13,7 @@ https://adelvalle2010.github.io/relevamiento-salas/ : vista previa de la app con
 - Desde el celular: el QR de cada sala lleva escuela, sala y docente, y abre una vista solo para relevar esa sala. Se puede dictar por voz (“equipo 5 no enciende”, “limpieza regular”) y sacar fotos de la sala o de cada equipo. Las fotos van a la carpeta de Drive «Relevamiento de salas - Fotos» y quedan enlazadas en la hoja **Fotos**. La primera vez hay que autorizar el acceso a Drive (en Apps Script, ejecutar la función `autorizarFotos`).
 - El QR generado desde la app de Apps Script abre la página pública (`PAGINA_PUBLICA` en `Index.html`), donde funcionan el micrófono y la cámara, y la conecta sola con la planilla. Si la dejás vacía, el QR abre la app de Apps Script.
 - Pestaña **Fotos**: muestra las fotos guardadas en Drive (miniaturas traídas desde tu Drive) con enlace a cada archivo y a la carpeta.
+- Pestaña **Ocupación**: muestra qué grupo usa cada sala en la semana y resalta los huecos libres para trabajar. Arriba, el estado de cada sala en este momento («Libre ahora hasta las 10:30» u «Ocupada por 3.º B»). Tocá un hueco libre para anotar una clase. Se guarda en la hoja **Horarios** (se crea sola). Botón **Importar Excel**: lee .xlsx, .xls, .ods o .csv en forma de lista (una fila por clase: Día, Inicio, Fin, Grupo, Docente, Sala…) o de grilla (días en columnas y franjas en filas); reconoce las columnas solo y deja corregirlas antes de importar.
 - Pestaña **Aplicaciones**: registra los programas instalados en cada sala (versión, categoría, en qué equipos, observación). Se guarda en la hoja **Aplicaciones** (se crea sola). Se puede imprimir o exportar a Excel.
 - **Reportes** por semana, mes, semestre o año, con botón *Imprimir* (formato A4 claro, sirve para guardar como PDF). **Pendientes** se exporta a Excel (CSV) o PDF.
 - En **Salas** cada sala tiene enlaces al material para imprimir (horarios, numeración de equipos y reglamento, en `imprimibles/`) con sus datos ya cargados.
@@ -38,4 +39,4 @@ Subí `manual/manual-relevamiento.mp4` y `manual/manual-relevamiento.mp3` a Goog
 2. Seguí `app-web/INSTALAR.md`.
 
 ## Versión y derechos
-Versión 3.0.0. Autor: Prof. Andrés del Valle. © 2026. Todos los derechos reservados: prohibida su copia, reproducción, modificación o distribución, total o parcial, sin autorización escrita del autor. Ver `LICENSE`.
+Versión 3.1.0. Autor: Prof. Andrés del Valle. © 2026. Todos los derechos reservados: prohibida su copia, reproducción, modificación o distribución, total o parcial, sin autorización escrita del autor. Ver `LICENSE`.
