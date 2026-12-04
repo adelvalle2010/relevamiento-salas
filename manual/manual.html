@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Manual de relevamiento de salas</title>
-<meta name="description" content="Manual de usuario de la app Relevamiento de Salas, versión 3.0.0.">
+<meta name="description" content="Manual de usuario de la app Relevamiento de Salas, versión 3.1.0.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
@@ -61,6 +61,7 @@ td.n2{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;colo
 details{border-top:1px solid var(--line);padding:14px 0}
 summary{cursor:pointer;color:var(--ink);font-weight:500}
 details p{margin:8px 0 0}
+.txt{margin-top:22px;border-top:0;padding:0}.txt p{color:var(--muted);font-size:15px;max-width:80ch}
 footer{border-top:1px solid var(--line);background:var(--deep);padding:28px 0 calc(28px + env(safe-area-inset-bottom,0px));font-size:14px;color:var(--muted)}
 footer .in{display:grid;grid-template-columns:1fr 1.3fr;gap:16px}
 @media(max-width:700px){footer .in{grid-template-columns:1fr}table{font-size:14px}th,td{padding:6px 4px}}
@@ -72,34 +73,37 @@ footer p{margin:0 0 4px}
 <header>
   <div class="in">
     <p class="eyebrow">Salas de informática · manual de usuario</p>
-    <h1>Manual de relevamiento de salas <span class="ver">versión 3.0.0</span></h1>
-    <p class="lead">Cómo usar la app para relevar las salas equipo por equipo, desde la computadora o el celular, anotar los arreglos, seguir los pendientes, registrar las aplicaciones, ver las fotos y sacar reportes imprimibles.</p>
+    <h1>Manual de relevamiento de salas <span class="ver">versión 3.1.0</span></h1>
+    <p class="lead">Cómo usar la app para relevar las salas equipo por equipo, desde la computadora o el celular, anotar los arreglos, seguir los pendientes, ver qué grupo ocupa cada sala y cuándo queda libre, registrar las aplicaciones, ver las fotos, sacar reportes e imprimir el material de cada sala.</p>
     <div class="hero">
       <video id="vid" controls preload="metadata" poster="img/poster.jpg" playsinline>
         <source src="manual-relevamiento.mp4" type="video/mp4">
-        <track id="trk" kind="subtitles" srclang="es" label="Español" default>
       </video>
       <aside class="side">
         <h2>Video y audio</h2>
-        <p>Recorrido narrado de 2 minutos por lo básico: cargar salas, relevar, mantenimiento, pendientes y reportes.</p>
+        <p>Recorrido narrado de 3 minutos y 20 segundos, con subtítulos, por todas las funciones de la versión 3.1.0. Tocá un capítulo para ir directo.</p>
         <audio controls preload="none" src="manual-relevamiento.mp3"></audio>
+        <p style="margin:8px 0 0;font-size:14px">Descargar: <a href="manual-relevamiento.mp4" download>video</a> · <a href="manual-relevamiento.mp3" download>audio</a> · <a href="manual-relevamiento.vtt" download>subtítulos</a></p>
         <ol id="chap">
-          <li><button data-t="1">Presentación</button></li>
-          <li><button data-t="14.7">Cargar las salas</button></li>
-          <li><button data-t="25.8">Elegir sala y responsable</button></li>
-          <li><button data-t="37.6">Equipos</button></li>
-          <li><button data-t="46.9">Estado de la sala</button></li>
-          <li><button data-t="63.9">Puntaje y pendientes</button></li>
-          <li><button data-t="78.2">Guardar</button></li>
-          <li><button data-t="86.3">Mantenimiento</button></li>
-          <li><button data-t="102">Pendientes</button></li>
-          <li><button data-t="110">Reportes</button></li>
+          <li><button data-t="0.5">Cómo funciona</button></li>
+          <li><button data-t="18">Conectá tu planilla</button></li>
+          <li><button data-t="33.1">Cargá tus salas</button></li>
+          <li><button data-t="44.2">Elegí la sala</button></li>
+          <li><button data-t="53.4">Revisá cada equipo</button></li>
+          <li><button data-t="71">Puntaje y guardar</button></li>
+          <li><button data-t="88.9">QR de la sala</button></li>
+          <li><button data-t="101.7">Dictado y fotos</button></li>
+          <li><button data-t="116.5">Arreglos y pendientes</button></li>
+          <li><button data-t="130.5">Ocupación de las salas</button></li>
+          <li><button data-t="151.1">Reportes</button></li>
+          <li><button data-t="166.8">Aplicaciones e imprimibles</button></li>
+          <li><button data-t="182.3">Cuatro estilos</button></li>
         </ol>
-        <p class="nota">El video muestra el diseño anterior. Los pasos de abajo están al día con la versión 3.0.0.</p>
       </aside>
     </div>
+    <details class="txt"><summary>Leer lo que dice el video</summary><p><b>Cómo funciona.</b> Bienvenido a Relevamiento de salas, versión 3.1. En unos minutos vas a ver cómo relevar una sala equipo por equipo, usar el QR, el dictado y las fotos, anotar los arreglos, ver la ocupación de las salas, sacar reportes e imprimir el material de cada sala.</p><p><b>Conectá tu planilla.</b> Primero, conectá la app con tu planilla de Google. Tocá Conectar mi planilla y pegá la dirección de tu app de Apps Script, la que termina en /exec. Queda guardada solo en ese navegador. Sin conectar, ves una vista previa con datos de ejemplo.</p><p><b>Cargá tus salas.</b> En Salas cargás cada sala una sola vez: la escuela, el nombre, cuántos equipos tiene, cómo están numerados y el docente a cargo. Con eso se llenan las listas de toda la app.</p><p><b>Elegí la sala.</b> Para relevar, entrá en Relevar y elegí la escuela y la sala. La fecha y la hora se completan solas, y la app recuerda tu nombre como responsable.</p><p><b>Revisá cada equipo.</b> Tocá el número de un equipo y se abre su ficha. Marcá si enciende y cómo están el monitor, el teclado con sus teclas, el ratón, internet y los cables. Todo bien marca todo de una vez, y con el botón de abajo pasás al equipo siguiente. Los que tienen fallas quedan en amarillo o en rojo.</p><p><b>Puntaje y guardar.</b> Los totales de la sala se calculan solos a partir de los equipos. Vos completás internet, limpieza, orden y mobiliario. Abajo está el puntaje de cero a cien: verde es bueno, amarillo regular y rojo crítico. Revisá los pendientes sugeridos y tocá Guardar relevamiento.</p><p><b>QR de la sala.</b> Cada sala tiene su código QR. Escribí el docente, imprimilo y pegalo en la puerta. Al escanearlo con el celular se abre el relevamiento de esa sala, con el docente, la fecha y la hora ya cargados.</p><p><b>Dictado y fotos.</b> En vez de escribir, tocá Dictar y decí, por ejemplo: equipo cinco no enciende, o limpieza regular. La app lo marca sola. Con Sacar foto, la foto se guarda en tu Google Drive y la ves después en la pestaña Fotos.</p><p><b>Arreglos y pendientes.</b> Cuando se repone, se repara o se mejora algo, anotalo en Mantenimiento, con el costo si lo hubo. Si resuelve un pendiente, elegilo y queda cerrado. En Pendientes seguís las tareas y las bajás a Excel o PDF.</p><p><b>Ocupación de las salas.</b> Lo nuevo es Ocupación. Arriba ves qué grupo está en cada sala ahora mismo. Abajo, la semana completa, con las clases y los huecos libres. Tocá un hueco libre para anotar una clase, o importá los horarios desde un Excel: la app reconoce las columnas y te avisa si dos clases se superponen. En el celular se ve día por día.</p><p><b>Reportes.</b> En Reportes elegís semana, mes, semestre o año: puntaje promedio, días sin internet, arreglos, gastos y los equipos con más fallas. Tocá un mes en la gráfica para abrirlo. Imprimir reporte arma un informe en hoja A4.</p><p><b>Aplicaciones e imprimibles.</b> En Aplicaciones registrás los programas de cada sala. Y desde Salas imprimís los horarios, la numeración de los equipos y el reglamento, con los datos de la sala ya cargados. En los horarios podés arrastrar los bloques y elegir la paleta de colores.</p><p><b>Cuatro estilos.</b> Arriba a la derecha elegís el estilo de la app: Original, Plano, Taller o Señal. Cambian los colores y la letra, no tus datos.</p><p><b>¡Listo!.</b> Un consejo: relevá cada sala al empezar o al terminar el turno, y guardá la app en la pantalla de inicio del celular. ¡Listo, ya podés empezar!</p></details>
     <nav class="toc" aria-label="Contenido">
-      <a href="#pasos">Paso a paso</a><a href="#celular">Celular, voz y fotos</a><a href="#seguimiento">Seguimiento y reportes</a><a href="#extras">Aplicaciones, fotos e imprimibles</a><a href="#puntaje">Puntaje</a><a href="#instalar">Instalar</a><a href="#faq">Preguntas</a>
+      <a href="#pasos">Paso a paso</a><a href="#celular">Celular, voz y fotos</a><a href="#seguimiento">Seguimiento y reportes</a><a href="#ocupacion">Ocupación</a><a href="#extras">Aplicaciones, fotos e imprimibles</a><a href="#estilos">Estilos</a><a href="#puntaje">Puntaje</a><a href="#instalar">Instalar</a><a href="#faq">Preguntas</a>
     </nav>
   </div>
 </header>
@@ -109,50 +113,71 @@ footer p{margin:0 0 4px}
   <h2 class="sec">Paso a paso</h2>
   <p class="sub">Lo que hacés cada vez que relevás una sala.</p>
 
-  <div class="step"><div class="n">1</div><div><h3>Cargá tus salas</h3><p>En <b>Salas</b> escribí la escuela, el nombre de la sala, cuántos equipos tiene, cómo están numerados y el docente a cargo. Tocá <b>Guardar sala</b>. Si ya existe, se actualizan sus datos.</p><p>En cada sala tenés el botón <b>QR</b> y los enlaces <b>Para imprimir</b> (horarios, numeración y reglamento).</p><div class="tip">Se hace una sola vez. Con esto se llenan las listas de todas las pantallas.</div></div><img src="img/salas.jpg" alt="Pestaña Salas con la lista de salas, botones QR y material para imprimir" loading="lazy"></div>
+  <div class="step"><div class="n">1</div><div><h3>Conectá tu planilla</h3><p>Arriba tocá <b>Conectar mi planilla</b> y pegá la URL de tu app de Apps Script (la que termina en <b>/exec</b>). Si configuraste una clave, escribila también. Queda guardada solo en ese navegador.</p><p>Sin conectar ves una <b>vista previa</b> con datos de ejemplo: sirve para probar, pero no guarda nada.</p><div class="tip">¿De dónde sale la URL? En la planilla: <b>Extensiones &gt; Apps Script &gt; Implementar &gt; Administrar implementaciones</b>. El acceso tiene que decir <b>Cualquier usuario</b>.</div></div><img src="img/conectar.jpg" alt="Ventana Conectar con tu planilla con la URL de la app web" loading="lazy"></div>
 
-  <div class="step"><div class="n">2</div><div><h3>Elegí la sala</h3><p>En <b>Relevar</b> elegí la escuela y la sala. La fecha y la hora se completan solas. Escribí tu nombre en <b>Responsable</b>: la app lo recuerda.</p></div><img src="img/relevar.jpg" alt="Pantalla Relevar con escuela, sala, fecha, hora, responsable y botón Dictar" loading="lazy"></div>
+  <div class="step"><div class="n">2</div><div><h3>Cargá tus salas</h3><p>En <b>Salas</b> escribí la escuela, el nombre de la sala, cuántos equipos tiene, cómo están numerados y el docente a cargo. Tocá <b>Guardar sala</b>. Si ya existe, se actualizan sus datos.</p><p>En cada sala tenés el botón <b>QR</b> y los enlaces <b>Para imprimir</b> (horarios, numeración y reglamento).</p><div class="tip">Se hace una sola vez. Con esto se llenan las listas de todas las pantallas.</div></div><img src="img/salas.jpg" alt="Pestaña Salas con la lista de salas, botones QR y material para imprimir" loading="lazy"></div>
 
-  <div class="step"><div class="n">3</div><div><h3>Revisá cada equipo</h3><p>En <b>Equipos de la sala</b> tocá un número y se abre su ficha. Marcá si <b>enciende</b>, y el estado del <b>monitor</b>, <b>teclado</b> (con las teclas faltantes), <b>ratón</b>, <b>internet</b>, <b>cable de poder</b> y <b>cable VGA / HDMI / DisplayPort</b>, con una observación si hace falta.</p><p><b>Todo bien</b> y <b>No enciende</b> marcan todo de una vez. Con <b>Equipo 5 →</b> pasás al siguiente sin cerrar.</p><div class="tip">Los equipos con fallas quedan en rojo o amarillo en la grilla. Lo que no toques cuenta como bien.</div></div><img src="img/equipos.jpg" alt="Ficha del equipo 4 con enciende, monitor, teclado, ratón, internet y cables" loading="lazy"></div>
+  <div class="step"><div class="n">3</div><div><h3>Elegí la sala</h3><p>En <b>Relevar</b> elegí la escuela y la sala. La fecha y la hora se completan solas. Escribí tu nombre en <b>Responsable</b>: la app lo recuerda.</p></div><img src="img/relevar.jpg" alt="Pantalla Relevar con escuela, sala, fecha, hora, responsable y botón Dictar" loading="lazy"></div>
 
-  <div class="step"><div class="n">4</div><div><h3>Completá el estado general</h3><p>En <b>Estado general de la sala</b>, lo marcado <b>auto</b> se calcula con los equipos (teclados y ratones faltantes, teclas, cables). Podés corregirlo. Después marcá <b>internet</b>, <b>limpieza</b>, <b>orden de sillas y equipos</b> y <b>mobiliario rayado</b>, y escribí las observaciones.</p></div><img src="img/estado.jpg" alt="Estado general de la sala con los totales calculados desde los equipos" loading="lazy"></div>
+  <div class="step"><div class="n">4</div><div><h3>Revisá cada equipo</h3><p>En <b>Equipos de la sala</b> tocá un número y se abre su ficha. Marcá si <b>enciende</b>, y el estado del <b>monitor</b>, <b>teclado</b> (con las teclas faltantes), <b>ratón</b>, <b>internet</b>, <b>cable de poder</b> y <b>cable VGA / HDMI / DisplayPort</b>, con una observación si hace falta.</p><p><b>Todo bien</b> y <b>No enciende</b> marcan todo de una vez. Con <b>Equipo 5 →</b> pasás al siguiente sin cerrar.</p><div class="tip">Los equipos con fallas quedan en rojo o amarillo en la grilla. Lo que no toques cuenta como bien.</div></div><img src="img/equipos.jpg" alt="Ficha del equipo 4 con enciende, monitor, teclado, ratón, internet y cables" loading="lazy"></div>
 
-  <div class="step"><div class="n">5</div><div><h3>Revisá el puntaje y guardá</h3><p>La barra de abajo muestra el puntaje de la sala, de 0 a 100, mientras completás.</p><p class="chips"><span class="g">Bueno: 80 o más</span><span class="y">Regular: 60 a 79</span><span class="r">Crítico: menos de 60</span></p><p>La app propone <b>pendientes</b> según lo que marcaste; destildá los que no correspondan. Tocá <b>Guardar relevamiento</b>: se agrega una fila en <i>Relevamiento</i>, una por equipo en <i>Equipos</i> y los pendientes en <i>Pendientes</i>.</p></div><img src="img/relevar.jpg" alt="Barra inferior con el puntaje y el botón Guardar relevamiento" loading="lazy"></div>
+  <div class="step"><div class="n">5</div><div><h3>Completá el estado general</h3><p>En <b>Estado general de la sala</b>, lo marcado <b>auto</b> se calcula con los equipos (teclados y ratones faltantes, teclas, cables). Podés corregirlo. Después marcá <b>internet</b>, <b>limpieza</b>, <b>orden de sillas y equipos</b> y <b>mobiliario rayado</b>, y escribí las observaciones.</p></div><img src="img/estado.jpg" alt="Estado general de la sala con los totales calculados desde los equipos" loading="lazy"></div>
+
+  <div class="step"><div class="n">6</div><div><h3>Revisá el puntaje y guardá</h3><p>La barra de abajo muestra el puntaje de la sala, de 0 a 100, mientras completás.</p><p class="chips"><span class="g">Bueno: 80 o más</span><span class="y">Regular: 60 a 79</span><span class="r">Crítico: menos de 60</span></p><p>La app propone <b>pendientes</b> según lo que marcaste; destildá los que no correspondan. Tocá <b>Guardar relevamiento</b>: se agrega una fila en <i>Relevamiento</i>, una por equipo en <i>Equipos</i> y los pendientes en <i>Pendientes</i>.</p></div><img src="img/relevar.jpg" alt="Barra inferior con el puntaje y el botón Guardar relevamiento" loading="lazy"></div>
 </section>
 
 <section id="celular">
   <h2 class="sec">Desde el celular: QR, voz y fotos</h2>
   <p class="sub">Pegá el QR en la puerta de la sala y relevá desde el teléfono.</p>
 
-  <div class="step"><div class="n">6</div><div><h3>Escaneá el QR de la sala</h3><p>En <b>Salas &gt; QR</b> escribí el docente, imprimí o descargá el código y pegalo en la sala. Al escanearlo se abre una vista solo para esa sala, con el docente, la fecha y la hora ya cargados. <b>Ver toda la app</b> vuelve a la vista completa.</p></div><img class="tel" src="img/movil.jpg" alt="Vista de celular de la Sala 1 abierta desde el QR" loading="lazy"></div>
+  <div class="step"><div class="n">7</div><div><h3>Escaneá el QR de la sala</h3><p>En <b>Salas &gt; QR</b> escribí el docente, imprimí o descargá el código y pegalo en la sala. Al escanearlo se abre una vista solo para esa sala, con el docente, la fecha y la hora ya cargados. <b>Ver toda la app</b> vuelve a la vista completa.</p></div><img class="tel" src="img/movil.jpg" alt="Vista de celular de la Sala 1 abierta desde el QR" loading="lazy"></div>
 
-  <div class="step"><div class="n">7</div><div><h3>Dictá en vez de escribir</h3><p>Tocá <b>Dictar</b> y hablá. Por ejemplo:</p><ul><li>“equipo 5 no enciende”</li><li>“equipos 3 y 7 sin internet”</li><li>“equipo 4 faltan 2 teclas”</li><li>“limpieza regular”, “observación falta una silla”</li></ul><p>La app marca cada cosa y te muestra lo que entendió.</p><div class="tip">El micrófono funciona en Chrome y en Safari. Si no aparece el botón, el navegador no lo permite.</div></div><img src="img/relevar.jpg" alt="Botón Dictar con ejemplos de frases" loading="lazy"></div>
+  <div class="step"><div class="n">8</div><div><h3>Dictá en vez de escribir</h3><p>Tocá <b>Dictar</b> y hablá. Por ejemplo:</p><ul><li>“equipo 5 no enciende”</li><li>“equipos 3 y 7 sin internet”</li><li>“equipo 4 faltan 2 teclas”</li><li>“limpieza regular”, “observación falta una silla”</li></ul><p>La app marca cada cosa y te muestra lo que entendió.</p><div class="tip">El micrófono funciona en Chrome y en Safari. Si no aparece el botón, el navegador no lo permite.</div></div><img src="img/relevar.jpg" alt="Botón Dictar con ejemplos de frases" loading="lazy"></div>
 
-  <div class="step"><div class="n">8</div><div><h3>Sacá fotos</h3><p>Con <b>Sacar foto</b> (en la sala o en la ficha de cada equipo) se abre la cámara. Las fotos se guardan en tu Google Drive, en la carpeta <b>Relevamiento de salas - Fotos</b>, y quedan enlazadas en la hoja <i>Fotos</i>.</p><div class="tip alerta">La primera vez hay que dar permiso a Drive: en el editor de Apps Script elegí la función <b>autorizarFotos</b>, tocá <b>Ejecutar</b> y aceptá los permisos. Si no, las fotos no se guardan.</div></div><img src="img/fotos.jpg" alt="Pestaña Fotos con escuela y sala" loading="lazy"></div>
+  <div class="step"><div class="n">9</div><div><h3>Sacá fotos</h3><p>Con <b>Sacar foto</b> (en la sala o en la ficha de cada equipo) se abre la cámara. Las fotos se guardan en tu Google Drive, en la carpeta <b>Relevamiento de salas - Fotos</b>, y quedan enlazadas en la hoja <i>Fotos</i>.</p><div class="tip alerta">La primera vez hay que dar permiso a Drive: en el editor de Apps Script elegí la función <b>autorizarFotos</b>, tocá <b>Ejecutar</b> y aceptá los permisos. Si no, las fotos no se guardan.</div></div><img src="img/fotos.jpg" alt="Pestaña Fotos con escuela y sala" loading="lazy"></div>
 </section>
 
 <section id="seguimiento">
   <h2 class="sec">Seguimiento y reportes</h2>
   <p class="sub">Arreglos, tareas pendientes e informes para imprimir.</p>
 
-  <div class="step"><div class="n">9</div><div><h3>Anotá lo repuesto, reparado o mejorado</h3><p>En <b>Mantenimiento</b> elegí el tipo (Reposición, Reparación o Mejora), la sala, el elemento, el equipo, qué se hizo, la cantidad, el costo y quién lo hizo. Si resuelve un pendiente, elegilo en <b>Resuelve el pendiente</b> y queda cerrado.</p></div><img src="img/mant.jpg" alt="Formulario de mantenimiento" loading="lazy"></div>
+  <div class="step"><div class="n">10</div><div><h3>Anotá lo repuesto, reparado o mejorado</h3><p>En <b>Mantenimiento</b> elegí el tipo (Reposición, Reparación o Mejora), la sala, el elemento, el equipo, qué se hizo, la cantidad, el costo y quién lo hizo. Si resuelve un pendiente, elegilo en <b>Resuelve el pendiente</b> y queda cerrado.</p></div><img src="img/mant.jpg" alt="Formulario de mantenimiento" loading="lazy"></div>
 
-  <div class="step"><div class="n">10</div><div><h3>Seguí y exportá los pendientes</h3><p>En <b>Pendientes</b> está lo que falta hacer, con la prioridad Alta primero. Cambiá el estado a <b>En curso</b> o <b>Resuelto</b> y filtrá abiertos, resueltos o todos.</p><p><b>Excel</b> descarga la lista filtrada (CSV, abre en Excel o Google Sheets). <b>PDF</b> la abre lista para imprimir o guardar como PDF.</p></div><img src="img/pend.jpg" alt="Lista de pendientes con botones Excel y PDF" loading="lazy"></div>
+  <div class="step"><div class="n">11</div><div><h3>Seguí y exportá los pendientes</h3><p>En <b>Pendientes</b> está lo que falta hacer, con la prioridad Alta primero. Cambiá el estado a <b>En curso</b> o <b>Resuelto</b> y filtrá abiertos, resueltos o todos.</p><p><b>Excel</b> descarga la lista filtrada (CSV, abre en Excel o Google Sheets). <b>PDF</b> la abre lista para imprimir o guardar como PDF.</p></div><img src="img/pend.jpg" alt="Lista de pendientes con botones Excel y PDF" loading="lazy"></div>
 
-  <div class="step"><div class="n">11</div><div><h3>Sacá los reportes</h3><p>En <b>Reportes</b> elegí <b>Semana</b>, <b>Mes</b>, <b>Semestre</b> o <b>Año</b>. Para la semana, elegí cualquier día y se toma de lunes a domingo. Vas a ver relevamientos, puntaje promedio, días sin internet, arreglos y gasto, la evolución mes a mes, los problemas más frecuentes, el detalle por sala y los equipos con más fallas.</p></div><img src="img/rep.jpg" alt="Reporte semanal con indicadores y gráfica" loading="lazy"></div>
+  <div class="step"><div class="n">12</div><div><h3>Sacá los reportes</h3><p>En <b>Reportes</b> elegí <b>Semana</b>, <b>Mes</b>, <b>Semestre</b> o <b>Año</b>. Para la semana, elegí cualquier día y se toma de lunes a domingo. Vas a ver relevamientos, puntaje promedio, días sin internet, arreglos y gasto, la evolución mes a mes, los problemas más frecuentes, el detalle por sala y los equipos con más fallas.</p></div><img src="img/rep.jpg" alt="Reporte semanal con indicadores y gráfica" loading="lazy"></div>
 
-  <div class="step"><div class="n">12</div><div><h3>Imprimí el reporte</h3><p><b>Imprimir reporte</b> arma un informe en hoja A4, claro y con encabezado, fecha de generación, versión y autor. En la ventana de impresión elegí tu impresora o <b>Guardar como PDF</b>.</p></div><img src="img/imprimir.jpg" alt="Reporte semanal listo para imprimir en formato A4" loading="lazy"></div>
+  <div class="step"><div class="n">13</div><div><h3>Imprimí el reporte</h3><p><b>Imprimir reporte</b> arma un informe en hoja A4, claro y con encabezado, fecha de generación, versión y autor. En la ventana de impresión elegí tu impresora o <b>Guardar como PDF</b>.</p></div><img src="img/imprimir.jpg" alt="Reporte semanal listo para imprimir en formato A4" loading="lazy"></div>
+</section>
+
+<section id="ocupacion">
+  <h2 class="sec">Ocupación de las salas <span class="ver">nuevo</span></h2>
+  <p class="sub">Qué grupo usa cada sala, cuándo queda libre y cómo cargar los horarios desde un Excel.</p>
+
+  <div class="step"><div class="n">14</div><div><h3>Mirá quién está ahora</h3><p>En <b>Ocupación</b> elegí la escuela y la sala. Arriba, <b>Ahora</b> muestra qué grupo y docente está en cada sala en este momento y hasta qué hora, o si está libre. Tocá una sala para ver su semana.</p><p>En <b>El centro abre</b> y <b>Y cierra</b> poné el horario del centro: los huecos libres se cuentan desde ahí. La app lo recuerda.</p></div><img src="img/ocupacion-ahora.jpg" alt="Pestaña Ocupación con el estado actual de cada sala" loading="lazy"></div>
+
+  <div class="step"><div class="n">15</div><div><h3>Encontrá los huecos libres</h3><p>La <b>semana de la sala</b> muestra cada clase con su grupo, horario, docente y materia, y los <b>huecos libres</b> con línea punteada. Arriba de cada día dice cuántas horas libres quedan. La línea roja marca la hora actual.</p><p>Si dos clases se superponen, quedan marcadas como <b>choque</b> para que las corrijas.</p></div><img src="img/ocupacion.jpg" alt="Semana de la Sala 1 con clases y huecos libres" loading="lazy"></div>
+
+  <div class="step"><div class="n">16</div><div><h3>Anotá o cambiá una clase</h3><p>Tocá un <b>hueco libre</b> y se abre <b>Agregar clase</b> con el día y las horas ya cargados: completá grupo, docente y materia. Podés marcar varios días a la vez. Tocá una clase para cambiarla o borrarla.</p><p>Se guarda en la hoja <i>Horarios</i> de tu planilla, que la app crea sola. <b>Descargar</b> baja la ocupación para Excel e <b>Imprimir</b> arma la semana en papel.</p><div class="tip">En el celular la semana se ve día por día: tocá el día arriba y bajá por la lista.</div></div><img class="tel" src="img/ocupacion-celular.jpg" alt="Ocupación en el celular: lista del miércoles con clases y huecos libres" loading="lazy"></div>
+
+  <div class="step"><div class="n">17</div><div><h3>Importá los horarios desde Excel</h3><p>Tocá <b>Importar Excel</b> y elegí tu archivo (.xlsx, .xls, .ods o .csv). Sirve de dos formas:</p><ul><li><b>Lista</b>: una fila por clase, con columnas como Día, Inicio, Fin, Grupo, Docente y Sala.</li><li><b>Grilla</b>: los días en columnas y las horas en filas, con el grupo escrito en cada casillero.</li></ul><p>La app reconoce las columnas, te deja corregir cuál es cuál y muestra lo que va a cargar antes de guardar. Si no tenés uno armado, usá <b>Descargá el modelo</b>.</p></div><img src="img/importar.jpg" alt="Ventana Importar horarios con los formatos lista y grilla" loading="lazy"></div>
 </section>
 
 <section id="extras">
   <h2 class="sec">Aplicaciones, fotos e imprimibles</h2>
   <p class="sub">Lo que conviene tener a mano de cada sala.</p>
 
-  <div class="step"><div class="n">13</div><div><h3>Registrá las aplicaciones</h3><p>En <b>Aplicaciones</b> elegí la sala y cargá cada programa: nombre, versión, categoría, en qué equipos está (vacío = todos, o “1-10, 12”) y una observación (licencia, materia). <b>Editar</b> y el tacho cambian o quitan uno. <b>Imprimir</b> y <b>Excel</b> sacan la lista.</p><p>Se guarda en la hoja <i>Aplicaciones</i>, que la app crea sola.</p></div><img src="img/apps.jpg" alt="Tabla de aplicaciones instaladas en la Sala 1" loading="lazy"></div>
+  <div class="step"><div class="n">18</div><div><h3>Registrá las aplicaciones</h3><p>En <b>Aplicaciones</b> elegí la sala y cargá cada programa: nombre, versión, categoría, en qué equipos está (vacío = todos, o “1-10, 12”) y una observación (licencia, materia). <b>Editar</b> y el tacho cambian o quitan uno. <b>Imprimir</b> y <b>Excel</b> sacan la lista.</p><p>Se guarda en la hoja <i>Aplicaciones</i>, que la app crea sola.</p></div><img src="img/apps.jpg" alt="Tabla de aplicaciones instaladas en la Sala 1" loading="lazy"></div>
 
-  <div class="step"><div class="n">14</div><div><h3>Mirá las fotos</h3><p>En <b>Fotos</b> elegí escuela y sala: aparecen las últimas fotos traídas desde tu Drive, con fecha y equipo. Tocá una para abrirla en grande, o <b>Abrir la carpeta</b> para ir a Drive.</p></div><img src="img/fotos.jpg" alt="Pestaña Fotos" loading="lazy"></div>
+  <div class="step"><div class="n">19</div><div><h3>Mirá las fotos</h3><p>En <b>Fotos</b> elegí escuela y sala: aparecen las últimas fotos traídas desde tu Drive, con fecha y equipo. Tocá una para abrirla en grande, o <b>Abrir la carpeta</b> para ir a Drive.</p></div><img src="img/fotos.jpg" alt="Pestaña Fotos" loading="lazy"></div>
 
-  <div class="step"><div class="n">15</div><div><h3>Imprimí el material de la sala</h3><p>En <b>Salas &gt; Material para imprimir</b>, o con los botones de cada sala:</p><ul><li><b>Horarios</b>: grilla semanal con docentes y asistentes de laboratorio.</li><li><b>Numeración</b>: etiquetas con el número de cada equipo y el logo del centro, para pegar.</li><li><b>Reglamento</b>: buen uso de los equipos, orden, higiene y no comer.</li></ul><p>Se abren con la escuela, la sala, los docentes y la cantidad de equipos ya cargados.</p></div><img src="img/salas.jpg" alt="Material para imprimir en la pestaña Salas" loading="lazy"></div>
+  <div class="step"><div class="n">20</div><div><h3>Imprimí el material de la sala</h3><p>En <b>Salas &gt; Material para imprimir</b>, o con los botones de cada sala:</p><ul><li><b>Horarios</b>: grilla semanal con docentes y asistentes de laboratorio. Tocá un casillero para elegir quién está; <b>arrastrá</b> una tarjeta para moverla a otro día u hora.</li><li><b>Numeración</b>: etiquetas con el número de cada equipo y el logo del centro, para pegar.</li><li><b>Reglamento</b>: buen uso de los equipos, orden, higiene y no comer.</li></ul><p>Se abren con la escuela, la sala, los docentes y la cantidad de equipos ya cargados. Podés subir el logo del centro.</p><p>Colores: arriba del panel elegís una <b>paleta</b> (la activa lleva ✓), tocás <b>Paleta aleatoria</b> o pegás los códigos HEX de una paleta de Adobe Color. Cada persona puede tener su color. La hoja puede ser <b>clara u oscura</b>, y el botón de la barra cambia la pantalla entre automático, claro y oscuro.</p><div class="tip">Imprimí con el botón <b>Imprimir</b> de la barra: sale en hoja A4 vertical.</div></div><img src="img/horarios.jpg" alt="Imprimible de horarios con el panel de datos y la vista previa A4" loading="lazy"></div>
+</section>
+
+<section id="estilos">
+  <h2 class="sec">Elegí el estilo de la app</h2>
+  <p class="sub">Cambian los colores y la letra. Los datos y los botones quedan iguales.</p>
+  <div class="step"><div class="n">21</div><div><h3>Original, Plano, Taller o Señal</h3><p>Arriba a la derecha, en <b>Estilo</b>, tocá el que prefieras; el activo lleva ✓.</p><ul><li><b>Original</b>: verde azulado oscuro, el de siempre.</li><li><b>Plano</b>: papel y tinta, claro.</li><li><b>Taller</b>: madera oscura con letras crema.</li><li><b>Señal</b>: verde con amarillo.</li></ul><p>El navegador recuerda la elección, y la portada del proyecto usa el mismo estilo.</p></div><img src="img/estilos.jpg" alt="La pantalla Relevar en los estilos Original, Plano, Taller y Señal" loading="lazy"></div>
 </section>
 
 <section id="puntaje">
@@ -187,59 +212,23 @@ footer p{margin:0 0 4px}
   <details><summary>El botón Dictar no aparece o no escucha</summary><p>Usá Chrome o Safari y permití el micrófono. Dentro de la app abierta desde Apps Script el micrófono está bloqueado: el QR abre la página web, donde sí funciona.</p></details>
   <details><summary>¿Puedo corregir un relevamiento ya guardado?</summary><p>Sí, directamente en las hojas <i>Relevamiento</i> y <i>Equipos</i>. No borres las columnas grises (Puntaje y Estado): tienen fórmulas.</p></details>
   <details><summary>¿Pueden cargar otros docentes?</summary><p>Sí. Pasales el QR de la sala o el enlace de conexión por un canal privado. Los datos se guardan en tu planilla.</p></details>
+  <details><summary>Mi Excel de horarios no se importa bien</summary><p>Revisá que tenga una fila de títulos (Día, Inicio, Fin, Grupo…) o que los días estén en la primera fila de la grilla. En la ventana de importación podés indicar a mano qué columna es cada dato. Las horas pueden ir como 7:45 o 07:45.</p></details>
+  <details><summary>No veo la pestaña Ocupación o el selector de estilo</summary><p>Tu app de Apps Script tiene el código anterior. Pegá el <b>Index.html</b> y el <b>Codigo.gs</b> nuevos y publicá una versión nueva (mirá la pregunta de abajo).</p></details>
   <details><summary>Cambié algo en el código y no se ve</summary><p>En Apps Script: <b>Implementar &gt; Administrar implementaciones</b>, lápiz, <b>Versión: Nueva versión</b> e Implementar. La URL no cambia.</p></details>
-  <details><summary>Dice “No pude leer la planilla”</summary><p>Revisá que las hojas se sigan llamando Salas, Relevamiento, Mantenimiento y Pendientes, sin cambios de nombre.</p></details>
+  <details><summary>Dice “No pude leer la planilla”</summary><p>Revisá que las hojas se sigan llamando Salas, Relevamiento, Mantenimiento y Pendientes, sin cambios de nombre. Las hojas Equipos, Fotos, Aplicaciones y Horarios las crea la app sola.</p></details>
 </section>
 </main>
 
 <footer>
   <div class="in">
-    <div><p><b>Relevamiento de Salas</b> · versión 3.0.0</p><p>Autor: Prof. Andrés del Valle.</p></div>
+    <div><p><b>Relevamiento de Salas</b> · versión 3.1.0</p><p>Autor: Prof. Andrés del Valle.</p></div>
     <div><p>© 2026 Prof. Andrés del Valle. Todos los derechos reservados.</p><p>Prohibida su copia, reproducción, modificación o distribución, total o parcial, sin autorización escrita del autor.</p></div>
   </div>
 </footer>
 
-<script type="text/plain" id="vtt">
-WEBVTT
-
-00:00:01.109 --> 00:00:13.969
-Bienvenido al manual de la app de relevamiento de salas informáticas. En este video, con datos de ejemplo, vas a ver cómo registrar el estado de una sala, anotar los arreglos, seguir los pendientes y sacar los reportes.
-
-00:00:14.674 --> 00:00:25.084
-Lo primero es cargar tus salas. En la pestaña Salas escribís la escuela, el nombre de la sala y cuántos equipos tiene. Con eso se arman las listas de todas las pantallas.
-
-00:00:25.784 --> 00:00:36.914
-Para relevar, entrá en Relevar y elegí la escuela y la sala. La fecha y la hora se completan solas. Escribí tu nombre como responsable: la próxima vez la app lo recuerda.
-
-00:00:37.614 --> 00:00:46.174
-Cada monitor es un equipo de la sala, con su número. Tocá los que no funcionan y quedan marcados en rojo. Arriba ves cuántos funcionan.
-
-00:00:46.878 --> 00:01:03.228
-Después marcás cada punto. Teclados y ratones faltantes, con los botones de más y de menos. Si faltan teclas, y cuántas. Internet, cables de poder, cables de video, limpieza, orden de sillas y equipos, y mobiliario rayado.
-
-00:01:03.932 --> 00:01:17.492
-Abajo, el puntaje de cero a cien se calcula mientras completás: verde es bueno, amarillo es regular y rojo es crítico. Debajo de los equipos aparecen los pendientes que la app propone crear. Destildá los que no quieras.
-
-00:01:18.197 --> 00:01:25.637
-Tocá Guardar relevamiento. La fila se agrega en la hoja Relevamiento de tu planilla, y los pendientes en la hoja Pendientes.
-
-00:01:26.342 --> 00:01:41.312
-Cuando se repone, se repara o se mejora algo, andá a Mantenimiento. Elegí el tipo, la sala y el elemento, y describí qué se hizo, con el costo si lo hubo. Si el arreglo resuelve un pendiente, elegilo en la lista y queda cerrado.
-
-00:01:42.014 --> 00:01:49.244
-En Pendientes está todo lo que falta hacer, ordenado por prioridad. Desde cada tarea cambiás el estado a En curso o a Resuelto.
-
-00:01:49.947 --> 00:02:02.357
-En Reportes elegís mes, semestre o año. Ves el puntaje promedio, los días sin internet, los arreglos y el gasto, la evolución mes a mes, los problemas más frecuentes y el detalle de cada sala.
-
-00:02:03.060 --> 00:02:13.920
-Un consejo: relevá cada sala al empezar o al terminar el turno. Para usar la app en el celular, guardá su enlace en la pantalla de inicio. ¡Listo, ya podés empezar!
-
-</script>
 <script>
 {
 const v = document.getElementById('vid');
-try { const t = document.getElementById('trk'); t.src = URL.createObjectURL(new Blob([document.getElementById('vtt').textContent.trim()], { type: 'text/vtt' })); t.track.mode = 'showing'; } catch (err) {}
 document.getElementById('chap').addEventListener('click', e => {
   const b = e.target.closest('button[data-t]'); if (!b) return;
   try { v.currentTime = +b.dataset.t; v.play().catch(() => {}); v.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (err) {}
