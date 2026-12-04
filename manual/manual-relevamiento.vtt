@@ -1,34 +1,179 @@
 WEBVTT
 
-00:00:01.109 --> 00:00:13.969
-Bienvenido al manual de la app de relevamiento de salas informáticas. En este video, con datos de ejemplo, vas a ver cómo registrar el estado de una sala, anotar los arreglos, seguir los pendientes y sacar los reportes.
+00:00:00.950 --> 00:00:04.194
+Bienvenido a Relevamiento de salas, versión 3.1.
 
-00:00:14.674 --> 00:00:25.084
-Lo primero es cargar tus salas. En la pestaña Salas escribís la escuela, el nombre de la sala y cuántos equipos tiene. Con eso se arman las listas de todas las pantallas.
+00:00:04.194 --> 00:00:09.059
+En unos minutos vas a ver cómo relevar una sala equipo por equipo, usar el QR,
 
-00:00:25.784 --> 00:00:36.914
-Para relevar, entrá en Relevar y elegí la escuela y la sala. La fecha y la hora se completan solas. Escribí tu nombre como responsable: la próxima vez la app lo recuerda.
+00:00:09.059 --> 00:00:13.762
+el dictado y las fotos, anotar los arreglos, ver la ocupación de las salas,
 
-00:00:37.614 --> 00:00:46.174
-Cada monitor es un equipo de la sala, con su número. Tocá los que no funcionan y quedan marcados en rojo. Arriba ves cuántos funcionan.
+00:00:13.762 --> 00:00:17.168
+sacar reportes e imprimir el material de cada sala.
 
-00:00:46.878 --> 00:01:03.228
-Después marcás cada punto. Teclados y ratones faltantes, con los botones de más y de menos. Si faltan teclas, y cuántas. Internet, cables de poder, cables de video, limpieza, orden de sillas y equipos, y mobiliario rayado.
+00:00:18.068 --> 00:00:21.020
+Primero, conectá la app con tu planilla de Google.
 
-00:01:03.932 --> 00:01:17.492
-Abajo, el puntaje de cero a cien se calcula mientras completás: verde es bueno, amarillo es regular y rojo es crítico. Debajo de los equipos aparecen los pendientes que la app propone crear. Destildá los que no quieras.
+00:00:21.020 --> 00:00:24.973
+Tocá Conectar mi planilla y pegá la dirección de tu app de Apps Script,
 
-00:01:18.197 --> 00:01:25.637
-Tocá Guardar relevamiento. La fila se agrega en la hoja Relevamiento de tu planilla, y los pendientes en la hoja Pendientes.
+00:00:24.973 --> 00:00:26.687
+la que termina en /exec.
 
-00:01:26.342 --> 00:01:41.312
-Cuando se repone, se repara o se mejora algo, andá a Mantenimiento. Elegí el tipo, la sala y el elemento, y describí qué se hizo, con el costo si lo hubo. Si el arreglo resuelve un pendiente, elegilo en la lista y queda cerrado.
+00:00:26.687 --> 00:00:29.020
+Queda guardada solo en ese navegador.
 
-00:01:42.014 --> 00:01:49.244
-En Pendientes está todo lo que falta hacer, ordenado por prioridad. Desde cada tarea cambiás el estado a En curso o a Resuelto.
+00:00:29.020 --> 00:00:32.258
+Sin conectar, ves una vista previa con datos de ejemplo.
 
-00:01:49.947 --> 00:02:02.357
-En Reportes elegís mes, semestre o año. Ves el puntaje promedio, los días sin internet, los arreglos y el gasto, la evolución mes a mes, los problemas más frecuentes y el detalle de cada sala.
+00:00:33.158 --> 00:00:35.533
+En Salas cargás cada sala una sola vez:
 
-00:02:03.060 --> 00:02:13.920
-Un consejo: relevá cada sala al empezar o al terminar el turno. Para usar la app en el celular, guardá su enlace en la pantalla de inicio. ¡Listo, ya podés empezar!
+00:00:35.533 --> 00:00:39.167
+la escuela, el nombre, cuántos equipos tiene, cómo están numerados
+
+00:00:39.167 --> 00:00:40.704
+y el docente a cargo.
+
+00:00:40.704 --> 00:00:43.312
+Con eso se llenan las listas de toda la app.
+
+00:00:44.212 --> 00:00:47.803
+Para relevar, entrá en Relevar y elegí la escuela y la sala.
+
+00:00:47.803 --> 00:00:52.590
+La fecha y la hora se completan solas, y la app recuerda tu nombre como responsable.
+
+00:00:53.490 --> 00:00:56.363
+Tocá el número de un equipo y se abre su ficha.
+
+00:00:56.363 --> 00:01:00.794
+Marcá si enciende y cómo están el monitor, el teclado con sus teclas, el ratón,
+
+00:01:00.794 --> 00:01:02.450
+internet y los cables.
+
+00:01:02.450 --> 00:01:07.076
+Todo bien marca todo de una vez, y con el botón de abajo pasás al equipo siguiente.
+
+00:01:07.076 --> 00:01:10.144
+Los que tienen fallas quedan en amarillo o en rojo.
+
+00:01:11.044 --> 00:01:15.090
+Los totales de la sala se calculan solos a partir de los equipos.
+
+00:01:15.090 --> 00:01:18.506
+Vos completás internet, limpieza, orden y mobiliario.
+
+00:01:18.506 --> 00:01:21.081
+Abajo está el puntaje de cero a cien:
+
+00:01:21.081 --> 00:01:24.234
+verde es bueno, amarillo regular y rojo crítico.
+
+00:01:24.234 --> 00:01:28.018
+Revisá los pendientes sugeridos y tocá Guardar relevamiento.
+
+00:01:28.918 --> 00:01:30.941
+Cada sala tiene su código QR.
+
+00:01:30.941 --> 00:01:34.099
+Escribí el docente, imprimilo y pegalo en la puerta.
+
+00:01:34.099 --> 00:01:38.688
+Al escanearlo con el celular se abre el relevamiento de esa sala, con el docente,
+
+00:01:38.688 --> 00:01:40.810
+la fecha y la hora ya cargados.
+
+00:01:41.710 --> 00:01:45.055
+En vez de escribir, tocá Dictar y decí, por ejemplo:
+
+00:01:45.055 --> 00:01:48.035
+equipo cinco no enciende, o limpieza regular.
+
+00:01:48.035 --> 00:01:49.760
+La app lo marca sola.
+
+00:01:49.760 --> 00:01:53.105
+Con Sacar foto, la foto se guarda en tu Google Drive
+
+00:01:53.105 --> 00:01:55.666
+y la ves después en la pestaña Fotos.
+
+00:01:56.566 --> 00:02:00.901
+Cuando se repone, se repara o se mejora algo, anotalo en Mantenimiento,
+
+00:02:00.901 --> 00:02:02.781
+con el costo si lo hubo.
+
+00:02:02.781 --> 00:02:06.018
+Si resuelve un pendiente, elegilo y queda cerrado.
+
+00:02:06.018 --> 00:02:09.674
+En Pendientes seguís las tareas y las bajás a Excel o PDF.
+
+00:02:10.574 --> 00:02:12.299
+Lo nuevo es Ocupación.
+
+00:02:12.299 --> 00:02:15.496
+Arriba ves qué grupo está en cada sala ahora mismo.
+
+00:02:15.496 --> 00:02:19.251
+Abajo, la semana completa, con las clases y los huecos libres.
+
+00:02:19.251 --> 00:02:23.970
+Tocá un hueco libre para anotar una clase, o importá los horarios desde un Excel:
+
+00:02:23.970 --> 00:02:28.029
+la app reconoce las columnas y te avisa si dos clases se superponen.
+
+00:02:28.029 --> 00:02:30.262
+En el celular se ve día por día.
+
+00:02:31.162 --> 00:02:34.516
+En Reportes elegís semana, mes, semestre o año:
+
+00:02:34.516 --> 00:02:39.916
+puntaje promedio, días sin internet, arreglos, gastos y los equipos con más fallas.
+
+00:02:39.916 --> 00:02:42.815
+Tocá un mes en la gráfica para abrirlo.
+
+00:02:42.815 --> 00:02:45.998
+Imprimir reporte arma un informe en hoja A4.
+
+00:02:46.898 --> 00:02:50.121
+En Aplicaciones registrás los programas de cada sala.
+
+00:02:50.121 --> 00:02:54.783
+Y desde Salas imprimís los horarios, la numeración de los equipos y el reglamento,
+
+00:02:54.783 --> 00:02:57.213
+con los datos de la sala ya cargados.
+
+00:02:57.213 --> 00:03:01.478
+En los horarios podés arrastrar los bloques y elegir la paleta de colores.
+
+00:03:02.378 --> 00:03:05.249
+Arriba a la derecha elegís el estilo de la app:
+
+00:03:05.249 --> 00:03:07.390
+Original, Plano, Taller o Señal.
+
+00:03:07.390 --> 00:03:10.164
+Cambian los colores y la letra, no tus datos.
+
+00:03:11.064 --> 00:03:12.112
+Un consejo:
+
+00:03:12.112 --> 00:03:14.984
+relevá cada sala al empezar o al terminar el turno,
+
+00:03:14.984 --> 00:03:17.947
+y guardá la app en la pantalla de inicio del celular.
+
+00:03:17.947 --> 00:03:19.634
+¡Listo, ya podés empezar!
+

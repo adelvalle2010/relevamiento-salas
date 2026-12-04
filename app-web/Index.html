@@ -1773,10 +1773,13 @@ async function abrirDesdeQR() {
 /* ---------- AYUDA ---------- */
 // IDs de Drive del video y el audio del manual (ver README, sección Ayuda)
 const VIDEO_ID = 'ID_DEL_VIDEO_EN_DRIVE', AUDIO_ID = 'ID_DEL_AUDIO_EN_DRIVE';
-// Sin IDs (por ejemplo en GitHub Pages) se usan el video y el audio de la carpeta manual/
-const SIN_DRIVE = VIDEO_ID.startsWith('ID_') || AUDIO_ID.startsWith('ID_');
+// El video y el audio salen de la carpeta manual/ de la página publicada (también desde Apps Script).
+// Drive queda solo de respaldo, si no hay página pública y hay IDs cargados.
+const MAN_DIR = ONLINE ? (PAGINA_PUBLICA ? PAGINA_PUBLICA.replace(/app-web\/[^/]*$/, 'manual/') : '') : '../manual/';
+const SIN_DRIVE = !!MAN_DIR || VIDEO_ID.startsWith('ID_') || AUDIO_ID.startsWith('ID_');
 function vAyuda() {
   const pasos = [
+    ['Conectá tu planilla', 'Tocá <b>Conectar mi planilla</b> y pegá la URL de tu app de Apps Script (termina en /exec). Sin conectar ves una vista previa con datos de ejemplo.'],
     ['Cargá tus salas', 'En <b>Salas</b> escribí la escuela, la sala, cuántos equipos tiene y cómo están numerados. Se hace una sola vez.'],
     ['Elegí la sala', 'En <b>Relevar</b> elegí escuela y sala, o escaneá el QR de la puerta: se abre la vista para celular de esa sala con docente, fecha y hora cargados.'],
     ['Dictá o sacá fotos', 'Tocá <b>Dictar</b> y decí, por ejemplo, “equipo 5 no enciende” o “limpieza regular”. Con <b>Sacar foto</b> sumás fotos de la sala o de un equipo; se guardan en Drive.'],
@@ -1790,15 +1793,18 @@ function vAyuda() {
     ['Exportá pendientes', 'En <b>Pendientes</b>, <b>Excel</b> descarga la lista filtrada y <b>PDF</b> la imprime con formato.'],
     ['Registrá el software', 'En <b>Aplicaciones</b> anotá los programas de cada sala, su versión y en qué equipos están.'],
     ['Mirá las fotos', 'En <b>Fotos</b> ves las fotos guardadas en tu Drive, por sala.'],
-    ['Imprimí el material', 'En <b>Salas</b>, junto a cada sala: horarios, numeración de equipos y reglamento, con los datos de la sala ya cargados.']];
+    ['Imprimí el material', 'En <b>Salas</b>, junto a cada sala: horarios, numeración de equipos y reglamento, con los datos de la sala ya cargados. En horarios podés arrastrar los bloques y elegir la paleta.'],
+    ['Mirá la ocupación', 'En <b>Ocupación</b> ves qué grupo está en cada sala ahora y la semana con los huecos libres. Tocá un hueco para anotar una clase.'],
+    ['Importá los horarios', 'En <b>Ocupación</b>, <b>Importar Excel</b> carga los horarios desde una lista o una grilla; la app reconoce las columnas y avisa los choques.'],
+    ['Elegí el estilo', 'Arriba, en <b>Estilo</b>: Original, Plano, Taller o Señal. Cambian los colores, no los datos.']];
   const manual = ONLINE ? (PAGINA_PUBLICA ? PAGINA_PUBLICA.replace(/app-web\/[^/]*$/, 'manual/manual.html') : '') : '../manual/manual.html';
   return `<div class="head"><div><div class="eyebrow">${ico('ayuda')} Ayuda</div><h2>Manual de ayuda</h2><p class="sub">Mirá el video o seguí los pasos.${manual ? ` También está el <a href="${esc(manual)}" target="_blank" rel="noopener" style="color:var(--blue)">manual completo</a>.` : ''}</p></div></div>
   <div class="grid2" style="margin-top:0">
-    <section>${SIN_DRIVE ? `<div class="help-video"><video controls preload="metadata" poster="../manual/img/poster.jpg" style="width:100%;height:100%;background:#000"><source src="../manual/manual-relevamiento.mp4" type="video/mp4"><track kind="subtitles" srclang="es" label="Español" src="../manual/manual-relevamiento.vtt" default></video></div>
-      <p class="small muted">También está el <a href="../manual/manual.html" target="_blank" rel="noopener">manual completo</a>.</p>` : `<div class="help-video"><iframe src="https://drive.google.com/file/d/${VIDEO_ID}/preview" allow="autoplay; fullscreen" allowfullscreen title="Video del manual"></iframe></div>
+    <section>${SIN_DRIVE ? `<div class="help-video"><video controls preload="metadata" poster="${MAN_DIR}img/poster.jpg" style="width:100%;height:100%;background:#000"><source src="${MAN_DIR}manual-relevamiento.mp4" type="video/mp4"></video></div>
+      <p class="small muted">Video de 3 minutos y 20 segundos, con subtítulos, sobre todas las funciones.</p>` : `<div class="help-video"><iframe src="https://drive.google.com/file/d/${VIDEO_ID}/preview" allow="autoplay; fullscreen" allowfullscreen title="Video del manual"></iframe></div>
       <p class="small muted">Si el video no carga, <a href="https://drive.google.com/file/d/${VIDEO_ID}/view" target="_blank" rel="noopener">abrilo en Drive</a>.</p>`}</section>
     <section class="panel"><h2>Solo audio</h2><p class="small muted" style="margin:0 0 10px">La misma explicación para escuchar mientras recorrés las salas.</p>
-      ${SIN_DRIVE ? `<audio controls preload="none" src="../manual/manual-relevamiento.mp3" style="width:100%"></audio>` : `<div style="height:110px;border-radius:10px;overflow:hidden;background:#000"><iframe src="https://drive.google.com/file/d/${AUDIO_ID}/preview" style="width:100%;height:110px;border:0" allow="autoplay" title="Audio del manual"></iframe></div>
+      ${SIN_DRIVE ? `<audio controls preload="none" src="${MAN_DIR}manual-relevamiento.mp3" style="width:100%"></audio>` : `<div style="height:110px;border-radius:10px;overflow:hidden;background:#000"><iframe src="https://drive.google.com/file/d/${AUDIO_ID}/preview" style="width:100%;height:110px;border:0" allow="autoplay" title="Audio del manual"></iframe></div>
       <p class="small muted">Si no se escucha, <a href="https://drive.google.com/file/d/${AUDIO_ID}/view" target="_blank" rel="noopener">abrilo en Drive</a>.</p>`}
       <h2 style="margin-top:16px">Qué significa el puntaje</h2>
       <p style="margin:6px 0"><span class="pill g">Bueno: 80 o más</span> <span class="pill y">Regular: 60 a 79</span> <span class="pill r">Crítico: menos de 60</span></p>
