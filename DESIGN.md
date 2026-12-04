@@ -34,6 +34,11 @@ Reglas de diseño de este repo, salidas de correcciones del autor. Antes de crea
   selector «1 Taller · 2 Plano · 3 Señal» con el activo marcado ✓; el navegador recuerda el elegido
   (`localStorage relev.portada`) y `index.html` abre ese, salvo con `?estilo=taller`. Comparador en
   `estilos/index.html`. Un cambio de contenido de la portada va en las tres.
+- **Menú ampliado** (4 dic 2026): botón «Menú» al final de la barra en las tres portadas, armado por
+  `estilos/portada.js`. Abre un panel con «En esta página» (secciones con `id` y `data-menu`), «La app»
+  (cada pestaña, enlazada con `app-web/Index.html#pestaña`) y «Recursos». Una pestaña nueva de la app se
+  agrega en la lista `APP` de `portada.js`. Colores del panel: variables `--m-bg`, `--m-tx`, `--m-tx2`,
+  `--m-ln`, `--m-ac` en el `:root` de cada portada.
 - Movimiento y gráficas comunes en `estilos/portada.js`; estilo ORYZO en `estilos/oryzo.css`
   (subir `?v=` al cambiarlos). Los imprimibles siguen con su estilo propio.
 

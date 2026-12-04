@@ -1,6 +1,7 @@
 /* Estilo ORYZO para la portada: crema sobre nogal, todo en mayúsculas 500, sin sombras.
    Lo usa la portada (index.html). */
 :root{
+  --m-bg:var(--nogal);--m-tx:var(--crema);--m-tx2:var(--crema-2);--m-ln:var(--corteza);--m-ac:var(--crema);
   --crema:#ffedd7;--nogal:#100904;--corteza:#382416;--corcho:#40372e;--madera:#6c5f51;--brasa:#dc5000;
   --crema-2:#cdbba6;--crema-3:#a8957f;
   --g:18px;--pad:clamp(16px,2.4vw,36px);

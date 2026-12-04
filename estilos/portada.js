@@ -16,6 +16,54 @@
     document.head.appendChild(st);
   }
 
+  // Menú ampliado: botón «Menú» en la barra que abre un panel con las secciones de esta página,
+  // cada pestaña de la app y los recursos. Los colores salen de --m-* de cada página.
+  var barra=document.querySelector('nav.barra');
+  if(barra){
+    var R=sel&&sel.dataset.estilos==='raiz'?'':'../';
+    var esc=function(t){return t.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+    var secs=[].slice.call(document.querySelectorAll('main section[id]')).map(function(s){var h=s.dataset.menu||(s.querySelector('h2')||{}).textContent;return h?[s.id,h.replace(/\s*\/\s*/g,' ').trim()]:null}).filter(Boolean);
+    var APP=[['relevar','Relevar','Estado de cada equipo y de la sala'],['mantenimiento','Mantenimiento','Reposiciones, reparaciones y mejoras'],['pendientes','Pendientes','Lo que falta arreglar'],['ocupacion','Ocupación','Horarios y huecos libres de cada sala',1],['reportes','Reportes','Mes, semestre y año'],['aplicaciones','Aplicaciones','Programas instalados por sala'],['fotos','Fotos','Evidencia de cada relevamiento'],['salas','Salas','Alta de salas y código QR'],['ayuda','Ayuda','Video y audio del manual']];
+    var REC=[['manual/manual.html','Manual','Paso a paso, con capturas'],['manual/manual.html#vid','Video del manual','3 min 20 s, narrado y con subtítulos'],['imprimibles/horarios.html','Horarios','Imprimible A4 con colores'],['imprimibles/numeracion.html','Numeración de equipos','Etiquetas para pegar'],['imprimibles/reglamento.html','Reglamento de la sala','Para colgar en la puerta'],['planilla/Relevamiento%20de%20salas%20informaticas.xlsx','Planilla .xlsx','Para abrir en Google Sheets'],['https://github.com/adelvalle2010/relevamiento-salas','Código en GitHub','Instalación y archivos']];
+    var li=function(href,t,d,nuevo){return '<li><a href="'+href+'"><b>'+esc(t)+(nuevo?' <em>nuevo</em>':'')+'</b>'+(d?'<span>'+esc(d)+'</span>':'')+'</a></li>'};
+    var ul=barra.querySelector('ul');
+    var bt=document.createElement('li');bt.className='m-li';
+    bt.innerHTML='<button type="button" class="m-bt" aria-expanded="false" aria-controls="menu-panel"><span class="m-ic" aria-hidden="true"><i></i><i></i><i></i></span><span class="m-tx">Menú</span></button>';
+    ul.appendChild(bt);
+    var pn=document.createElement('div');pn.id='menu-panel';pn.className='m-panel';pn.hidden=true;pn.setAttribute('role','dialog');pn.setAttribute('aria-label','Menú');
+    pn.innerHTML='<div class="m-in">'+
+      '<div class="m-col"><h3>En esta página</h3><ul>'+li('#','Inicio','')+secs.map(function(s){return li('#'+s[0],s[1],'')}).join('')+'</ul></div>'+
+      '<div class="m-col m-app"><h3>La app <a href="'+R+'app-web/Index.html">abrir →</a></h3><ul>'+APP.map(function(a){return li(R+'app-web/Index.html#'+a[0],a[1],a[2],a[3])}).join('')+'</ul></div>'+
+      '<div class="m-col"><h3>Recursos</h3><ul>'+REC.map(function(r){return li(/^http/.test(r[0])?r[0]:R+r[0],r[1],r[2])}).join('')+'</ul></div>'+
+      '</div>';
+    document.body.appendChild(pn);
+    var b=bt.querySelector('button');
+    function abrir(si){if(si)pn.style.top=Math.max(0,barra.getBoundingClientRect().bottom)+'px';pn.hidden=!si;b.setAttribute('aria-expanded',si);document.documentElement.classList.toggle('m-abierto',si);if(si)pn.querySelector('a').focus()}
+    b.addEventListener('click',function(){abrir(pn.hidden)});
+    pn.addEventListener('click',function(e){if(e.target.closest('a'))abrir(false)});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!pn.hidden){abrir(false);b.focus()}});
+    document.addEventListener('click',function(e){if(!pn.hidden&&!barra.contains(e.target)&&!pn.contains(e.target))abrir(false)});
+    var ms=document.createElement('style');
+    ms.textContent='.m-bt{appearance:none;border:1px solid currentColor;background:none;color:inherit;font:inherit;font-size:14px;text-transform:none;letter-spacing:0;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;cursor:pointer}'+
+      '.m-ic{display:grid;gap:3px;width:14px}.m-ic i{display:block;height:1.5px;background:currentColor;transition:transform .25s,opacity .2s}'+
+      '.m-bt[aria-expanded=true] .m-ic i:nth-child(1){transform:translateY(4.5px) rotate(45deg)}.m-bt[aria-expanded=true] .m-ic i:nth-child(2){opacity:0}.m-bt[aria-expanded=true] .m-ic i:nth-child(3){transform:translateY(-4.5px) rotate(-45deg)}'+
+      '.m-panel{position:fixed;z-index:30;left:0;right:0;top:64px;font-family:inherit;background:var(--m-bg);color:var(--m-tx);border-bottom:1px solid var(--m-ln);box-shadow:0 24px 48px rgba(0,0,0,.25);max-height:calc(100dvh - 72px);overflow:auto;text-transform:none;letter-spacing:0;animation:m-in .22s cubic-bezier(.23,1,.32,1)}'+
+      '@keyframes m-in{from{opacity:0;transform:translateY(-8px)}}'+
+      '.m-in{display:grid;grid-template-columns:1fr 1.5fr 1.2fr;gap:clamp(20px,3vw,48px);padding:28px clamp(16px,2.4vw,36px) 36px;max-width:1280px;margin:0 auto}'+
+      '.m-panel h3{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--m-tx2);margin:0 0 12px;display:flex;justify-content:space-between;align-items:baseline}'+
+      '.m-panel h3 a{letter-spacing:0;text-transform:none;font-size:13px;color:var(--m-ac);text-decoration:none}'+
+      '.m-panel ul{list-style:none;margin:0;padding:0;display:block!important}.m-app ul{display:grid!important;grid-template-columns:1fr 1fr;column-gap:20px}'+
+      '.m-panel li a{display:block;padding:9px 0;border-top:1px solid var(--m-ln);text-decoration:none;color:inherit;background:none!important}'+
+      '.m-panel li a b{display:block;font-weight:500;font-size:16px}.m-panel li a span{display:block;font-size:13px;color:var(--m-tx2);margin-top:2px}'+
+      '.m-panel li a:hover b,.m-panel li a:focus-visible b{color:var(--m-ac)}'+
+      '.m-panel em{font-style:normal;font-size:11px;font-weight:600;padding:2px 6px;border-radius:999px;background:var(--m-ac);color:var(--m-bg);vertical-align:2px;margin-left:4px}'+
+      '@media (max-width:860px){.m-in{grid-template-columns:1fr 1fr}.m-app{grid-column:1/-1;order:-1}}'+
+      '@media (max-width:560px){.m-in{grid-template-columns:1fr}.m-app ul{grid-template-columns:1fr}.m-tx{display:none}.m-bt{width:36px;padding:0;justify-content:center}.m-panel{bottom:0;max-height:none}}'+
+      '@media (prefers-reduced-motion:reduce){.m-panel{animation:none}.m-ic i{transition:none}}'+
+      'html.m-abierto{overflow:hidden}@media (min-width:561px){html.m-abierto{overflow:auto}}';
+    document.head.appendChild(ms);
+  }
+
   var quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
   var conMouse=matchMedia('(hover: hover) and (pointer: fine)').matches;
   var raiz=document.documentElement;

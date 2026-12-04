@@ -12,7 +12,7 @@
 <script>document.documentElement.className='js'</script>
 <style>
 /* Versión 2 · Plano: papel, tinta y lapicera roja. La sala dibujada como plano de arquitectura. */
-:root{--papel:#f3eee4;--papel2:#e9e2d4;--tinta:#1d1b17;--gris:#6b645a;--linea:#d3cab9;--rojo:#c8331f;
+:root{--m-bg:var(--papel);--m-tx:var(--tinta);--m-tx2:var(--gris);--m-ln:var(--linea);--m-ac:var(--rojo);--papel:#f3eee4;--papel2:#e9e2d4;--tinta:#1d1b17;--gris:#6b645a;--linea:#d3cab9;--rojo:#c8331f;
   --pad:clamp(16px,4vw,64px);--ease:cubic-bezier(.23,1,.32,1);--cine:cubic-bezier(.65,0,.35,1)}
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
@@ -189,7 +189,7 @@ html.js [data-ap].ok{opacity:1;transform:none}
 </header>
 
 <main>
-<section id="planilla">
+<section id="planilla" data-menu="La planilla">
   <div class="cab"><h2>La planilla, <em>fila por fila</em></h2><p>Cada relevamiento es una fila en tu Google Sheet. El puntaje se calcula solo y los reportes salen de ahí.</p></div>
   <div class="hoja" id="hoja" aria-label="Ejemplo de la hoja Relevamiento">
     <table>
@@ -207,7 +207,7 @@ html.js [data-ap].ok{opacity:1;transform:none}
   <p class="mano" style="text-align:right;margin-top:14px;transform:rotate(-2deg)">← el laboratorio necesita una vuelta</p>
 </section>
 
-<section id="controles">
+<section id="controles" data-menu="Qué se controla">
   <div class="cab"><h2>Lo que se <em>controla</em></h2><p>Marcá lo que revisarías hoy en tu sala. Son los mismos puntos que pide la app.</p></div>
   <div class="form" data-ap>
     <label><input type="checkbox"><span class="cj"><svg viewBox="0 0 24 24"><path pathLength="1" d="M4 13l5 5L21 5"/></svg></span><span>Equipos que encienden</span><span class="q">por PC</span></label>
@@ -221,7 +221,7 @@ html.js [data-ap].ok{opacity:1;transform:none}
   </div>
 </section>
 
-<section id="reportes" data-grafica>
+<section id="reportes" data-grafica data-menu="Reportes">
   <div class="cab"><h2>Reportes <em>de un vistazo</em></h2><p>Datos de ejemplo. Tocá un mes para ver su puntaje.</p></div>
   <div class="graf">
     <div><div class="filtros" role="group" aria-label="Sala"><button type="button" data-v="todas" aria-pressed="true">Todas</button><button type="button" data-v="s1" aria-pressed="false">Sala 1</button><button type="button" data-v="s2" aria-pressed="false">Sala 2</button></div>
@@ -230,7 +230,7 @@ html.js [data-ap].ok{opacity:1;transform:none}
   </div>
 </section>
 
-<section id="instalar">
+<section id="instalar" data-menu="Instalar en tu Drive">
   <div class="cab"><h2>Con tu <em>propia planilla</em></h2><p>Unos diez minutos, una sola vez.</p></div>
   <ol class="pasos">
     <li><p>Subí la planilla a Google Drive y abrila como Hoja de cálculo de Google.</p></li>
@@ -240,7 +240,7 @@ html.js [data-ap].ok{opacity:1;transform:none}
   </ol>
 </section>
 
-<section>
+<section id="piezas" data-menu="Todo lo que trae">
   <div class="piezas">
     <a href="../app-web/Index.html"><b>La app →</b><p>Arranca en vista previa. Con «Conectar mi planilla» guarda en tu Google Sheet.</p></a>
     <a href="../manual/manual.html"><b>Manual →</b><p>Video narrado de 3 minutos y 20 segundos, audio y paso a paso.</p></a>
@@ -250,7 +250,7 @@ html.js [data-ap].ok{opacity:1;transform:none}
 </section>
 </main>
 <footer><ul><li><a href="../app-web/Index.html">Abrir la app</a></li><li><a href="../manual/manual.html">Manual</a></li><li><a href="../imprimibles/index.html">Imprimibles</a></li><li><a href="index.html">Otras versiones</a></li></ul><a href="https://github.com/adelvalle2010/relevamiento-salas">Hecho por Prof. Andrés del Valle · código en GitHub</a></footer>
-<script src="portada.js?v=3"></script>
+<script src="portada.js?v=4"></script>
 <script>
 // Plano de la sala: paredes, puerta con QR, escritorio del docente y 20 puestos. Tocar un puesto lo marca en rojo.
 (function(){
