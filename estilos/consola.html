@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Relevamiento de salas informáticas</title>
+<meta name="description" content="Planilla y app para registrar el estado de las salas de informática: equipos, cables, internet, limpieza y mobiliario, con reportes por mes, semestre y año.">
+<meta name="theme-color" content="#191a23">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>document.documentElement.className='js'</script>
+<link rel="stylesheet" href="portada-base.css?v=1">
+<style>
+/* Portada Consola (banco de estilos del autor). Colores y letras como variables; la estructura viene de portada-base.css. */
+:root{--fondo:#191a23;--fondo2:#22232f;--fondo3:#262838;--hondo:#14151d;--tx:#e7e7ee;--tx2:#9497ab;--ln:#34364a;--ln2:#4b4d63;
+  --ac:#f2a154;--ac-tx:#191a23;--ac-hover:#f5b57a;--hl:#f2a154;--ok:#7bd88f;
+  --barra:#4b4d63;--barra-on:#f2a154;--c-ok:#7bd88f;--c-fa:#f2a154;
+  --cinta-bg:#14151d;--cinta-tx:#9497ab;--cinta-sep:#f2a154;--sep:"//";--f-cinta:"JetBrains Mono",Consolas,monospace;--w-cinta:400;--t-cinta:clamp(18px,2vw,28px);--ls-cinta:0;
+  --f-tit:Inter,system-ui,sans-serif;--w-tit:600;--tt-tit:none;--ls-tit:-.03em;--lh-tit:1;
+  --f-cuerpo:Inter,system-ui,sans-serif;--f-num:"JetBrains Mono",Consolas,monospace;--w-num:600;--r:8px;--r-btn:8px;
+  --m-bg:var(--fondo2);--m-tx:var(--tx);--m-tx2:var(--tx2);--m-ln:var(--ln);--m-ac:var(--ac);
+  --pad:clamp(16px,3.4vw,56px);--g:clamp(8px,1vw,16px);--ease:cubic-bezier(.23,1,.32,1);--cine:cubic-bezier(.65,0,.35,1)}
+.cinta{border-block:1px solid var(--ln);padding:14px 0}
+.cifras b{letter-spacing:-.06em}
+.pasos3 div{border-top-color:var(--ln2)}
+.barra .marca b{color:var(--ac);font-family:var(--f-num);font-weight:600}
+/* Portada Consola: una terminal que releva la sala línea por línea y 20 equipos que se pueden tocar. */
+.portada{min-height:100svh;padding:clamp(96px,11vw,136px) var(--pad) var(--pad);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4vw,72px);align-items:center}
+.portada .txt{display:grid;gap:24px;align-content:center}
+.eti{font:400 14px var(--f-num);color:var(--ac)}
+.portada h1{font-size:clamp(44px,5.6vw,96px);--d:300ms}
+.portada h1 .m{color:var(--ac)}
+.portada .lead{font-size:clamp(17px,1.35vw,20px);color:var(--tx2);max-width:38ch}
+.acciones{display:flex;gap:10px;flex-wrap:wrap}
+@media (max-width:960px){.portada{grid-template-columns:1fr}}
+.term{background:var(--hondo);border:1px solid var(--ln);border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.4);overflow:hidden;min-width:0}
+.term .tb{display:flex;align-items:center;gap:7px;padding:10px 14px;border-bottom:1px solid var(--ln);font:400 12px var(--f-num);color:var(--tx2)}
+.term .tb i{width:10px;height:10px;border-radius:50%;background:var(--ln2)}
+.term .tb span{margin-left:8px}
+.term pre{margin:0;padding:16px 18px 6px;font:400 clamp(12.5px,1.05vw,14.5px)/1.7 var(--f-num);color:var(--tx2);white-space:pre-wrap;min-height:calc(1.7em*8 + 22px)}
+.term .w{color:var(--tx)}.term .ok{color:var(--ok)}.term .am{color:var(--ac)}
+.cur{display:inline-block;width:.6em;height:1.1em;background:var(--ac);vertical-align:-.2em;animation:parp 1s steps(1) infinite}
+@keyframes parp{50%{opacity:0}}
+.equipos{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;padding:10px 18px 18px}
+@media (max-width:600px){.equipos{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.pc{appearance:none;cursor:pointer;font:600 13px var(--f-num);padding:9px 0;border-radius:6px;border:1px solid var(--ln);background:var(--fondo);color:var(--tx2);transition:background-color .2s,color .2s,border-color .2s,transform .15s var(--ease)}
+.pc.on{color:var(--ok)}
+.pc.f{color:var(--ac);border-color:var(--ac);background:#3a2a1c}
+.pc:hover{border-color:var(--ln2);color:var(--tx)}
+.pc.f:hover{color:var(--ac);border-color:var(--ac)}
+.pc:active{transform:scale(.95)}
+.estado{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:baseline;border-top:1px solid var(--ln);padding:12px 18px;font:400 13px var(--f-num);color:var(--tx2)}
+.estado b{font-weight:600;color:var(--tx)}.estado .p b{color:var(--ac)}
+.estado .ayuda{margin-left:auto;font-family:var(--f-cuerpo)}
+@media (max-width:600px){.estado .ayuda{margin-left:0}}
+@media (prefers-reduced-motion:reduce){.cur{animation:none}}
+</style>
+</head>
+<body>
+<nav class="barra" aria-label="Principal">
+  <a class="marca" href="#"><b>&gt;_</b> <span class="nom">relevamiento</span></a>
+  <div data-estilos="estilos" data-actual="consola"></div>
+  <ul><li class="mov"><a href="../manual/manual.html">Manual</a></li><li class="ancho"><a href="../imprimibles/index.html">Imprimibles</a></li><li class="ancho"><a href="#instalar">Instalar</a></li><li><a class="btn" href="../app-web/Index.html" style="height:40px;padding:0 18px;font-size:15px">Abrir la app</a></li></ul>
+</nav>
+
+<header class="portada">
+  <div class="txt">
+    <span class="eti">// salas de informática</span>
+    <h1 class="letras">Relevamiento de salas informáticas</h1>
+    <p class="lead" data-ap data-demora="500">Cada equipo, los cables, internet, la limpieza y el mobiliario, registrados en pocos toques. Los reportes salen solos.</p>
+    <div class="acciones" data-ap data-demora="650"><a class="btn" href="../app-web/Index.html">Abrir la app <i>→</i></a><a class="btn sec" href="../manual/manual.html">Ver el manual</a></div>
+  </div>
+  <div class="term" data-ap data-demora="300">
+    <div class="tb"><i></i><i></i><i></i><span>relevar — Sala 1</span></div>
+    <pre id="log" aria-live="polite"></pre>
+    <div class="equipos" id="equipos" role="group" aria-label="Los 20 equipos de la sala. Tocá uno para marcarle una falla."></div>
+    <div class="estado"><span><b id="c-ok">0</b>/20 ok</span><span class="p">puntaje <b id="c-pts">–</b></span><span class="ayuda">Tocá un equipo para marcarle una falla</span></div>
+  </div>
+</header>
+
+<div class="cinta" aria-hidden="true"><div>
+  <span>Equipos</span><span>Monitor</span><span>Teclado y teclas</span><span>Ratón</span><span>Internet</span><span>Cables de poder</span><span>VGA · HDMI · DP</span><span>Limpieza</span><span>Orden</span><span>Mobiliario</span>
+  <span>Equipos</span><span>Monitor</span><span>Teclado y teclas</span><span>Ratón</span><span>Internet</span><span>Cables de poder</span><span>VGA · HDMI · DP</span><span>Limpieza</span><span>Orden</span><span>Mobiliario</span>
+</div></div>
+
+<main>
+<section id="cifras" data-menu="La sala en números">
+  <div class="cab"><h2 class="letras">Una sala, en tres números</h2><p>Lo que la planilla calcula con cada relevamiento.</p></div>
+  <div class="cifras">
+    <div data-ap><b data-hasta="100">0</b><p>Puntaje máximo de una sala, de 0 a 100.</p></div>
+    <div data-ap data-demora="100"><b data-hasta="3">0</b><p>Reportes listos: mes, semestre y año.</p></div>
+    <div data-ap data-demora="200"><b data-hasta="1">0</b><p>QR por sala, pegado en la puerta.</p></div>
+  </div>
+</section>
+
+<section id="uso" data-menu="Cómo se usa">
+  <div class="cab"><h2 class="letras">Así se usa</h2><p>De la puerta de la sala al reporte del mes.</p></div>
+  <div class="pasos3">
+    <div data-ap><h3>Escaneás el QR de la puerta</h3><p>Se abre la sala lista para relevar, con la fecha y la hora del momento.</p></div>
+    <div data-ap data-demora="120"><h3>Revisás equipo por equipo</h3><p>Monitor, teclado, ratón, internet y cables de cada PC. También dictando por voz.</p></div>
+    <div data-ap data-demora="240"><h3>Mirás el reporte</h3><p>Puntaje por mes, semestre o año, con los problemas que más se repiten.</p></div>
+  </div>
+</section>
+
+<section id="reportes" data-grafica data-menu="Reportes">
+  <div class="cab"><h2>Puntaje por mes</h2><p>Datos de ejemplo. Tocá una barra para ver el mes.</p></div>
+  <div class="graf">
+    <div><div class="filtros" role="group" aria-label="Sala"><button type="button" data-v="todas" aria-pressed="true">Todas</button><button type="button" data-v="s1" aria-pressed="false">Sala 1</button><button type="button" data-v="s2" aria-pressed="false">Sala 2</button></div>
+      <div class="barras"></div><div class="meses" aria-hidden="true"></div><p class="lectura" aria-live="polite"></p></div>
+    <div><p class="etq" style="margin-bottom:12px">Último relevamiento</p><span class="numero"></span><p class="de" style="margin-top:6px;color:var(--tx2)"></p><div class="apilada" aria-hidden="true"></div><ul class="ley"></ul></div>
+  </div>
+</section>
+
+<section id="instalar" data-menu="Instalar en tu Drive">
+  <div class="inst">
+    <h2>Con tu propia planilla</h2>
+    <ol class="pasos">
+      <li><p>Subí la planilla a Google Drive y abrila como Hoja de cálculo de Google.</p></li>
+      <li><p>En la planilla, andá a <b>Extensiones › Apps Script</b> y pegá <code>Codigo.gs</code> e <code>Index.html</code> de la carpeta <a href="https://github.com/adelvalle2010/relevamiento-salas/tree/main/app-web">app-web</a>.</p></li>
+      <li><p>Implementala como app web con acceso <b>Cualquier usuario</b>. Los pasos completos están en <a href="https://github.com/adelvalle2010/relevamiento-salas/blob/main/app-web/INSTALAR.md">INSTALAR.md</a>.</p></li>
+      <li><p>Abrí <a href="../app-web/Index.html">la app</a>, tocá <b>Conectar mi planilla</b> y pegá la URL que termina en <code>/exec</code>. Queda guardada solo en tu navegador.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="piezas" data-menu="Todo lo que trae">
+  <div class="piezas">
+    <a href="../app-web/Index.html"><b>La app <span>↗</span></b><p>Arranca en vista previa. Con «Conectar mi planilla» guarda en tu Google Sheet.</p></a>
+    <a href="../manual/manual.html"><b>Manual <span>↗</span></b><p>Video narrado de 3 minutos y 20 segundos, audio y paso a paso.</p></a>
+    <a href="../imprimibles/index.html"><b>Imprimibles <span>↗</span></b><p>Horarios, numeración de equipos y reglamento.</p></a>
+    <a href="../planilla/Relevamiento%20de%20salas%20informaticas.xlsx"><b>Planilla <span>↓</span></b><p>Archivo .xlsx para abrir en Google Sheets.</p></a>
+  </div>
+</section>
+</main>
+<footer>
+  <p class="nombre" aria-hidden="true">Relevamiento</p>
+  <div class="fila"><ul><li><a href="../app-web/Index.html">Abrir la app</a></li><li><a href="../manual/manual.html">Manual</a></li><li><a href="../imprimibles/index.html">Imprimibles</a></li><li><a href="index.html">Otras versiones</a></li></ul><a href="https://github.com/adelvalle2010/relevamiento-salas">Hecho por Prof. Andrés del Valle · código en GitHub</a></div>
+</footer>
+<script src="portada.js?v=5"></script>
+<script>
+// Terminal: escribe el relevamiento línea por línea, enciende los 20 equipos y marca dos fallas.
+// Tocar un equipo agrega la línea correspondiente y recalcula el puntaje.
+(function(){
+  var log=document.getElementById('log'),eq=document.getElementById('equipos'),P=window.PORTADA||{},h='',lineas=[],MAX=8;
+  var FALLAS={7:'teclado: faltan 3 teclas',14:'sin internet'};
+  for(var i=1;i<=20;i++){var n=i<10?'0'+i:''+i;h+='<button type="button" class="pc" aria-pressed="false" aria-label="Equipo '+i+'">'+n+'</button>'}
+  eq.innerHTML=h;var pcs=[].slice.call(eq.children),listo=false;
+  function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+  function pintar(){log.innerHTML=lineas.slice(-MAX).join('\n')+'\n<span class="w">$</span> <span class="cur"></span>'}
+  function linea(t){lineas.push(t);pintar()}
+  function contar(){var ok=pcs.filter(function(p){return p.classList.contains('on')&&!p.classList.contains('f')}).length;
+    document.getElementById('c-ok').textContent=ok;document.getElementById('c-pts').textContent=listo?Math.round(ok/20*100):'–';return ok}
+  function nom(i){return 'PC-'+(i<10?'0'+i:i)}
+  function falla(i,f,motivo){var p=pcs[i-1];p.classList.toggle('f',f);p.setAttribute('aria-pressed',f);
+    linea(f?'<span class="am">✗ '+nom(i)+'  '+esc(motivo||'con falla')+'</span>':'<span class="ok">✓</span> '+nom(i)+'  <span class="ok">ok</span>');contar()}
+  eq.addEventListener('click',function(e){var p=e.target.closest('.pc');if(!p)return;var i=pcs.indexOf(p)+1;
+    if(!listo){pcs.forEach(function(x){x.classList.add('on')});listo=true}
+    falla(i,!p.classList.contains('f'));linea('<span class="w">puntaje: <span class="am">'+contar()+'/20 ok · '+Math.round(contar()/20*100)+'/100</span></span>')});
+  var pasos=[function(){linea('<span class="w">$ relevar --sala "Sala 1"</span>')},function(){linea('escaneando 20 equipos…')}];
+  for(var k=0;k<20;k++)(function(k){pasos.push(function(){pcs[k].classList.add('on');contar()})})(k);
+  pasos.push(function(){linea('<span class="ok">✓</span> PC-01 … PC-20  <span class="ok">encienden</span>')});
+  pasos.push(function(){falla(7,true,FALLAS[7])});pasos.push(function(){falla(14,true,FALLAS[14])});
+  pasos.push(function(){listo=true;var ok=contar();linea('<span class="w">puntaje: <span class="am">'+Math.round(ok/20*100)+'/100</span></span>')});
+  if(P.quieto){pasos.forEach(function(f){f()});return}
+  var j=0;(function sig(){if(j<pasos.length){pasos[j++]();setTimeout(sig,j<3?450:j<23?60:700)}})();
+  pintar();
+})();
+</script>
+</body>
+</html>

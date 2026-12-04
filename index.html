@@ -5,189 +5,120 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Relevamiento de salas informáticas</title>
 <meta name="description" content="Planilla y app para registrar el estado de las salas de informática: equipos, cables, internet, limpieza y mobiliario, con reportes por mes, semestre y año.">
-<meta name="theme-color" content="#100904">
+<meta name="theme-color" content="#e5dfd3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script>document.documentElement.className='js';
 // Si en este navegador se eligió otro estilo de portada, se abre ese (salvo que el enlace pida uno).
-try{var e=localStorage.getItem('relev.portada');if(!/[?&]estilo=/.test(location.search)&&(e==='plano'||e==='senal'))location.replace('estilos/'+e+'.html'+location.hash)}catch(x){}</script>
-<link rel="stylesheet" href="estilos/oryzo.css?v=2">
+try{var e=localStorage.getItem('relev.portada');if(e==='senal')e='consola';if(!/[?&]estilo=/.test(location.search)&&(e==='plano'||e==='consola'))location.replace('estilos/'+e+'.html'+location.hash)}catch(x){}</script>
+<link rel="stylesheet" href="estilos/portada-base.css?v=1">
 <style>
-/* Versión 1 · Taller: estilo ORYZO con una sala isométrica dibujada a mano en lugar de capturas. */
-.portada{position:relative;min-height:100svh;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--g);padding:clamp(88px,10vw,120px) var(--pad) var(--pad);overflow:hidden}
-.portada .txt{display:flex;flex-direction:column;justify-content:space-between;gap:32px;position:relative;z-index:2}
-.portada h1{font-size:clamp(46px,6.6vw,128px);line-height:.86;letter-spacing:-.02em;--d:500ms}
-.portada .sub{font-size:12px;color:var(--crema-2);margin-bottom:18px}
-.portada .lead{font-size:clamp(18px,1.5vw,24px);font-weight:400;line-height:1.3;text-transform:none;max-width:30ch;margin-top:26px;color:var(--crema-2)}
-.estado{background:rgba(56,36,22,.55);border-radius:12px;padding:20px 22px;display:grid;gap:16px;max-width:520px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-@media (prefers-reduced-transparency:reduce){.estado{background:var(--corteza);backdrop-filter:none}}
-.estado .fila{display:flex;justify-content:space-between;align-items:end;gap:16px}
-.estado b{font-size:clamp(48px,5vw,80px);font-weight:500;line-height:.85;font-variant-numeric:tabular-nums}
-.estado small{font-size:11px;color:var(--crema-2)}
-.estado .eq{font-size:12px;min-height:1.2em;color:var(--crema)}
+/* Portada Lino (banco de estilos del autor). Colores y letras como variables; la estructura viene de portada-base.css. */
+:root{--fondo:#e5dfd3;--fondo2:#efeae0;--fondo3:#f4f0e8;--tx:#2b3327;--tx2:#5a5a4d;--ln:#c9c1b0;
+  --ac:#333f26;--ac-tx:#efeae0;--ac-hover:#4d5a3c;--hl:#333f26;--mostaza:#e2891e;--mostaza-2:#b86f14;
+  --barra:#8f957f;--barra-on:#e2891e;--c-ok:#333f26;--c-fa:#e2891e;
+  --cinta-bg:#333f26;--cinta-tx:#efeae0;--cinta-sep:#e2891e;--sep:"✕";--f-cinta:Anton,Impact,sans-serif;--w-cinta:400;--t-cinta:clamp(26px,3.4vw,56px);--ls-cinta:.01em;
+  --f-tit:Anton,Impact,"Arial Narrow",sans-serif;--w-tit:400;--tt-tit:uppercase;--ls-tit:.005em;--lh-tit:1.14;
+  --f-cuerpo:Nunito,system-ui,sans-serif;--f-num:Anton,Impact,sans-serif;--w-num:400;--r:6px;--r-btn:6px;
+  --m-bg:var(--fondo2);--m-tx:var(--tx);--m-tx2:var(--tx2);--m-ln:var(--ln);--m-ac:var(--mostaza-2);
+  --pad:clamp(16px,3.4vw,56px);--g:clamp(8px,1vw,16px);--ease:cubic-bezier(.23,1,.32,1);--cine:cubic-bezier(.65,0,.35,1)}
+/* Trama de lino: dos líneas finas cruzadas, muy suaves. */
+body{background-image:repeating-linear-gradient(0deg,rgba(51,63,38,.035) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(51,63,38,.035) 0 1px,transparent 1px 3px)}
+.barra{background:var(--fondo)}
+.cifras b{color:var(--mostaza-2)}
+.lectura{font-family:var(--f-cuerpo);font-weight:800}
+.pasos3 div::before{-webkit-text-stroke:1.5px var(--mostaza-2)}
+/* Portada Lino: una colcha de 20 parches, uno por equipo. Tocar un parche le marca una falla. */
+.portada{min-height:100svh;padding:clamp(96px,11vw,136px) var(--pad) var(--pad);display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:clamp(28px,4vw,72px);align-items:center}
+.portada .txt{display:grid;gap:24px;align-content:center}
+.sello{display:inline-block;width:fit-content;background:var(--ac);color:var(--ac-tx);padding:6px 12px;font:800 12px/1 var(--f-cuerpo);letter-spacing:.18em;text-transform:uppercase;transform:rotate(-2deg)}
+.portada h1{font-size:clamp(52px,7.6vw,132px);line-height:1.04;--d:300ms}
+.portada h1 .m{color:var(--mostaza-2)}
+.portada .lead{font-size:clamp(17px,1.35vw,21px);color:var(--tx2);max-width:36ch;font-weight:600}
 .acciones{display:flex;gap:10px;flex-wrap:wrap}
-.lienzo{position:relative;margin-right:calc(var(--pad)*-1);align-self:center}
-.lienzo svg{width:100%;height:auto;display:block;overflow:visible}
-.lateral{position:absolute;right:calc(var(--pad) - 4px);bottom:var(--pad);writing-mode:vertical-rl;font-size:11px;color:var(--madera);z-index:3}
-@media (max-width:480px){.barra .mov,.barra .nom{display:none}}
-@media (max-width:900px){.portada{grid-template-columns:1fr;padding-top:92px}.lienzo{margin:0 calc(var(--pad)*-1);order:-1;margin-top:-10px}.lateral{display:none}.portada .txt{gap:24px}}
-
-/* Sala isométrica */
-.iso .piso{fill:none;stroke:var(--corcho);stroke-dasharray:3 4}
-.iso .pared{fill:none;stroke:var(--madera);stroke-width:1}
-.iso .linea{fill:none;stroke:rgba(255,237,215,.42);stroke-width:.8;stroke-linejoin:round}
-.iso .tapa{fill:#2b1b10}.iso .frente{fill:#1d130b}.iso .lado{fill:#160e08}
-.iso .marco{fill:#0c0603;stroke:rgba(255,237,215,.55);stroke-width:.8}
-.iso .pantalla{fill:#1a110a;transition:fill .5s var(--ease)}
-.iso .brillo{opacity:0;transition:opacity .6s var(--ease)}
-.iso .pc{cursor:pointer;outline:none}
-.iso .pc.on .pantalla{fill:#f5dcbc}
-.iso .pc.on .brillo{opacity:.55}
-.iso .pc .renglon{stroke:#7a5a3c;stroke-width:1.1;opacity:0;transition:opacity .4s}
-.iso .pc.on .renglon{opacity:1}
-.iso .pc.falla .pantalla{fill:#1a110a}
-.iso .pc.falla .brillo{opacity:0}
-.iso .pc.falla .renglon{opacity:0}
-.iso .pc .cruz{stroke:var(--crema);stroke-width:1.6;opacity:0;transition:opacity .3s}
-.iso .pc.falla .cruz{opacity:1}
-.iso .pc .num{fill:var(--madera);font:500 9px Inter,sans-serif;transition:fill .3s}
-.iso .pc.ahora .num,.iso .pc:hover .num,.iso .pc:focus-visible .num{fill:var(--crema)}
-.iso .pc .aro{fill:none;stroke:var(--crema);stroke-width:1;stroke-dasharray:3 3;opacity:0;transition:opacity .25s}
-.iso .pc.ahora .aro,.iso .pc:hover .aro,.iso .pc:focus-visible .aro{opacity:1}
-.iso .qr rect{fill:var(--crema)}
-html.js .iso .dib{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.8s var(--cine)}
-html.js .iso.ok .dib{stroke-dashoffset:0}
-html.js .iso .pc{opacity:0;transform:translateY(-14px);transition:opacity .6s var(--ease),transform .8s var(--cine);transition-delay:calc(var(--i)*45ms + 500ms)}
-html.js .iso.ok .pc{opacity:1;transform:none}
-
-section{padding:clamp(80px,12vw,170px) var(--pad) 0}
-.cabeza{display:flex;justify-content:space-between;gap:20px;font-size:12px;color:var(--madera);padding-bottom:16px;border-bottom:1px dashed var(--corcho);margin-bottom:clamp(28px,4vw,56px)}
-
-/* Qué revisa: pictogramas de línea que se dibujan */
-.revisa{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,7fr);gap:var(--g)}
-.iconos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px dashed var(--corcho);border-left:1px dashed var(--corcho)}
-.iconos div{border-right:1px dashed var(--corcho);border-bottom:1px dashed var(--corcho);padding:clamp(16px,2vw,28px);display:grid;gap:18px;align-content:space-between;min-height:clamp(150px,16vw,220px);transition:background-color .4s var(--ease)}
-.iconos div:hover{background:var(--corteza)}
-.iconos svg{width:clamp(44px,4.4vw,64px);height:auto;fill:none;stroke:var(--crema);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
-.iconos span{font-size:13px}
-html.js [data-dibujo] svg *{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.2s var(--cine)}
-html.js [data-dibujo].ok svg *{stroke-dashoffset:0}
-html.js [data-dibujo] div:nth-child(3n+2) svg *{transition-delay:.15s}
-html.js [data-dibujo] div:nth-child(3n) svg *{transition-delay:.3s}
-@media (max-width:900px){.revisa{grid-template-columns:1fr;gap:28px}}
-@media (max-width:520px){.iconos{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
-/* Recorrido: puerta con QR → celular → reporte */
-.recorrido{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--g)}
-.paso{display:grid;gap:18px;align-content:start}
-.paso .marco-d{aspect-ratio:4/3;background:var(--corteza);border-radius:12px;display:grid;place-items:center;overflow:hidden}
-.paso svg{width:62%;height:auto;fill:none;stroke:var(--crema);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
-.paso .n{font-size:12px;color:var(--madera)}
-.paso h3{font-size:var(--t-hs);line-height:1.09}
-.paso p{font-size:16px;font-weight:400;line-height:1.4;text-transform:none;color:var(--crema-2);max-width:34ch}
-@media (max-width:860px){.recorrido{grid-template-columns:1fr;gap:48px}}
-
-.graf{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:clamp(24px,4vw,64px)}
-.graf .top{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:28px}
-.lectura{font-size:12px;color:var(--crema-2);min-height:1em;margin-top:16px}
-@media (max-width:900px){.graf{grid-template-columns:1fr}}
-.dos{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,7fr);gap:var(--g)}
-@media (max-width:900px){.dos{grid-template-columns:1fr;gap:28px}}
-.piezas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px dashed var(--corcho)}
-.piezas a{padding:24px 18px 28px 0;display:grid;gap:12px;align-content:start;border-bottom:1px dashed var(--corcho)}
-.piezas b{font-size:var(--t-hs);font-weight:500;display:flex;justify-content:space-between;padding-right:8px}
-.piezas b i{font-style:normal;transition:transform .35s var(--ease)}
-.piezas a:hover b i{transform:translate(4px,-4px)}
-.piezas p{font-size:15px;font-weight:400;line-height:1.35;text-transform:none;color:var(--crema-2);max-width:30ch}
-@media (max-width:900px){.piezas{grid-template-columns:1fr 1fr}}
-@media (prefers-reduced-motion:reduce){html.js .iso .pc{opacity:1;transform:none;transition:none}html.js .iso .dib,html.js [data-dibujo] svg *{stroke-dashoffset:0;transition:none}}
+@media (max-width:900px){.portada{grid-template-columns:1fr}}
+.colcha{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,.9vw,12px)}
+.parche{appearance:none;font:inherit;color:var(--tx);cursor:pointer;aspect-ratio:1/.86;border:0;border-radius:4px;background:var(--fondo2);position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:clamp(8px,1vw,14px);
+  box-shadow:0 1px 0 rgba(51,63,38,.12);transform:rotate(var(--rot,0deg));transition:background-color .25s,color .25s,transform .35s var(--ease)}
+.parche::before{content:"";position:absolute;inset:5px;border:1.5px dashed var(--ln);border-radius:2px;pointer-events:none;transition:border-color .25s}
+.parche b{font:400 clamp(22px,2.6vw,40px)/1 var(--f-num)}
+.parche span{font-size:12px;font-weight:700;color:var(--tx2)}
+.parche:hover{transform:rotate(0) translateY(-2px)}
+.parche:hover::before{border-color:var(--tx2)}
+.parche.f{background:var(--mostaza);color:#2b2010}
+.parche.f::before{border-color:#2b2010;border-style:dashed}
+.parche.f span{color:#2b2010}
+.parche:active{transform:scale(.97)}
+html.js .colcha .parche{opacity:0;translate:0 -14px;transition:background-color .25s,color .25s,transform .35s var(--ease),opacity .5s var(--ease),translate .6s var(--cine);transition-delay:0s,0s,0s,calc(var(--i)*40ms + 400ms),calc(var(--i)*40ms + 400ms)}
+html.js .colcha.ok .parche{opacity:1;translate:0 0}
+.costura{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:baseline;border-top:1.5px dashed var(--ln);padding-top:16px;margin-top:16px}
+.costura b{font:400 clamp(32px,3.4vw,52px)/1 var(--f-num)}
+.costura .ayuda{margin-left:auto;font-size:14px;color:var(--tx2);font-weight:600}
+@media (max-width:700px){.costura .ayuda{margin-left:0}}
+@media (prefers-reduced-motion:reduce){html.js .colcha .parche{opacity:1;translate:0 0;transition:none}.parche{transform:none}}
 </style>
 </head>
-<body class="franjas">
-<div class="grano" aria-hidden="true"></div>
+<body>
 <nav class="barra" aria-label="Principal">
-  <a class="marca" href="#"><b>RS</b><span class="nom">Relevamiento</span></a>
-  <div data-estilos="raiz" data-actual="taller"></div>
-  <ul>
-    <li class="mov"><a href="manual/manual.html">Manual</a></li>
-    <li class="solo-ancho"><a href="imprimibles/index.html">Imprimibles</a></li>
-    <li class="solo-ancho"><a href="#instalar">Instalar</a></li>
-    <li><a href="app-web/Index.html">Abrir la app</a></li>
-  </ul>
+  <a class="marca" href="#"><span class="nom">Relevamiento</span></a>
+  <div data-estilos="raiz" data-actual="lino"></div>
+  <ul><li class="mov"><a href="manual/manual.html">Manual</a></li><li class="ancho"><a href="imprimibles/index.html">Imprimibles</a></li><li class="ancho"><a href="#instalar">Instalar</a></li><li><a class="btn" href="app-web/Index.html" style="height:40px;padding:0 18px;font-size:15px">Abrir la app</a></li></ul>
 </nav>
 
 <header class="portada">
   <div class="txt">
-    <div>
-      <p class="sub">Planilla y app para docentes de informática</p>
-      <h1 class="letras">Relevamiento / de salas / informáticas</h1>
-      <p class="lead">Registrá en pocos toques el estado de cada equipo, los cables, internet, la limpieza y el mobiliario de la sala.</p>
-    </div>
-    <div class="estado" data-ap data-demora="900">
-      <div class="fila"><div><b id="cuenta">20</b> <small>de 20 funcionan</small></div><small>Puntaje <span id="puntaje">100</span></small></div>
-      <p class="eq" id="eq" aria-live="polite">Tocá un equipo del dibujo para marcarle una falla</p>
-      <hr class="raya">
-      <div class="acciones"><a class="btn" href="app-web/Index.html">Abrir la app <span class="fl">→</span></a><a class="btn-f" href="manual/manual.html">Ver el manual</a></div>
+    <span class="sello">Salas de informática</span>
+    <h1 class="letras">Relevamiento de salas informáticas</h1>
+    <p class="lead" data-ap data-demora="500">Cada equipo, los cables, internet, la limpieza y el mobiliario, registrados en pocos toques. Los reportes salen solos.</p>
+    <div class="acciones" data-ap data-demora="650"><a class="btn" href="app-web/Index.html">Abrir la app <i>→</i></a><a class="btn sec" href="manual/manual.html">Ver el manual</a></div>
+  </div>
+  <div>
+    <div class="colcha" id="colcha" role="group" aria-label="Una sala con 20 equipos, uno por parche. Tocá un parche para marcarle una falla."></div>
+    <div class="costura" data-ap data-demora="900" aria-live="polite">
+      <div><b id="c-ok">20</b> <span>de 20 funcionan</span></div>
+      <div><span>Puntaje</span> <b id="c-pts">100</b></div>
+      <span class="ayuda">Tocá un parche para marcarle una falla</span>
     </div>
   </div>
-  <div class="lienzo"><svg class="iso" id="iso" viewBox="0 0 900 640" role="group" aria-label="Dibujo de una sala con 20 equipos. Cada equipo es un botón: tocalo para marcarle una falla."></svg></div>
-  <span class="lateral" aria-hidden="true">Control de salas — Uruguay, 2026</span>
 </header>
 
+<div class="cinta" aria-hidden="true"><div>
+  <span>Equipos</span><span>Monitor</span><span>Teclado y teclas</span><span>Ratón</span><span>Internet</span><span>Cables de poder</span><span>VGA · HDMI · DP</span><span>Limpieza</span><span>Orden</span><span>Mobiliario</span>
+  <span>Equipos</span><span>Monitor</span><span>Teclado y teclas</span><span>Ratón</span><span>Internet</span><span>Cables de poder</span><span>VGA · HDMI · DP</span><span>Limpieza</span><span>Orden</span><span>Mobiliario</span>
+</div></div>
+
 <main>
-<section id="revisa">
-  <div class="cabeza"><span>01 — Qué revisa</span><span>9 puntos por sala</span></div>
-  <div class="revisa">
-    <div><h2 class="h letras">Todo lo / que se rompe</h2><p class="cuerpo-s" style="margin-top:22px;max-width:30ch">Cada punto suma o resta en el puntaje de 0 a 100 de la sala.</p></div>
-    <div class="iconos" data-dibujo>
-      <div><svg viewBox="0 0 64 64" aria-hidden="true"><rect pathLength="1" x="6" y="10" width="52" height="34" rx="3"/><path pathLength="1" d="M26 44v8M18 54h28"/></svg><span>Equipos que encienden</span></div>
-      <div><svg viewBox="0 0 64 64" aria-hidden="true"><rect pathLength="1" x="4" y="20" width="56" height="26" rx="3"/><path pathLength="1" d="M11 28h4M20 28h4M29 28h4M38 28h4M47 28h6M11 36h6M22 36h20M47 36h6"/></svg><span>Teclado y teclas</span></div>
-      <div><svg viewBox="0 0 64 64" aria-hidden="true"><path pathLength="1" d="M32 8c-11 0-18 8-18 20v12c0 10 8 16 18 16s18-6 18-16V28C50 16 43 8 32 8z"/><path pathLength="1" d="M32 8v16M14 28h36"/></svg><span>Ratón</span></div>
-      <div><svg viewBox="0 0 64 64" aria-hidden="true"><path pathLength="1" d="M8 26c14-13 34-13 48 0M16 34c9-8 23-8 32 0M24 42c5-4 11-4 16 0"/><circle pathLength="1" cx="32" cy="50" r="2.5"/></svg><span>Internet</span></div>
-      <div><svg viewBox="0 0 64 64" aria-hidden="true"><path pathLength="1" d="M24 6v12M40 6v12M18 18h28v12a14 14 0 0 1-28 0V18zM32 44v14"/></svg><span>Cables de poder</span></div>
-      <div><svg viewBox="0 0 64 64" aria-hidden="true"><path pathLength="1" d="M10 22h44l-6 18H16z"/><path pathLength="1" d="M20 28h24M32 40v18"/></svg><span>Cables VGA, HDMI y DP</span></div>
-      <div><svg viewBox="0 0 64 64" aria-hidden="true"><path pathLength="1" d="M40 6L28 34"/><path pathLength="1" d="M20 32l16 6-6 20c-8 0-16-4-18-10z"/></svg><span>Limpieza</span></div>
-      <div><svg viewBox="0 0 64 64" aria-hidden="true"><path pathLength="1" d="M20 8h24v24H20zM16 32h32M20 32v24M44 32v24"/></svg><span>Orden de sillas y equipos</span></div>
-      <div><svg viewBox="0 0 64 64" aria-hidden="true"><path pathLength="1" d="M6 24h52M12 24v30M52 24v30"/><path pathLength="1" d="M18 16l10-6M30 18l12-8M44 18l8-5"/></svg><span>Mobiliario rayado</span></div>
-    </div>
+<section id="cifras" data-menu="La sala en números">
+  <div class="cab"><h2 class="letras">Una sala, en tres números</h2><p>Lo que la planilla calcula con cada relevamiento.</p></div>
+  <div class="cifras">
+    <div data-ap><b data-hasta="100">0</b><p>Puntaje máximo de una sala, de 0 a 100.</p></div>
+    <div data-ap data-demora="100"><b data-hasta="3">0</b><p>Reportes listos: mes, semestre y año.</p></div>
+    <div data-ap data-demora="200"><b data-hasta="1">0</b><p>QR por sala, pegado en la puerta.</p></div>
   </div>
 </section>
 
-<section id="recorrido">
-  <div class="cabeza"><span>02 — Cómo se usa</span><span>3 pasos</span></div>
-  <div class="recorrido" data-dibujo>
-    <div class="paso"><div class="marco-d"><svg viewBox="0 0 120 90" aria-hidden="true"><path pathLength="1" d="M34 84V8h52v76"/><path pathLength="1" d="M78 46h3"/><rect pathLength="1" x="46" y="20" width="22" height="22" rx="1"/><path pathLength="1" d="M50 24h5v5h-5zM59 24h5v5h-5zM50 33h5v5h-5zM59 34h2M63 37h1M59 38h1"/><path pathLength="1" d="M10 84h100"/></svg></div><span class="n">01</span><h3>El QR en la puerta</h3><p>Cada sala tiene su QR. Lo escaneás y se abre lista para relevar, con fecha y hora.</p></div>
-    <div class="paso"><div class="marco-d"><svg viewBox="0 0 120 90" aria-hidden="true"><rect pathLength="1" x="40" y="6" width="40" height="78" rx="7"/><path pathLength="1" d="M54 12h12"/><path pathLength="1" d="M48 24h8v6h-8zM58 24h8v6h-8zM68 24h5v6h-5zM48 34h8v6h-8zM58 34h8v6h-8zM68 34h5v6h-5zM48 44h8v6h-8zM58 44h8v6h-8z"/><path pathLength="1" d="M48 62h24v10H48z"/></svg></div><span class="n">02</span><h3>Equipo por equipo</h3><p>Tocás cada PC y marcás monitor, teclado, ratón, internet y cables. También por voz.</p></div>
-    <div class="paso"><div class="marco-d"><svg viewBox="0 0 120 90" aria-hidden="true"><path pathLength="1" d="M14 80h92"/><path pathLength="1" d="M22 80V52M36 80V44M50 80V56M64 80V36M78 80V30M92 80V22"/><path pathLength="1" d="M22 40l14-8 14 10 14-16 14-6 14-8"/></svg></div><span class="n">03</span><h3>El reporte</h3><p>Puntaje por mes, semestre o año, con los problemas que más se repiten y lo pendiente.</p></div>
+<section id="uso" data-menu="Cómo se usa">
+  <div class="cab"><h2 class="letras">Así se usa</h2><p>De la puerta de la sala al reporte del mes.</p></div>
+  <div class="pasos3">
+    <div data-ap><h3>Escaneás el QR de la puerta</h3><p>Se abre la sala lista para relevar, con la fecha y la hora del momento.</p></div>
+    <div data-ap data-demora="120"><h3>Revisás equipo por equipo</h3><p>Monitor, teclado, ratón, internet y cables de cada PC. También dictando por voz.</p></div>
+    <div data-ap data-demora="240"><h3>Mirás el reporte</h3><p>Puntaje por mes, semestre o año, con los problemas que más se repiten.</p></div>
   </div>
 </section>
 
-<section id="reportes" data-grafica>
-  <div class="cabeza"><span>03 — Reportes de un vistazo</span><span>Datos de ejemplo</span></div>
+<section id="reportes" data-grafica data-menu="Reportes">
+  <div class="cab"><h2>Puntaje por mes</h2><p>Datos de ejemplo. Tocá una barra para ver el mes.</p></div>
   <div class="graf">
-    <div>
-      <div class="top"><h2 class="h">Puntaje por mes</h2><div class="filtros" role="group" aria-label="Sala"><button type="button" data-v="todas" aria-pressed="true">Todas</button><button type="button" data-v="s1" aria-pressed="false">Sala 1</button><button type="button" data-v="s2" aria-pressed="false">Sala 2</button></div></div>
-      <div class="barras"></div><div class="meses" aria-hidden="true"></div><p class="lectura" aria-live="polite"></p>
-    </div>
-    <div><p class="hs" style="margin-bottom:18px">Último relevamiento</p><span class="numero"></span><p class="de cuerpo-s" style="margin-top:8px"></p><div class="apilada" aria-hidden="true"></div><ul class="ley"></ul></div>
+    <div><div class="filtros" role="group" aria-label="Sala"><button type="button" data-v="todas" aria-pressed="true">Todas</button><button type="button" data-v="s1" aria-pressed="false">Sala 1</button><button type="button" data-v="s2" aria-pressed="false">Sala 2</button></div>
+      <div class="barras"></div><div class="meses" aria-hidden="true"></div><p class="lectura" aria-live="polite"></p></div>
+    <div><p class="etq" style="margin-bottom:12px">Último relevamiento</p><span class="numero"></span><p class="de" style="margin-top:6px;color:var(--tx2)"></p><div class="apilada" aria-hidden="true"></div><ul class="ley"></ul></div>
   </div>
 </section>
 
-<section id="piezas">
-  <div class="cabeza"><span>04 — Todo lo que trae</span><span>4 piezas</span></div>
-  <div class="piezas">
-    <a href="app-web/Index.html"><b>La app <i>↗</i></b><p>Arranca en vista previa. Con «Conectar mi planilla» guarda en tu Google Sheet.</p></a>
-    <a href="manual/manual.html"><b>Manual <i>↗</i></b><p>Video narrado de 3 minutos y 20 segundos, audio y paso a paso.</p></a>
-    <a href="imprimibles/index.html"><b>Imprimibles <i>↗</i></b><p>Horarios, numeración de equipos con el logo y reglamento.</p></a>
-    <a href="planilla/Relevamiento%20de%20salas%20informaticas.xlsx"><b>Planilla <i>↓</i></b><p>Archivo .xlsx para abrir en Google Sheets.</p></a>
-  </div>
-</section>
-
-<section id="instalar">
-  <div class="cabeza"><span>05 — Con tu propia planilla</span><span>4 pasos</span></div>
-  <div class="dos">
-    <h2 class="h letras">Instalala / en tu Drive</h2>
+<section id="instalar" data-menu="Instalar en tu Drive">
+  <div class="inst">
+    <h2>Con tu propia planilla</h2>
     <ol class="pasos">
       <li><p>Subí la planilla a Google Drive y abrila como Hoja de cálculo de Google.</p></li>
       <li><p>En la planilla, andá a <b>Extensiones › Apps Script</b> y pegá <code>Codigo.gs</code> e <code>Index.html</code> de la carpeta <a href="https://github.com/adelvalle2010/relevamiento-salas/tree/main/app-web">app-web</a>.</p></li>
@@ -196,95 +127,34 @@ html.js [data-dibujo] div:nth-child(3n) svg *{transition-delay:.3s}
     </ol>
   </div>
 </section>
-</main>
 
-<footer class="pie" style="margin-top:clamp(80px,12vw,170px)">
-  <hr class="raya">
-  <div class="fila">
-    <ul><li><a href="app-web/Index.html">Abrir la app</a></li><li><a href="manual/manual.html">Manual</a></li><li><a href="imprimibles/index.html">Imprimibles</a></li><li><a href="estilos/index.html">Otras versiones</a></li></ul>
-    <a class="credito" href="https://github.com/adelvalle2010/relevamiento-salas">Hecho por Prof. Andrés del Valle · código en GitHub</a>
+<section id="piezas" data-menu="Todo lo que trae">
+  <div class="piezas">
+    <a href="app-web/Index.html"><b>La app <span>↗</span></b><p>Arranca en vista previa. Con «Conectar mi planilla» guarda en tu Google Sheet.</p></a>
+    <a href="manual/manual.html"><b>Manual <span>↗</span></b><p>Video narrado de 3 minutos y 20 segundos, audio y paso a paso.</p></a>
+    <a href="imprimibles/index.html"><b>Imprimibles <span>↗</span></b><p>Horarios, numeración de equipos y reglamento.</p></a>
+    <a href="planilla/Relevamiento%20de%20salas%20informaticas.xlsx"><b>Planilla <span>↓</span></b><p>Archivo .xlsx para abrir en Google Sheets.</p></a>
   </div>
-  <p class="grande" aria-hidden="true">Relevamiento</p>
-  <p class="micro">Las gráficas de esta página usan datos de ejemplo. Google Sheets y Google Drive son marcas de Google LLC.</p>
+</section>
+</main>
+<footer>
+  <p class="nombre" aria-hidden="true">Relevamiento</p>
+  <div class="fila"><ul><li><a href="app-web/Index.html">Abrir la app</a></li><li><a href="manual/manual.html">Manual</a></li><li><a href="imprimibles/index.html">Imprimibles</a></li><li><a href="estilos/index.html">Otras versiones</a></li></ul><a href="https://github.com/adelvalle2010/relevamiento-salas">Hecho por Prof. Andrés del Valle · código en GitHub</a></div>
 </footer>
-<script src="estilos/portada.js?v=3"></script>
+<script src="estilos/portada.js?v=5"></script>
 <script>
-// Sala isométrica: 20 puestos dibujados en proyección isométrica. Un recorrido revisa equipo por equipo;
-// tocar uno lo marca con falla y actualiza la cuenta y el puntaje.
+// Colcha: 20 parches cosidos, uno por equipo. Dos llegan con falla; tocar un parche la marca o la saca.
 (function(){
-  var svg=document.getElementById('iso'),NS='http://www.w3.org/2000/svg',S=46,OX=420,OY=150,P=window.PORTADA||{};
-  function iso(x,y,z){return [OX+(x-y)*.866*S,OY+(x+y)*.5*S-(z||0)*S]}
-  function pts(a){return a.map(function(p){var q=iso(p[0],p[1],p[2]);return q[0].toFixed(1)+','+q[1].toFixed(1)}).join(' ')}
-  function el(t,at,padre){var e=document.createElementNS(NS,t);for(var k in at)e.setAttribute(k,at[k]);(padre||svg).appendChild(e);return e}
-  var W=10.4,D=9.6,H=3;
-  // Defs: brillo de pantalla
-  var defs=el('defs',{});var g=el('radialGradient',{id:'brillo',cx:'50%',cy:'50%',r:'50%'},defs);
-  el('stop',{offset:'0','stop-color':'#ffedd7','stop-opacity':'.9'},g);el('stop',{offset:'1','stop-color':'#ffedd7','stop-opacity':'0'},g);
-  // Piso y paredes
-  el('polygon',{class:'piso',points:pts([[0,0],[W,0],[W,D],[0,D]])});
-  el('polyline',{class:'pared dib',pathLength:1,points:pts([[0,D,0],[0,0,0],[W,0,0],[W,0,H],[0,0,H],[0,D,H],[0,D,0]])});
-  el('polyline',{class:'pared dib',pathLength:1,points:pts([[0,0,0],[0,0,H]])});
-  // Ventana en la pared del fondo
-  el('polygon',{class:'pared dib',pathLength:1,points:pts([[3,0,1.2],[7.4,0,1.2],[7.4,0,2.5],[3,0,2.5]])});
-  el('polyline',{class:'pared dib',pathLength:1,points:pts([[5.2,0,1.2],[5.2,0,2.5]])});
-  // Puerta con QR en la pared izquierda
-  el('polygon',{class:'pared dib',pathLength:1,points:pts([[0,6.6,0],[0,8.4,0],[0,8.4,2.2],[0,6.6,2.2]])});
-  var qr=el('g',{class:'qr'});
-  [[0,0],[1,0],[0,1],[2,1],[1,2],[2,2],[0,2]].forEach(function(c){el('polygon',{points:pts([[0,7.2+c[0]*.14,1.66-c[1]*.14],[0,7.33+c[0]*.14,1.66-c[1]*.14],[0,7.33+c[0]*.14,1.53-c[1]*.14],[0,7.2+c[0]*.14,1.53-c[1]*.14]])},qr)});
-  // Escritorio del docente
-  caja(1,1,2.2,1,.78);
-  // Puestos: 4 filas de 5
-  var pcs=[],orden=[];
-  for(var r=0;r<4;r++)for(var c=0;c<5;c++)orden.push([c,r]);
-  orden.sort(function(a,b){return (a[0]+a[1])-(b[0]+b[1])||a[1]-b[1]});
-  var numeros={};
-  orden.forEach(function(cr){var c=cr[0],r=cr[1],n=r*5+c+1,x=3.2+c*1.42,y=2.6+r*1.75;numeros[n]=puesto(x,y,n)});
-  for(var i=1;i<=20;i++)pcs.push(numeros[i]);
-  function caja(x,y,w,d,h){
-    el('polygon',{class:'frente',points:pts([[x,y+d,0],[x+w,y+d,0],[x+w,y+d,h],[x,y+d,h]])});
-    el('polygon',{class:'lado',points:pts([[x+w,y,0],[x+w,y+d,0],[x+w,y+d,h],[x+w,y,h]])});
-    el('polygon',{class:'tapa',points:pts([[x,y,h],[x+w,y,h],[x+w,y+d,h],[x,y+d,h]])});
-    el('polyline',{class:'linea',points:pts([[x,y+d,0],[x,y+d,h],[x,y,h],[x+w,y,h],[x+w,y+d,h],[x,y+d,h]])});
-    el('polyline',{class:'linea',points:pts([[x+w,y+d,h],[x+w,y+d,0],[x+w,y,0],[x+w,y,h]])});
-  }
-  function puesto(x,y,n){
-    var gp=el('g',{class:'pc',tabindex:0,role:'button','aria-pressed':'false','aria-label':'Equipo '+n,style:'--i:'+(n-1)});
-    var hold=svg;svg=gp;
-    caja(x,y,1.1,.72,.74);
-    var mx=x+.14,my=y+.16,mw=.82,mz=.92,mh=.56;
-    el('polyline',{class:'linea',points:pts([[mx+mw/2,my,.74],[mx+mw/2,my,mz]])});
-    el('polygon',{class:'marco',points:pts([[mx-.04,my,mz-.04],[mx+mw+.04,my,mz-.04],[mx+mw+.04,my,mz+mh+.04],[mx-.04,my,mz+mh+.04]])});
-    var c=iso(mx+mw/2,my,mz+mh/2);
-    el('ellipse',{class:'brillo',cx:c[0],cy:c[1],rx:36,ry:28,fill:'url(#brillo)'});
-    el('polygon',{class:'pantalla',points:pts([[mx,my,mz],[mx+mw,my,mz],[mx+mw,my,mz+mh],[mx,my,mz+mh]])});
-    [.4,.28,.16].forEach(function(z,k){el('polyline',{class:'renglon',points:pts([[mx+.1,my,mz+z],[mx+mw-.1-k*.14,my,mz+z]])})});
-    var a=iso(mx+.2,my,mz+.14),b=iso(mx+mw-.2,my,mz+mh-.14),a2=iso(mx+.2,my,mz+mh-.14),b2=iso(mx+mw-.2,my,mz+.14);
-    el('path',{class:'cruz',d:'M'+a+'L'+b+'M'+a2+'L'+b2});
-    el('polygon',{class:'linea',points:pts([[x+.2,y+.46,.74],[x+.86,y+.46,.74],[x+.86,y+.64,.74],[x+.2,y+.64,.74]])});
-    var t=iso(x+1.1,y+.72,.0);el('text',{class:'num',x:t[0]+4,y:t[1]+12}).textContent=n<10?'0'+n:n;
-    var cc=iso(x+.55,y+.36,.74);el('ellipse',{class:'aro',cx:cc[0],cy:cc[1]-2,rx:44,ry:26});
-    svg=hold;return gp;
-  }
-  // Estado y puntaje
-  var cuenta=document.getElementById('cuenta'),pje=document.getElementById('puntaje'),eq=document.getElementById('eq');
-  function contar(){var ok=pcs.filter(function(p){return p.classList.contains('on')&&!p.classList.contains('falla')}).length;cuenta.textContent=ok;pje.textContent=Math.round(ok/20*100)}
-  function alternar(p){var f=!p.classList.contains('falla');p.classList.toggle('falla',f);p.classList.add('on');p.setAttribute('aria-pressed',f);
-    var n=pcs.indexOf(p)+1;eq.textContent='Equipo '+n+(f?': marcado con falla':': funciona');contar();parar()}
-  pcs.forEach(function(p){p.addEventListener('click',function(){alternar(p)});p.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();alternar(p)}})});
-  // Encendido en cascada y un recorrido que revisa equipo por equipo
-  var tRec=null,iRec=0,fallas={7:'Teclado: faltan 2 teclas',14:'No enciende'};
-  function encender(){pcs.forEach(function(p,i){setTimeout(function(){p.classList.add('on');contar()},P.quieto?0:900+i*60)});
-    if(P.quieto){[7,14].forEach(function(n){pcs[n-1].classList.add('falla')});contar();return}
-    setTimeout(recorrer,900+20*60+600)}
-  function recorrer(){tRec=setInterval(function(){pcs.forEach(function(p){p.classList.remove('ahora')});
-    var p=pcs[iRec],n=iRec+1;p.classList.add('ahora');
-    if(fallas[n]&&!p.classList.contains('falla')){p.classList.add('falla');p.setAttribute('aria-pressed','true');contar()}
-    eq.textContent='Revisando equipo '+n+' · '+(p.classList.contains('falla')?(fallas[n]||'con falla'):'todo bien');
-    iRec++;if(iRec>=20){parar();setTimeout(function(){eq.textContent='Tocá un equipo del dibujo para marcarle una falla'},1400)}},520)}
-  function parar(){if(tRec){clearInterval(tRec);tRec=null}pcs.forEach(function(p){p.classList.remove('ahora')})}
-  contar();cuenta.textContent='0';pje.textContent='0';
-  if('IntersectionObserver' in window&&!P.quieto){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){svg.classList.add('ok');encender();io.disconnect()}});io.observe(svg)}
-  else{svg.classList.add('ok');encender()}
+  var c=document.getElementById('colcha'),P=window.PORTADA||{},h='';
+  for(var i=1;i<=20;i++){var n=i<10?'0'+i:''+i,r=((i*37)%7-3)*.35;
+    h+='<button type="button" class="parche" style="--i:'+(i-1)+';--rot:'+r.toFixed(2)+'deg" aria-pressed="false" aria-label="Equipo '+i+'"><b>'+n+'</b><span>Funciona</span></button>'}
+  c.innerHTML=h;var ps=[].slice.call(c.children);
+  function marcar(p,f){p.classList.toggle('f',f);p.setAttribute('aria-pressed',f);p.querySelector('span').textContent=f?'Falla':'Funciona';contar()}
+  function contar(){var ok=ps.filter(function(p){return !p.classList.contains('f')}).length;
+    document.getElementById('c-ok').textContent=ok;document.getElementById('c-pts').textContent=Math.round(ok/20*100)}
+  c.addEventListener('click',function(e){var p=e.target.closest('.parche');if(p)marcar(p,!p.classList.contains('f'))});
+  function abrir(){c.classList.add('ok');setTimeout(function(){marcar(ps[6],true);marcar(ps[13],true)},P.quieto?0:1600)}
+  if(P.quieto||!('IntersectionObserver' in window))abrir();else requestAnimationFrame(function(){requestAnimationFrame(abrir)});
 })();
 </script>
 </body>

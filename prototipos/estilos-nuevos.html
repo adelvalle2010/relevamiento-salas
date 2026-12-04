@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estilos nuevos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Nunito:wght@400;600;700;800&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--pg:#f4f4f2;--pg-tx:#18181a;--pg-tx2:#5d5d63;--pg-ln:#dcdcd8;--pg-card:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pg:#111113;--pg-tx:#f1f1f3;--pg-tx2:#a1a1a8;--pg-ln:#2c2c31;--pg-card:#1a1a1d}}
+:root[data-theme="dark"]{--pg:#111113;--pg-tx:#f1f1f3;--pg-tx2:#a1a1a8;--pg-ln:#2c2c31;--pg-card:#1a1a1d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pg);color:var(--pg-tx);font:16px/1.5 Inter,system-ui,sans-serif}
+.cab{max-width:1240px;margin:0 auto;padding:40px 16px 8px}
+.cab h1{font-size:clamp(26px,3.4vw,40px);line-height:1.1;margin:0 0 10px;font-weight:700;letter-spacing:-.02em}
+.cab p{margin:0;color:var(--pg-tx2);max-width:68ch}
+.ir{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.ir a{padding:8px 14px;border:1px solid var(--pg-ln);border-radius:999px;color:inherit;text-decoration:none;font-weight:500;font-size:14px;background:var(--pg-card)}
+.op{max-width:1240px;margin:0 auto;padding:40px 16px 8px}
+.op>header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:14px}
+.op>header h2{margin:0;font-size:24px;letter-spacing:-.01em}
+.op>header .le{font-size:13px;font-weight:600;color:var(--pg-tx2);text-transform:uppercase;letter-spacing:.1em}
+.op>header p{margin:0;color:var(--pg-tx2);flex-basis:100%;max-width:75ch}
+.ficha{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0 0 14px;font-size:13px;color:var(--pg-tx2)}
+.sw{display:inline-flex;align-items:center;gap:6px;font-family:"JetBrains Mono",monospace;font-size:12px}
+.sw i{width:18px;height:18px;border-radius:4px;border:1px solid rgba(127,127,127,.35);display:inline-block}
+.par{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}.par>div{min-width:0}
+@media (max-width:900px){.par{grid-template-columns:minmax(0,1fr)}}
+.marco{border-radius:14px;overflow:hidden;border:1px solid var(--pg-ln);min-width:0}
+.rot{font-size:12px;color:var(--pg-tx2);margin:6px 2px 0}
+
+/* Muestras: cada opción define sus variables y la misma estructura las usa. */
+.m{background:var(--bg);color:var(--tx);font-family:var(--f-cuerpo);height:100%;display:flex;flex-direction:column}
+.m .barra{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--ln);font-size:13px}
+.m .marca{font-family:var(--f-tit);font-weight:var(--w-tit);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.m .nav{display:flex;gap:14px;align-items:center;color:var(--tx2)}
+.m .nav b{color:var(--tx);font-weight:600}
+.m .btnm{border:1px solid currentColor;border-radius:999px;padding:4px 11px;color:var(--tx)}
+.m .hero{padding:26px 18px 22px;display:grid;gap:14px;flex:1}
+.m .eti{font-size:12px;color:var(--tx2);letter-spacing:.06em}
+.m h3{margin:0;font-family:var(--f-tit);font-weight:var(--w-tit);font-size:var(--t-tit);line-height:var(--lh-tit);letter-spacing:var(--ls-tit);text-transform:var(--tt-tit)}
+.m h3 em{font-style:normal;color:var(--ac)}
+.m .lead{margin:0;color:var(--tx2);max-width:44ch;font-size:15px}
+.m .cta{display:flex;gap:10px;flex-wrap:wrap}
+.m .b1,.m .b2{font:600 14px var(--f-cuerpo);padding:10px 16px;border-radius:var(--r);border:1px solid var(--tx);cursor:pointer}
+.m .b1{background:var(--btn);color:var(--btn-tx);border-color:var(--btn)}
+.m .b2{background:none;color:var(--tx)}
+.m .nota{font-size:12px;color:var(--tx2)}
+/* App */
+.a{background:var(--bg);color:var(--tx);font-family:var(--f-cuerpo);height:100%}
+.a .top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px;gap:8px}
+.a .top b{font-family:var(--f-tit);font-weight:var(--w-tit);font-size:17px;letter-spacing:var(--ls-tit);text-transform:var(--tt-app)}
+.a .top span{font-size:12px;color:var(--tx2)}
+.a .tabs{display:flex;gap:4px;padding:0 12px 10px;border-bottom:1px solid var(--ln);overflow:hidden}
+.a .tabs span{font-size:12.5px;padding:6px 10px;border-radius:var(--r);color:var(--tx2);white-space:nowrap}
+.a .tabs span.on{background:var(--tab-on);color:var(--tab-on-tx);font-weight:600}
+.a .cuerpo{padding:14px;display:grid;gap:12px}
+.a .card{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);padding:14px;box-shadow:var(--sombra)}
+.a .card h4{margin:0 0 10px;font-size:14px;font-weight:700;display:flex;justify-content:space-between}
+.a .card h4 small{font-weight:400;color:var(--tx2)}
+.a .pcs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.a .pc{font:600 12px var(--f-num);padding:8px 0;text-align:center;border-radius:calc(var(--r)*.6);background:var(--ok-bg);color:var(--ok-tx);border:1px solid var(--ok-ln);cursor:pointer}
+.a .pc.f{background:var(--mal-bg);color:var(--mal-tx);border-color:var(--mal-ln)}
+.a .fila{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:7px 0;border-top:1px solid var(--ln)}
+.a .fila:first-of-type{border-top:0}
+.a .chip{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--chip);color:var(--chip-tx)}
+.a .pie{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--ln);border-radius:var(--r);padding:10px 12px}
+.a .pje{display:flex;align-items:center;gap:10px;font-size:13px}
+.a .pje b{font:700 22px var(--f-num);color:var(--ac2)}
+.a .guardar{background:var(--btn);color:var(--btn-tx);border:0;border-radius:var(--r);padding:9px 14px;font:600 13px var(--f-cuerpo)}
+
+/* A · Lino (banco: fabric-texture) */
+.lino{--bg:#e5dfd3;--card:#efeae0;--tx:#2b3327;--tx2:#5f5f52;--ln:#c9c1b0;--ac:#b86f14;--ac2:#333f26;--btn:#333f26;--btn-tx:#efeae0;
+  --tab-on:#333f26;--tab-on-tx:#efeae0;--ok-bg:#efeae0;--ok-tx:#333f26;--ok-ln:#c9c1b0;--mal-bg:#e2891e;--mal-tx:#2b2010;--mal-ln:#b86f14;--chip:#333f26;--chip-tx:#efeae0;
+  --f-tit:Anton,Impact,sans-serif;--w-tit:400;--t-tit:clamp(40px,6vw,64px);--lh-tit:.95;--ls-tit:.01em;--tt-tit:uppercase;--tt-app:uppercase;--f-cuerpo:Nunito,system-ui,sans-serif;--f-num:Nunito,system-ui,sans-serif;--r:6px;--sombra:none}
+.lino .m,.lino .a{background-image:repeating-linear-gradient(0deg,rgba(51,63,38,.035) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(51,63,38,.035) 0 1px,transparent 1px 3px)}
+.lino .parches{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;max-width:420px}
+.lino .parches i{aspect-ratio:1;border:1.5px dashed #4d5a3c;border-radius:3px;background:#efeae0}
+.lino .parches i.f{background:#e2891e;border-color:#b86f14;border-style:solid}
+.lino .sello{display:inline-block;background:#333f26;color:#efeae0;padding:4px 10px;font:700 12px Nunito,sans-serif;letter-spacing:.14em;text-transform:uppercase;transform:rotate(-2deg);width:fit-content}
+
+/* B · Consola (banco: dark-dev-guide) */
+.consola{--bg:#191a23;--card:#22232f;--tx:#e7e7ee;--tx2:#9497ab;--ln:#34364a;--ac:#f2a154;--ac2:#f2a154;--btn:#f2a154;--btn-tx:#191a23;
+  --tab-on:#262838;--tab-on-tx:#f2a154;--ok-bg:#14151d;--ok-tx:#7bd88f;--ok-ln:#34364a;--mal-bg:#3a2a1c;--mal-tx:#f2a154;--mal-ln:#f2a154;--chip:#262838;--chip-tx:#f2a154;
+  --f-tit:Inter,system-ui,sans-serif;--w-tit:600;--t-tit:clamp(30px,4.2vw,44px);--lh-tit:1.08;--ls-tit:-.02em;--tt-tit:none;--tt-app:none;--f-cuerpo:Inter,system-ui,sans-serif;--f-num:"JetBrains Mono",Consolas,monospace;--r:8px;--sombra:0 4px 16px rgba(0,0,0,.4)}
+.consola .term{background:#14151d;border:1px solid #34364a;border-radius:8px;font:13px/1.65 "JetBrains Mono",Consolas,monospace;overflow:hidden}
+.consola .term .tb{display:flex;gap:6px;padding:8px 10px;border-bottom:1px solid #34364a}
+.consola .term .tb i{width:9px;height:9px;border-radius:50%;background:#4b4d63}
+.consola .term pre{margin:0;padding:10px 12px;color:#9497ab;white-space:pre-wrap}
+.consola .term .ok{color:#7bd88f}.consola .term .am{color:#f2a154}.consola .term .w{color:#e7e7ee}
+.consola .cur{display:inline-block;width:8px;height:15px;background:#f2a154;vertical-align:-2px;animation:parp 1s steps(1) infinite}
+@keyframes parp{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.consola .cur{animation:none}}
+
+/* C · Recorrido (banco: señalética de transporte) */
+.recorrido{--bg:#f7f7f5;--card:#ffffff;--tx:#1a1a1a;--tx2:#5c5c5c;--ln:#dedede;--ac:#d0312d;--ac2:#00843d;--btn:#1a1a1a;--btn-tx:#ffffff;
+  --tab-on:#00843d;--tab-on-tx:#ffffff;--ok-bg:#fff;--ok-tx:#1a1a1a;--ok-ln:#00843d;--mal-bg:#fff;--mal-tx:#d0312d;--mal-ln:#d0312d;--chip:#f2a900;--chip-tx:#1a1a1a;
+  --f-tit:Sora,system-ui,sans-serif;--w-tit:700;--t-tit:clamp(30px,4.4vw,46px);--lh-tit:1.02;--ls-tit:.01em;--tt-tit:uppercase;--tt-app:uppercase;--f-cuerpo:Inter,system-ui,sans-serif;--f-num:Sora,system-ui,sans-serif;--r:4px;--sombra:none}
+.recorrido .pc{border-width:2.5px;border-radius:999px}
+.recorrido .tabs span{border-radius:999px}
+.recorrido .linea{width:100%;max-width:460px;height:auto;display:block}
+.recorrido .marca i{width:16px;height:16px;border-radius:50%;border:4px solid #00843d;background:#fff;display:inline-block}
+.recorrido .leyenda{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#5c5c5c}
+.recorrido .leyenda span{display:inline-flex;align-items:center;gap:6px}
+.recorrido .leyenda i{width:22px;height:6px;border-radius:3px;display:inline-block}
+.recorrido .lead,.recorrido .eti{font-family:Inter,sans-serif}
+.recorrido .eti{text-transform:uppercase;font-family:Sora,sans-serif;letter-spacing:.14em;font-size:11px}
+</style>
+</head>
+<body>
+<div class="cab">
+  <h1>Tres estilos para reemplazar a Taller y Señal</h1>
+  <p>Los tres salen de tu banco de estilos. Original y Plano quedan como están. Elegí dos: se aplican a la portada (con su propio dibujo de la sala) y a la app (solo colores y letras, igual que hoy). Tocá los equipos de la app para marcar una falla.</p>
+  <div class="ir"><a href="#lino">A · Lino</a><a href="#consola">B · Consola</a><a href="#recorrido">C · Recorrido</a></div>
+</div>
+
+<section class="op lino" id="lino">
+  <header><span class="le">Opción A</span><h2>Lino</h2>
+    <p>Cálido y claro, como un cuaderno forrado en tela. Titulares altos en mayúscula, oliva para lo que funciona y mostaza para lo que falla. Se imprime bien y se lee al sol en el celular. Banco: <i>Fabric Texture</i>.</p></header>
+  <div class="ficha"><span class="sw"><i style="background:#e5dfd3"></i>#e5dfd3</span><span class="sw"><i style="background:#333f26"></i>#333f26</span><span class="sw"><i style="background:#e2891e"></i>#e2891e</span><span class="sw"><i style="background:#2b3327"></i>#2b3327</span><span>Anton + Nunito</span></div>
+  <div class="par">
+    <div><div class="marco"><div class="m">
+      <div class="barra"><span class="marca">RELEVAMIENTO</span><span class="nav"><span>Manual</span><b class="btnm">☰ Menú</b></span></div>
+      <div class="hero">
+        <span class="sello">Salas de informática</span>
+        <h3>Cada equipo, <em>cosido</em> a su planilla</h3>
+        <p class="lead">Registrá en pocos toques el estado de cada equipo, los cables, internet, la limpieza y el mobiliario.</p>
+        <div class="parches" data-parches></div>
+        <div class="cta"><button class="b1">Abrir la app</button><button class="b2">Ver el manual</button></div>
+      </div>
+    </div></div><p class="rot">Portada</p></div>
+    <div><div class="marco" data-app></div><p class="rot">App</p></div>
+  </div>
+</section>
+
+<section class="op consola" id="consola">
+  <header><span class="le">Opción B</span><h2>Consola</h2>
+    <p>Oscuro, como la pantalla de un editor de código. Un solo acento ámbar que marca lo que hay que mirar, verde para lo que anda y números en letra de máquina. Es el más «de informática» de los tres. Banco: <i>Dark Dev Guide</i>.</p></header>
+  <div class="ficha"><span class="sw"><i style="background:#191a23"></i>#191a23</span><span class="sw"><i style="background:#22232f"></i>#22232f</span><span class="sw"><i style="background:#f2a154"></i>#f2a154</span><span class="sw"><i style="background:#7bd88f"></i>#7bd88f</span><span>Inter + JetBrains Mono</span></div>
+  <div class="par">
+    <div><div class="marco"><div class="m">
+      <div class="barra"><span class="marca"><span style="color:#f2a154;font-family:'JetBrains Mono',monospace">&gt;_</span> relevamiento</span><span class="nav"><span>Manual</span><b class="btnm">☰ Menú</b></span></div>
+      <div class="hero">
+        <span class="eti" style="font-family:'JetBrains Mono',monospace;color:#f2a154">// salas de informática</span>
+        <h3>El estado de la sala, <em>en una línea de comando</em></h3>
+        <p class="lead">Registrá en pocos toques cada equipo, los cables, internet, la limpieza y el mobiliario.</p>
+        <div class="term"><div class="tb"><i></i><i></i><i></i></div><pre><span class="w">$ relevar --sala "Sala 1"</span>
+<span class="ok">✓</span> PC-01 … PC-06  <span class="ok">ok</span>
+<span class="am">✗ PC-07  teclado: faltan 3 teclas</span>
+<span class="ok">✓</span> PC-08 … PC-13  <span class="ok">ok</span>
+<span class="am">✗ PC-14  sin internet</span>
+<span class="ok">✓</span> PC-15 … PC-20  <span class="ok">ok</span>
+<span class="w">puntaje: <span class="am">90/100</span></span>  <span class="cur"></span></pre></div>
+        <div class="cta"><button class="b1">Abrir la app</button><button class="b2">Ver el manual</button></div>
+      </div>
+    </div></div><p class="rot">Portada</p></div>
+    <div><div class="marco" data-app></div><p class="rot">App</p></div>
+  </div>
+</section>
+
+<section class="op recorrido" id="recorrido">
+  <header><span class="le">Opción C</span><h2>Recorrido</h2>
+    <p>Claro y ordenado, como un mapa de subte: la sala es una línea y cada equipo una estación. Colores planos con significado fijo (verde anda, rojo falla, amarillo pendiente), alto contraste y sin sombras. Banco: <i>Señalética de transporte</i>.</p></header>
+  <div class="ficha"><span class="sw"><i style="background:#f7f7f5"></i>#f7f7f5</span><span class="sw"><i style="background:#00843d"></i>#00843d</span><span class="sw"><i style="background:#d0312d"></i>#d0312d</span><span class="sw"><i style="background:#f2a900"></i>#f2a900</span><span class="sw"><i style="background:#1a1a1a"></i>#1a1a1a</span><span>Sora + Inter</span></div>
+  <div class="par">
+    <div><div class="marco"><div class="m">
+      <div class="barra"><span class="marca"><i></i>RELEVAMIENTO</span><span class="nav"><span>Manual</span><b class="btnm">☰ Menú</b></span></div>
+      <div class="hero">
+        <span class="eti">Línea Sala 1 · 20 estaciones</span>
+        <h3>Recorré la sala <em>equipo por equipo</em></h3>
+        <p class="lead">De la puerta al último equipo: cada parada es una PC, y el puntaje se calcula solo al llegar.</p>
+        <svg class="linea" viewBox="0 0 460 132" role="img" aria-label="Línea de la sala con 20 equipos, dos con falla">
+          <path d="M14 30H250l30 30H446" fill="none" stroke="#00843d" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M280 60v44H446" fill="none" stroke="#f2a900" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+          <g id="estaciones"></g>
+        </svg>
+        <div class="leyenda"><span><i style="background:#00843d"></i>Funciona</span><span><i style="background:#d0312d"></i>Falla</span><span><i style="background:#f2a900"></i>Pendiente de reparar</span></div>
+        <div class="cta"><button class="b1">Abrir la app</button><button class="b2">Ver el manual</button></div>
+      </div>
+    </div></div><p class="rot">Portada</p></div>
+    <div><div class="marco" data-app></div><p class="rot">App</p></div>
+  </div>
+</section>
+<div style="height:40px"></div>
+
+<script>
+// Pantalla de la app de ejemplo: la misma estructura en las tres opciones; cambian solo las variables.
+var APP='<div class="a"><div class="top"><b>Relevamiento de salas</b><span>Sala 1 · hoy 10:40</span></div>'+
+ '<div class="tabs"><span class="on">Relevar</span><span>Mantenimiento</span><span>Pendientes</span><span>Ocupación</span><span>Reportes</span></div>'+
+ '<div class="cuerpo"><div class="card"><h4>Equipos <small>tocá para marcar falla</small></h4><div class="pcs"></div></div>'+
+ '<div class="card"><div class="fila"><span>Internet</span><span class="chip">Parcial</span></div><div class="fila"><span>Limpieza</span><span class="chip">Buena</span></div><div class="fila"><span>Cables de video</span><span class="chip">2 faltan</span></div></div>'+
+ '<div class="pie"><div class="pje"><b class="pts">90</b><span>Puntaje de la sala</span></div><button class="guardar">Guardar relevamiento</button></div></div></div>';
+document.querySelectorAll('[data-app]').forEach(function(m){
+  m.innerHTML=APP;var g=m.querySelector('.pcs'),pts=m.querySelector('.pts');
+  for(var i=1;i<=10;i++){var b=document.createElement('button');b.type='button';b.className='pc'+(i===7?' f':'');b.textContent=(i<10?'0':'')+i;b.setAttribute('aria-pressed',i===7);g.appendChild(b)}
+  g.addEventListener('click',function(e){var b=e.target.closest('.pc');if(!b)return;b.classList.toggle('f');b.setAttribute('aria-pressed',b.classList.contains('f'));pts.textContent=100-g.querySelectorAll('.f').length*10});
+});
+var p=document.querySelector('[data-parches]');
+for(var i=1;i<=20;i++){var c=document.createElement('i');if(i===7||i===14)c.className='f';p.appendChild(c)}
+// Estaciones de la línea: 12 en el tramo de arriba y 8 en el de abajo.
+var E=[];for(var i=0;i<10;i++)E.push([14+i*26,30]);E.push([280,60]);for(var j=0;j<6;j++)E.push([306+j*28,60]);for(var k=0;k<3;k++)E.push([336+k*50,104]);
+document.getElementById('estaciones').innerHTML=E.map(function(e,i){var n=i+1,f=n===7||n===14,pend=n>17;
+  return '<circle cx="'+e[0]+'" cy="'+e[1]+'" r="7" fill="#fff" stroke="'+(f?'#d0312d':pend?'#f2a900':'#00843d')+'" stroke-width="'+(f?5:3.5)+'"/>'+(n===1||f||n===20?'<text x="'+e[0]+'" y="'+(e[1]>40?e[1]+22:e[1]-14)+'" text-anchor="middle" font-family="Sora" font-weight="600" font-size="11" fill="'+(f?'#d0312d':'#1a1a1a')+'">PC '+n+'</text>':'')}).join('');
+</script>
+</body>
+</html>
