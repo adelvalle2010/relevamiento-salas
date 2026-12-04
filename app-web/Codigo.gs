@@ -1,5 +1,5 @@
 /**
- * Relevamiento de Salas — versión 3.0.0
+ * Relevamiento de Salas — versión 3.1.0
  * Autor: Prof. Andrés del Valle. © 2026 Prof. Andrés del Valle. Todos los derechos reservados.
  * Prohibida su copia, reproducción, modificación o distribución, total o parcial, sin autorización escrita del autor.
  *
@@ -15,11 +15,14 @@ const HOJAS = {
   pend: 'Pendientes',
   eq: 'Equipos',
   fotos: 'Fotos',
-  apps: 'Aplicaciones'
+  apps: 'Aplicaciones',
+  hor: 'Horarios'
 };
-const VERSION = '3.0.0';
+const VERSION = '3.1.0';
 const FOTOS_COLS = ['Fecha', 'Hora', 'Escuela', 'Sala', 'Equipo', 'Foto', 'Responsable', 'ID archivo'];
 const APPS_COLS = ['Escuela', 'Sala', 'Aplicación', 'Versión', 'Categoría', 'Equipos', 'Observación', 'Actualizado'];
+const HOR_COLS = ['Escuela', 'Sala', 'Día', 'Inicio', 'Fin', 'Grupo', 'Docente', 'Materia', 'Observación'];
+const DIAS_SEM = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 const CARPETA_FOTOS = 'Relevamiento de salas - Fotos';
 
 /* Hoja Equipos: una fila por equipo en cada relevamiento. Se crea sola si no existe. */
@@ -50,7 +53,8 @@ function apiFunciones_() {
   return {
     obtenerDatos: obtenerDatos, guardarRelevamiento: guardarRelevamiento, guardarMantenimiento: guardarMantenimiento,
     guardarPendiente: guardarPendiente, cambiarEstadoPendiente: cambiarEstadoPendiente, guardarSala: guardarSala,
-    guardarAplicacion: guardarAplicacion, borrarAplicacion: borrarAplicacion, obtenerFotos: obtenerFotos
+    guardarAplicacion: guardarAplicacion, borrarAplicacion: borrarAplicacion, obtenerFotos: obtenerFotos,
+    guardarHorario: guardarHorario, borrarHorario: borrarHorario, importarHorarios: importarHorarios
   };
 }
 
@@ -251,6 +255,97 @@ function borrarAplicacion(fila) {
   } finally { lock.releaseLock(); }
 }
 
+/* ---------- Horarios: qué grupo ocupa cada sala y cuándo ----------
+ * Hoja "Horarios": una fila por clase (escuela, sala, día, hora de inicio y de fin, grupo, docente...).
+ * Se crea sola la primera vez. Las horas se guardan como texto HH:mm.
+ */
+function hojaHorarios_() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(HOJAS.hor);
+  if (!sh) {
+    sh = ss.insertSheet(HOJAS.hor);
+    sh.getRange(1, 1, 1, HOR_COLS.length).setValues([HOR_COLS]).setFontWeight('bold').setBackground('#1d3fa8').setFontColor('#ffffff');
+    sh.setFrozenRows(1);
+    sh.getRange('C:E').setNumberFormat('@');
+    sh.setColumnWidths(1, HOR_COLS.length, 120);
+    sh.setColumnWidth(9, 240);
+  }
+  return sh;
+}
+function diaNorm_(v) {
+  const t = String(v || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').slice(0, 2);
+  const i = ['lu', 'ma', 'mi', 'ju', 'vi', 'sa', 'do'].indexOf(t);
+  return i < 0 ? '' : DIAS_SEM[i];
+}
+function horaNorm_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), 'HH:mm');
+  if (typeof v === 'number' && v < 1) { const m = Math.round(v * 1440); return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2); }
+  const m = String(v || '').match(/(\d{1,2})(?:\s*[:.hH]\s*(\d{2}))?/);
+  if (!m || Number(m[1]) > 24) return '';
+  return ('0' + Number(m[1])).slice(-2) + ':' + (m[2] || '00');
+}
+function filaHorario_(d) {
+  const dia = diaNorm_(d.dia), ini = horaNorm_(d.inicio), fin = horaNorm_(d.fin);
+  if (!d.escuela || !d.sala) throw new Error('Falta la escuela o la sala');
+  if (!dia) throw new Error('Día no reconocido: ' + d.dia);
+  if (!ini || !fin || fin <= ini) throw new Error('Revisá las horas de inicio y fin (' + d.inicio + ' a ' + d.fin + ')');
+  return [d.escuela, d.sala, dia, ini, fin, String(d.grupo || '').trim(), String(d.docente || '').trim(), String(d.materia || '').trim(), String(d.obs || '').trim()];
+}
+function horarios_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName(HOJAS.hor);
+  if (!sh) return [];
+  return filas_(sh, HOR_COLS.length, 1).map(x => ({
+    fila: x.fila, escuela: String(x.v[0]), sala: String(x.v[1]), dia: diaNorm_(x.v[2]) || String(x.v[2]),
+    inicio: horaNorm_(x.v[3]), fin: horaNorm_(x.v[4]), grupo: String(x.v[5] || ''), docente: String(x.v[6] || ''),
+    materia: String(x.v[7] || ''), obs: String(x.v[8] || '')
+  }));
+}
+/** Agrega una clase, o la cambia si viene con fila. */
+function guardarHorario(d) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = hojaHorarios_(), fila = filaHorario_(d);
+    let f = Number(d.fila) || 0;
+    if (!(f >= 2 && f <= sh.getLastRow())) f = filaLibre_(sh, 1);
+    sh.getRange(f, 1, 1, HOR_COLS.length).setValues([fila]);
+    return obtenerDatos();
+  } finally { lock.releaseLock(); }
+}
+function borrarHorario(fila) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = hojaHorarios_();
+    fila = Number(fila);
+    if (fila >= 2 && fila <= sh.getLastRow()) sh.deleteRow(fila);
+    return obtenerDatos();
+  } finally { lock.releaseLock(); }
+}
+/**
+ * Importa muchas clases de una vez (las lee la app desde un Excel o CSV).
+ * d = { escuela, reemplazar: ['Sala 1', ...], filas: [{sala, dia, inicio, fin, grupo, docente, materia, obs}] }
+ * Las salas de "reemplazar" pierden su horario anterior antes de cargar el nuevo.
+ */
+function importarHorarios(d) {
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const sh = hojaHorarios_();
+    const nuevas = (Array.isArray(d.filas) ? d.filas : []).map(r => filaHorario_(Object.assign({}, r, { escuela: d.escuela })));
+    const quitar = {}; (Array.isArray(d.reemplazar) ? d.reemplazar : []).forEach(s => quitar[s] = true);
+    let quedan = [];
+    if (sh.getLastRow() >= 2) {
+      quedan = sh.getRange(2, 1, sh.getLastRow() - 1, HOR_COLS.length).getValues()
+        .filter(v => v[1] !== '' && !(String(v[0]) === d.escuela && quitar[String(v[1])]))
+        .map(v => v.map((c, i) => i === 3 || i === 4 ? horaNorm_(c) : c));
+      sh.getRange(2, 1, sh.getLastRow() - 1, HOR_COLS.length).clearContent();
+    }
+    const todo = quedan.concat(nuevas);
+    if (todo.length) sh.getRange(2, 1, todo.length, HOR_COLS.length).setNumberFormat('@').setValues(todo);
+    const datos = obtenerDatos();
+    datos.importadas = nuevas.length;
+    return datos;
+  } finally { lock.releaseLock(); }
+}
+
 /** Filas de la hoja Equipos con algún problema u observación (el resto es "todo bien" y no hace falta mandarlo). */
 function equiposConFallas_() {
   const sh = hojaEquipos_(false);
@@ -298,7 +393,7 @@ function obtenerDatos() {
     };
   });
   const carpeta = PropertiesService.getScriptProperties().getProperty('CARPETA_FOTOS');
-  return { salas: salas, rel: rel, mant: mant, pend: pend, eq: equiposConFallas_(), apps: aplicaciones_(), version: VERSION,
+  return { salas: salas, rel: rel, mant: mant, pend: pend, eq: equiposConFallas_(), apps: aplicaciones_(), hor: horarios_(), version: VERSION,
     fotosCarpeta: carpeta ? 'https://drive.google.com/drive/folders/' + carpeta : '', url: SpreadsheetApp.getActive().getUrl(), appUrl: ScriptApp.getService().getUrl() };
 }
 
