@@ -24,28 +24,33 @@ Reglas de diseño de este repo, salidas de correcciones del autor. Antes de crea
 ## Portada (diciembre 2026)
 
 - **La portada no usa capturas de la app como imagen.** Las imágenes son dibujos propios (SVG) que
-  se animan y se pueden tocar: la sala de 20 equipos en isométrico, en plano o como tablero.
+  se animan y se pueden tocar: la sala de 20 equipos como colcha de parches, en plano o como terminal.
   Por qué: el usuario rechazó las capturas («no me gustan para nada», 3 dic 2026) y antes el
   rediseño índigo/turquesa (PR #14).
-- **Quedan las tres versiones publicadas** (lo pidió el usuario el 3 dic 2026): 1 Taller (`index.html`,
-  estilo ORYZO del usuario: crema `#ffedd7` sobre nogal `#100904`, mayúsculas Inter 500, brasa `#dc5000`
-  solo en el crédito), 2 Plano (`estilos/plano.html`, papel y tinta con lapicera roja) y 3 Señal
-  (`estilos/senal.html`, verde `#133621` y amarillo `#f4d96c`). Arriba de cada una, en la barra, hay un
-  selector «1 Taller · 2 Plano · 3 Señal» con el activo marcado ✓; el navegador recuerda el elegido
-  (`localStorage relev.portada`) y `index.html` abre ese, salvo con `?estilo=taller`. Comparador en
-  `estilos/index.html`. Un cambio de contenido de la portada va en las tres.
+- **Tres versiones publicadas** (3 dic 2026; Taller y Señal reemplazadas el 4 dic 2026 por elección del usuario):
+  1 Lino (`index.html`, ficha *Fabric Texture* del banco de estilos del autor: lino `#e5dfd3`, oliva `#333f26`,
+  mostaza `#e2891e`, Anton en mayúscula + Nunito; la sala es una colcha de 20 parches), 2 Plano
+  (`estilos/plano.html`, papel y tinta con lapicera roja) y 3 Consola (`estilos/consola.html`, ficha
+  *Dark Dev Guide*: `#191a23`, tarjetas `#22232f`, un solo acento ámbar `#f2a154`, verde `#7bd88f` para lo que
+  anda, Inter + JetBrains Mono; la sala es una terminal que releva línea por línea). Arriba de cada una, en la
+  barra, hay un selector «1 Lino · 2 Plano · 3 Consola» con el activo marcado ✓; el navegador recuerda el elegido
+  (`localStorage relev.portada`) y `index.html` abre ese, salvo con `?estilo=lino`. Los valores viejos
+  `taller` y `senal` se pasan solos a `lino` y `consola`; `estilos/senal.html` redirige a Consola.
+  Comparador en `estilos/index.html`. Un cambio de contenido de la portada va en las tres.
+- Lino y Consola comparten la estructura en `estilos/portada-base.css` (cada página pone sus colores y
+  letras en `:root`). Movimiento, gráficas y menú comunes en `estilos/portada.js` (subir `?v=` al cambiarlos).
+  Los imprimibles siguen con su estilo propio.
+- No volver a Taller (ORYZO) ni a Señal sin preguntar: el usuario los reemplazó.
 - **Menú ampliado** (4 dic 2026): botón «Menú» al final de la barra en las tres portadas, armado por
   `estilos/portada.js`. Abre un panel con «En esta página» (secciones con `id` y `data-menu`), «La app»
   (cada pestaña, enlazada con `app-web/Index.html#pestaña`) y «Recursos». Una pestaña nueva de la app se
   agrega en la lista `APP` de `portada.js`. Colores del panel: variables `--m-bg`, `--m-tx`, `--m-tx2`,
   `--m-ln`, `--m-ac` en el `:root` de cada portada.
-- Movimiento y gráficas comunes en `estilos/portada.js`; estilo ORYZO en `estilos/oryzo.css`
-  (subir `?v=` al cambiarlos). Los imprimibles siguen con su estilo propio.
 
 ## App (diciembre 2026)
 
 - La app (`app-web/Index.html`) tiene cuatro estilos: Original (el verde azulado de siempre, por
-  defecto), Plano, Taller y Señal, elegidos por el usuario el 3 dic 2026. Selector «Estilo» arriba,
+  defecto), Plano, Lino y Consola (Taller y Señal se reemplazaron el 4 dic 2026). Selector «Estilo» arriba,
   con el activo marcado ✓. Comparte la clave `localStorage relev.portada` con la portada.
-- Los estilos solo cambian variables (`:root[data-tema=plano|taller|senal]`). Un color nuevo en la app
+- Los estilos solo cambian variables (`:root[data-tema=plano|lino|consola]`). Un color nuevo en la app
   va como variable con valor en los cuatro estilos, nunca fijo en una regla.

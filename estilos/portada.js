@@ -1,10 +1,12 @@
 // Movimiento y piezas comunes de la portada: títulos que suben, apariciones, cifras que cuentan y gráficas de ejemplo.
 (function(){
-  // Selector de estilo de la portada (1 Taller, 2 Plano, 3 Señal). El elegido se recuerda en este navegador.
+  // Selector de estilo de la portada (1 Lino, 2 Plano, 3 Consola). El elegido se recuerda en este navegador.
   var sel=document.querySelector('[data-estilos]');
+  // Taller y Señal se reemplazaron por Lino y Consola (4 dic 2026): se pasa la elección guardada al estilo nuevo.
+  try{var g=localStorage.getItem('relev.portada');if(g==='taller')localStorage.setItem('relev.portada','lino');if(g==='senal')localStorage.setItem('relev.portada','consola')}catch(e){}
   if(sel){
     var raiz=sel.dataset.estilos==='raiz'?'':'../',act=sel.dataset.actual;
-    var E=[['taller','1','Taller',raiz+'index.html?estilo=taller'],['plano','2','Plano',raiz+'estilos/plano.html'],['senal','3','Señal',raiz+'estilos/senal.html']];
+    var E=[['lino','1','Lino',raiz+'index.html?estilo=lino'],['plano','2','Plano',raiz+'estilos/plano.html'],['consola','3','Consola',raiz+'estilos/consola.html']];
     sel.className='estilos';sel.setAttribute('role','group');sel.setAttribute('aria-label','Estilo de la página');
     sel.innerHTML=E.map(function(e){var on=e[0]===act;return '<a href="'+e[3]+'" data-e="'+e[0]+'"'+(on?' aria-current="page"':'')+' title="Estilo '+e[1]+': '+e[2]+'">'+(on?'✓ ':'')+e[1]+'<span class="t"> '+e[2]+'</span></a>'}).join('');
     sel.addEventListener('click',function(ev){var a=ev.target.closest('a');if(a)try{localStorage.setItem('relev.portada',a.dataset.e)}catch(e){}});

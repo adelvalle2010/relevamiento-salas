@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&family=Archivo:wdth,wght@62..125,400..600&display=swap" rel="stylesheet">
-<script>try{var t=localStorage.getItem('relev.portada');if(t==='plano'||t==='taller'||t==='senal')document.documentElement.setAttribute('data-tema',t)}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&family=Anton&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('relev.portada');if(t==='taller'||t==='senal'){t=t==='taller'?'lino':'consola';localStorage.setItem('relev.portada',t)}if(t==='plano'||t==='lino'||t==='consola')document.documentElement.setAttribute('data-tema',t)}catch(e){}</script>
 <style>
 /* Estilo: terminal oscura en verde azulado (ver DESIGN.md de referencia).
    Superficies abyss #012624 → deep #011d1c → kelp #003734, sin sombras, radios 16 (tarjetas) y 6 (controles).
@@ -254,7 +254,7 @@ footer p{margin:4px 0;max-width:60ch}
   dialog,dialog[open]{transform:none!important;transition:opacity 200ms ease,overlay 200ms allow-discrete,display 200ms allow-discrete}dialog:not([open]){opacity:0}@starting-style{dialog[open]{opacity:0;transform:none}}
   .toast{transition:opacity 200ms ease}@starting-style{.toast{opacity:0;transform:translateX(-50%)}}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:7px 5px}.chk{grid-template-columns:minmax(0,1fr)}.hbar{grid-template-columns:minmax(0,7em) minmax(0,1fr) 2.4em}.months{height:150px}.mo span{font-size:11px}.bar .ring{width:48px;height:48px}.ring b{width:38px;height:38px;font-size:15px}.big{font-size:40px}.bar .btn{padding:10px 14px}}
-/* Estilos de la app: Original (el de siempre), Plano, Taller y Señal. Solo cambian las variables de color y letra. */
+/* Estilos de la app: Original (el de siempre), Plano, Lino y Consola. Solo cambian las variables de color y letra. */
 .temas{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);flex-wrap:wrap}
 .temas .seg{display:flex;gap:2px;border:1px solid var(--line2);border-radius:999px;padding:2px}
 .temas button{appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;min-height:32px;padding:0 11px;border-radius:999px;cursor:pointer;white-space:nowrap}
@@ -264,23 +264,25 @@ footer p{margin:4px 0;max-width:60ch}
   --ok:#1f6b3a;--warn:#8a5200;--bad:#c8331f;--okbg:#e3eee2;--warnbg:#f6ead2;--badbg:#f8e1dc;--hov:rgba(29,27,23,.05);--chip:rgba(29,27,23,.07);--velo:rgba(29,27,23,.45);
   --scr-a:#fffdf8;--scr-b:#efe8da;--scr-tx:#1d1b17;--off-a:#f8e1dc;--off-b:#f1cdc5;--off-tx:#8f1f10;--wa-a:#fbefd6;--wa-b:#f3dfb4;--wa-tx:#6b4200;--barh:#c8331f;--go:#1d1b17;--go-tx:#f3eee4;
   --f:"Instrument Sans",system-ui,sans-serif;--fh:"Instrument Serif",Georgia,serif}
-:root[data-tema=taller]{--bg:#100904;--deep:#0a0502;--panel:#1b120b;--panel2:#382416;--ink:#ffedd7;--mist:#ffedd7;--muted:#a8957f;--slate:#6c5f51;--line:#40372e;--line2:#5a4c3f;--blue:#ffedd7;--pink:#e9b98a;--teal:#382416;--aurora:#ffedd7;--on-ac:#100904;--nav-bg:rgba(16,9,4,.82);
-  --ok:#ffedd7;--warn:#e9b98a;--bad:#f08a6a;--okbg:rgba(255,237,215,.1);--warnbg:rgba(233,185,138,.15);--badbg:rgba(240,138,106,.15);--hov:rgba(255,237,215,.05);--chip:rgba(255,237,215,.07);--velo:rgba(16,9,4,.8);
-  --scr-a:#ffedd7;--scr-b:#e8d2b6;--scr-tx:#100904;--off-a:#5a3a28;--off-b:#45291a;--off-tx:#ffedd7;--wa-a:#f2c99d;--wa-b:#e9b98a;--wa-tx:#2a1608;--barh:#a8957f;--go:#382416;--go-tx:#ffedd7;
+:root[data-tema=lino]{color-scheme:light;--bg:#e5dfd3;--deep:#d6cfc0;--panel:#efeae0;--panel2:#e2dacb;--ink:#2b3327;--mist:#2b3327;--muted:#5a5a4d;--slate:#85856f;--line:#c9c1b0;--line2:#b3aa95;--blue:#333f26;--pink:#b86f14;--teal:#333f26;--aurora:#333f26;--on-ac:#efeae0;--nav-bg:rgba(229,223,211,.88);
+  --ok:#3e5a23;--warn:#8a520c;--bad:#a8321b;--okbg:#dfe5cf;--warnbg:#f3dcbc;--badbg:#f2d5c8;--hov:rgba(51,63,38,.05);--chip:rgba(51,63,38,.08);--velo:rgba(43,51,39,.45);
+  --scr-a:#f4f0e8;--scr-b:#e5dfd3;--scr-tx:#2b3327;--off-a:#f2d5c8;--off-b:#e8c2b2;--off-tx:#7a2410;--wa-a:#f5c98a;--wa-b:#e2891e;--wa-tx:#2b2010;--barh:#e2891e;--go:#333f26;--go-tx:#efeae0;
+  --f:Nunito,system-ui,sans-serif;--fh:Anton,Impact,"Arial Narrow",sans-serif}
+:root[data-tema=consola]{--bg:#191a23;--deep:#14151d;--panel:#22232f;--panel2:#262838;--ink:#e7e7ee;--mist:#e7e7ee;--muted:#9497ab;--slate:#6b6e85;--line:#34364a;--line2:#4b4d63;--blue:#f2a154;--pink:#f2a154;--teal:#262838;--aurora:#f2a154;--on-ac:#191a23;--nav-bg:rgba(25,26,35,.86);
+  --ok:#7bd88f;--warn:#f2a154;--bad:#ff8a8a;--okbg:rgba(123,216,143,.12);--warnbg:rgba(242,161,84,.14);--badbg:rgba(255,138,138,.13);--hov:rgba(231,231,238,.05);--chip:rgba(231,231,238,.07);--velo:rgba(10,10,16,.8);
+  --scr-a:#14151d;--scr-b:#191a23;--scr-tx:#7bd88f;--off-a:#3a2222;--off-b:#2e1b1b;--off-tx:#ff9a9a;--wa-a:#3a2a1c;--wa-b:#33251a;--wa-tx:#f2a154;--barh:#f2a154;--go:#f2a154;--go-tx:#191a23;
   --f:Inter,system-ui,sans-serif;--fh:Inter,system-ui,sans-serif}
-:root[data-tema=senal]{--bg:#133621;--deep:#0f2c1b;--panel:#1a4429;--panel2:#225433;--ink:#f4efe0;--mist:#f4efe0;--muted:#b9c3b0;--slate:#8fa08a;--line:rgba(244,239,224,.14);--line2:rgba(244,239,224,.28);--blue:#f4d96c;--pink:#f4d96c;--teal:#225433;--aurora:#f4d96c;--on-ac:#133621;--nav-bg:rgba(19,54,33,.86);
-  --ok:#a8e0a0;--warn:#f4d96c;--bad:#ff9b85;--okbg:rgba(168,224,160,.14);--warnbg:rgba(244,217,108,.16);--badbg:rgba(255,155,133,.14);--hov:rgba(244,239,224,.05);--chip:rgba(244,239,224,.08);--velo:rgba(10,30,18,.8);
-  --scr-a:#f4efe0;--scr-b:#e6e0cc;--scr-tx:#133621;--off-a:#ff9b85;--off-b:#f08470;--off-tx:#3a0d05;--wa-a:#f7e28c;--wa-b:#f4d96c;--wa-tx:#133621;--barh:#f4d96c;--go:#225433;--go-tx:#f4d96c;
-  --f:Archivo,system-ui,sans-serif;--fh:Archivo,system-ui,sans-serif}
 :root[data-tema=plano] input[type=date],:root[data-tema=plano] input[type=time]{color-scheme:light}
 :root[data-tema] h1,:root[data-tema] h2,:root[data-tema] h3{font-family:var(--fh)}
 :root[data-tema=plano] h1,:root[data-tema=plano] h2{font-weight:400;letter-spacing:-.01em}
 :root[data-tema=plano] .btn,:root[data-tema=plano] .vozbtn{border-radius:2px;letter-spacing:.02em;text-transform:none;font-size:15px}
 :root[data-tema=plano] .panel{border:1px solid var(--line2)}
-:root[data-tema=taller] h1,:root[data-tema=taller] h2,:root[data-tema=taller] h3,:root[data-tema=taller] nav a{text-transform:uppercase;letter-spacing:.01em}
-:root[data-tema=taller] .btn{border-radius:36px}
-:root[data-tema=senal] h1,:root[data-tema=senal] h2,:root[data-tema=senal] h3{font-stretch:125%;letter-spacing:-.02em}
-:root[data-tema=senal] .btn,:root[data-tema=senal] .vozbtn{border-radius:999px;font-weight:600;letter-spacing:.02em}
+:root[data-tema=lino] input[type=date],:root[data-tema=lino] input[type=time]{color-scheme:light}
+:root[data-tema=lino] h1,:root[data-tema=lino] h2,:root[data-tema=lino] h3{text-transform:uppercase;font-weight:400;letter-spacing:.01em}
+:root[data-tema=lino] .btn,:root[data-tema=lino] .vozbtn{border-radius:6px;font-weight:700}
+:root[data-tema=consola] h1,:root[data-tema=consola] h2,:root[data-tema=consola] h3{font-weight:600;letter-spacing:-.02em}
+:root[data-tema=consola] .btn,:root[data-tema=consola] .vozbtn{border-radius:8px;font-weight:600}
+:root[data-tema=consola] .big,:root[data-tema=consola] .ring b{font-family:"JetBrains Mono",Consolas,monospace}
 /* Ocupación: semana de cada sala con las clases y los huecos libres. Solo usa variables que existen en los cuatro estilos. */
 .oc-ahora{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))}
 .oc-s{appearance:none;font:inherit;text-align:left;display:flex;flex-direction:column;gap:2px;background:var(--badbg);color:var(--bad);border:1px solid transparent;border-radius:16px;padding:14px 16px;cursor:pointer;transition:transform 160ms var(--ease-out)}
@@ -349,7 +351,7 @@ footer p{margin:4px 0;max-width:60ch}
     <div class="top">
       <div class="brand"><div class="mark" id="mark"></div><div><div class="eyebrow">Salas de informática</div><h1>Relevamiento de salas</h1></div></div>
       <div class="status" id="status"><span><span class="dot demo"></span>Cargando…</span></div>
-      <div class="temas" id="temas" role="group" aria-label="Estilo de la app"><span>Estilo</span><div class="seg"><button type="button" data-t="">Original</button><button type="button" data-t="plano">Plano</button><button type="button" data-t="taller">Taller</button><button type="button" data-t="senal">Señal</button></div></div>
+      <div class="temas" id="temas" role="group" aria-label="Estilo de la app"><span>Estilo</span><div class="seg"><button type="button" data-t="">Original</button><button type="button" data-t="plano">Plano</button><button type="button" data-t="lino">Lino</button><button type="button" data-t="consola">Consola</button></div></div>
     </div>
     <nav id="tabs">
       <a href="#relevar" data-i="relevar">Relevar</a>
@@ -475,7 +477,7 @@ const money = n => '$ ' + Math.round(n).toLocaleString('es-UY');
 const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Set','Oct','Nov','Dic'];
 const MESES_L = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
 const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
-// Selector de estilo: Original, Plano, Taller o Señal. Se recuerda en este navegador (la portada usa la misma elección).
+// Selector de estilo: Original, Plano, Lino o Consola. Se recuerda en este navegador (la portada usa la misma elección).
 (function () {
   const caja = document.getElementById('temas'); if (!caja) return;
   const poner = t => {
@@ -1796,7 +1798,7 @@ function vAyuda() {
     ['Imprimí el material', 'En <b>Salas</b>, junto a cada sala: horarios, numeración de equipos y reglamento, con los datos de la sala ya cargados. En horarios podés arrastrar los bloques y elegir la paleta.'],
     ['Mirá la ocupación', 'En <b>Ocupación</b> ves qué grupo está en cada sala ahora y la semana con los huecos libres. Tocá un hueco para anotar una clase.'],
     ['Importá los horarios', 'En <b>Ocupación</b>, <b>Importar Excel</b> carga los horarios desde una lista o una grilla; la app reconoce las columnas y avisa los choques.'],
-    ['Elegí el estilo', 'Arriba, en <b>Estilo</b>: Original, Plano, Taller o Señal. Cambian los colores, no los datos.']];
+    ['Elegí el estilo', 'Arriba, en <b>Estilo</b>: Original, Plano, Lino o Consola. Cambian los colores, no los datos.']];
   const manual = ONLINE ? (PAGINA_PUBLICA ? PAGINA_PUBLICA.replace(/app-web\/[^/]*$/, 'manual/manual.html') : '') : '../manual/manual.html';
   return `<div class="head"><div><div class="eyebrow">${ico('ayuda')} Ayuda</div><h2>Manual de ayuda</h2><p class="sub">Mirá el video o seguí los pasos.${manual ? ` También está el <a href="${esc(manual)}" target="_blank" rel="noopener" style="color:var(--blue)">manual completo</a>.` : ''}</p></div></div>
   <div class="grid2" style="margin-top:0">
