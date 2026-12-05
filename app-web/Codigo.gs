@@ -19,7 +19,7 @@ const HOJAS = {
   hor: 'Horarios'
 };
 const VERSION = '3.1.0';
-const FOTOS_COLS = ['Fecha', 'Hora', 'Escuela', 'Sala', 'Equipo', 'Foto', 'Responsable', 'ID archivo'];
+const FOTOS_COLS = ['Fecha', 'Hora', 'Escuela', 'Sala', 'Equipo', 'Foto', 'Responsable', 'ID archivo', 'Miniatura'];
 const APPS_COLS = ['Escuela', 'Sala', 'Aplicación', 'Versión', 'Categoría', 'Equipos', 'Observación', 'Actualizado'];
 const HOR_COLS = ['Escuela', 'Sala', 'Día', 'Inicio', 'Fin', 'Grupo', 'Docente', 'Materia', 'Observación'];
 const DIAS_SEM = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
@@ -46,7 +46,7 @@ function doGet(e) {
  */
 /** Ejecutala una vez desde el editor (botón Ejecutar) para autorizar el acceso a Drive que usan las fotos. */
 function autorizarFotos() {
-  return 'Carpeta de fotos lista: ' + carpetaFotos_().getUrl();
+  return 'Carpeta de fotos lista: https://drive.google.com/drive/folders/' + carpetaFotos_();
 }
 
 function apiFunciones_() {
@@ -153,14 +153,18 @@ function hojaEquipos_(crear) {
   return sh;
 }
 
-/** Carpeta de Drive para las fotos (se crea la primera vez y se recuerda su ID). */
+/*
+ * Las fotos usan el servicio avanzado Drive (API v3) con el permiso drive.file (solo los archivos que crea
+ * la app). DriveApp exige permiso sobre todo el Drive y Google lo bloquea en apps sin verificar
+ * («Esta aplicación está bloqueada»). El servicio Drive y los permisos están en appsscript.json.
+ */
+/** ID de la carpeta de Drive para las fotos (se crea la primera vez y se recuerda). */
 function carpetaFotos_() {
   const props = PropertiesService.getScriptProperties(), id = props.getProperty('CARPETA_FOTOS');
-  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
-  const it = DriveApp.getFoldersByName(CARPETA_FOTOS);
-  const c = it.hasNext() ? it.next() : DriveApp.createFolder(CARPETA_FOTOS);
-  props.setProperty('CARPETA_FOTOS', c.getId());
-  return c;
+  if (id) { try { if (!Drive.Files.get(id, { fields: 'id,trashed' }).trashed) return id; } catch (e) {} }
+  const c = Drive.Files.create({ name: CARPETA_FOTOS, mimeType: 'application/vnd.google-apps.folder' }, null, { fields: 'id' });
+  props.setProperty('CARPETA_FOTOS', c.id);
+  return c.id;
 }
 
 /** Guarda las fotos (JPEG en base64) en Drive y las enlaza en la hoja Fotos. Devuelve un aviso si algo falló. */
@@ -176,12 +180,15 @@ function guardarFotos_(d) {
       sh.setFrozenRows(1); sh.getRange('A:A').setNumberFormat('dd/mm/yyyy'); sh.getRange('B:B').setNumberFormat('@');
       sh.setColumnWidths(1, FOTOS_COLS.length, 120);
     }
-    if (sh.getRange(1, 8).getValue() === '') sh.getRange(1, 8).setValue('ID archivo').setFontWeight('bold').setBackground('#1d3fa8').setFontColor('#ffffff');
+    [[8, 'ID archivo'], [9, 'Miniatura']].forEach(([c, t]) => { if (sh.getRange(1, c).getValue() === '') sh.getRange(1, c).setValue(t).setFontWeight('bold').setBackground('#1d3fa8').setFontColor('#ffffff'); });
+    if (!sh.isColumnHiddenByUser(9)) sh.hideColumns(9);
     const filas = fotos.map((f, i) => {
       const nombre = [d.fecha, String(d.hora || '').replace(':', '.'), d.escuela, d.sala, f.equipo ? 'equipo ' + f.equipo : 'sala', i + 1].join(' - ') + '.jpg';
-      const archivo = carpeta.createFile(Utilities.newBlob(Utilities.base64Decode(String(f.data || '')), 'image/jpeg', nombre));
+      const blob = Utilities.newBlob(Utilities.base64Decode(String(f.data || '')), 'image/jpeg', nombre);
+      const archivo = Drive.Files.create({ name: nombre, parents: [carpeta], mimeType: 'image/jpeg' }, blob, { fields: 'id' });
+      const mini = /^data:image\/jpeg;base64,/.test(String(f.mini || '')) && f.mini.length < 45000 ? f.mini : '';
       return [aFecha_(d.fecha), d.hora || '', d.escuela, d.sala, f.equipo ? Number(f.equipo) : 'Sala',
-        '=HYPERLINK("' + archivo.getUrl() + '","Ver foto")', d.responsable || '', archivo.getId()];
+        '=HYPERLINK("https://drive.google.com/file/d/' + archivo.id + '/view","Ver foto")', d.responsable || '', archivo.id, mini];
     });
     sh.getRange(sh.getLastRow() + 1, 1, filas.length, FOTOS_COLS.length).setValues(filas);
     return '';
@@ -195,7 +202,7 @@ function obtenerFotos(f) {
   f = f || {};
   const sh = SpreadsheetApp.getActive().getSheetByName(HOJAS.fotos);
   if (!sh || sh.getLastRow() < 2) return [];
-  const n = sh.getLastRow() - 1, cols = Math.max(8, Math.min(sh.getLastColumn(), 8));
+  const n = sh.getLastRow() - 1, cols = 9;
   const vals = sh.getRange(2, 1, n, cols).getValues(), forms = sh.getRange(2, 6, n, 1).getFormulas();
   const out = [];
   for (let i = vals.length - 1; i >= 0 && out.length < 40; i--) {
@@ -204,8 +211,8 @@ function obtenerFotos(f) {
     if (f.sala && String(v[3]) !== f.sala) continue;
     const url = (String(forms[i][0]).match(/HYPERLINK\("([^"]+)"/i) || [])[1] || '';
     const id = String(v[7] || '') || (url.match(/\/d\/([\w-]+)/) || url.match(/id=([\w-]+)/) || [])[1] || '';
-    let thumb = '';
-    try { const t = id && DriveApp.getFileById(id).getThumbnail(); if (t) thumb = 'data:' + (t.getContentType() || 'image/png') + ';base64,' + Utilities.base64Encode(t.getBytes()); } catch (e) {}
+    // Miniatura guardada al subir la foto (con drive.file no se pueden pedir miniaturas a Drive)
+    const thumb = /^data:image\//.test(String(v[8] || '')) ? String(v[8]) : '';
     out.push({ fecha: fecha_(v[0]), hora: hora_(v[1]), escuela: String(v[2]), sala: String(v[3]), equipo: String(v[4]), url: url || (id ? 'https://drive.google.com/file/d/' + id + '/view' : ''), thumb: thumb });
   }
   return out;
