@@ -54,3 +54,10 @@ Reglas de diseño de este repo, salidas de correcciones del autor. Antes de crea
   con el activo marcado ✓. Comparte la clave `localStorage relev.portada` con la portada.
 - Los estilos solo cambian variables (`:root[data-tema=plano|lino|consola]`). Un color nuevo en la app
   va como variable con valor en los cuatro estilos, nunca fijo en una regla.
+
+## Apps Script (HtmlService)
+
+- **En el JavaScript de `app-web/Index.html` nunca escribir `https://` literal dentro de cadenas: va como
+  `https:\/\/`. Tampoco barra+asterisco juntos fuera de un comentario real.**
+  Por qué: HtmlService quita comentarios al servir la app y a veces toma el `//` de `'https://...'` como
+  comentario; corta el resto de la línea y la app queda en «Cargando…» (pasó con la Versión 11, 4 dic 2026).

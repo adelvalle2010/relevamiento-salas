@@ -1228,7 +1228,7 @@ function imprimirDoc(titulo, subtitulo, cuerpo) {
   if (!w) { toast('El navegador bloqueó la ventana para imprimir. Permití las ventanas emergentes.'); return; }
   const cuando = `${fmtF(hoy())} ${ahora()}`;
   w.document.write(`<!doctype html><html lang="es"><meta charset="utf-8"><title>${esc(titulo)}</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet"><style>${PRINT_CSS}</style>
+<link href="https:\/\/fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet"><style>${PRINT_CSS}</style>
 <body><div class="doc-h"><div><div class="k">Relevamiento de salas de informática</div><h1>${esc(titulo)}</h1>${subtitulo ? `<div class="sub">${esc(subtitulo)}</div>` : ''}</div><div class="r">Generado el ${cuando}</div></div>
 ${cuerpo}
 <div class="doc-f"><span>Relevamiento de Salas v${VERSION} · ${esc(AUTOR)}</span><span>© ${new Date().getFullYear()} ${esc(AUTOR)}. Todos los derechos reservados. Prohibida su copia.</span></div>
@@ -1495,7 +1495,7 @@ function cargarScript(src) { return new Promise((ok, ko) => { const s = document
 async function leerArchivo(file) {
   const nom = file.name.replace(/\.[^.]+$/, '');
   if (/\.(csv|txt)$/i.test(file.name)) return [{ nombre: nom, filas: leerCSV((await file.text()).replace(/^﻿/, '')) }];
-  if (typeof XLSX === 'undefined') await cargarScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js').catch(() => cargarScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'));
+  if (typeof XLSX === 'undefined') await cargarScript('https:\/\/cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js').catch(() => cargarScript('https:\/\/cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'));
   const wb = XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: 'array' });
   return wb.SheetNames.map(n => {
     const ws = wb.Sheets[n], filas = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '', blankrows: true });
@@ -1695,7 +1695,7 @@ function bindSalas() {
 // Página pública (GitHub Pages) que abre el QR en el celular: ahí funcionan el dictado por voz y la cámara.
 // Desde la app de Apps Script el QR apunta a esta página y le pasa la URL /exec para que quede conectada sola.
 // Si la dejás vacía, el QR abre directamente la app de Apps Script.
-const PAGINA_PUBLICA = 'https://adelvalle2010.github.io/relevamiento-salas/app-web/Index.html';
+const PAGINA_PUBLICA = 'https:\/\/adelvalle2010.github.io/relevamiento-salas/app-web/Index.html';
 function baseApp() { return ONLINE ? (PAGINA_PUBLICA && DB.appUrl ? PAGINA_PUBLICA : DB.appUrl || '') : location.origin + location.pathname; }
 // Fuera de Apps Script, si la página está conectada, el QR lleva también la URL /exec (y la clave)
 // en el # del enlace, para que el celular que lo escanee quede conectado solo. El # no viaja al servidor.
@@ -1803,11 +1803,11 @@ function vAyuda() {
   return `<div class="head"><div><div class="eyebrow">${ico('ayuda')} Ayuda</div><h2>Manual de ayuda</h2><p class="sub">Mirá el video o seguí los pasos.${manual ? ` También está el <a href="${esc(manual)}" target="_blank" rel="noopener" style="color:var(--blue)">manual completo</a>.` : ''}</p></div></div>
   <div class="grid2" style="margin-top:0">
     <section>${SIN_DRIVE ? `<div class="help-video"><video controls preload="metadata" poster="${MAN_DIR}img/poster.jpg" style="width:100%;height:100%;background:#000"><source src="${MAN_DIR}manual-relevamiento.mp4" type="video/mp4"></video></div>
-      <p class="small muted">Video de 3 minutos y 20 segundos, con subtítulos, sobre todas las funciones.</p>` : `<div class="help-video"><iframe src="https://drive.google.com/file/d/${VIDEO_ID}/preview" allow="autoplay; fullscreen" allowfullscreen title="Video del manual"></iframe></div>
-      <p class="small muted">Si el video no carga, <a href="https://drive.google.com/file/d/${VIDEO_ID}/view" target="_blank" rel="noopener">abrilo en Drive</a>.</p>`}</section>
+      <p class="small muted">Video de 3 minutos y 20 segundos, con subtítulos, sobre todas las funciones.</p>` : `<div class="help-video"><iframe src="https:\/\/drive.google.com/file/d/${VIDEO_ID}/preview" allow="autoplay; fullscreen" allowfullscreen title="Video del manual"></iframe></div>
+      <p class="small muted">Si el video no carga, <a href="https:\/\/drive.google.com/file/d/${VIDEO_ID}/view" target="_blank" rel="noopener">abrilo en Drive</a>.</p>`}</section>
     <section class="panel"><h2>Solo audio</h2><p class="small muted" style="margin:0 0 10px">La misma explicación para escuchar mientras recorrés las salas.</p>
-      ${SIN_DRIVE ? `<audio controls preload="none" src="${MAN_DIR}manual-relevamiento.mp3" style="width:100%"></audio>` : `<div style="height:110px;border-radius:10px;overflow:hidden;background:#000"><iframe src="https://drive.google.com/file/d/${AUDIO_ID}/preview" style="width:100%;height:110px;border:0" allow="autoplay" title="Audio del manual"></iframe></div>
-      <p class="small muted">Si no se escucha, <a href="https://drive.google.com/file/d/${AUDIO_ID}/view" target="_blank" rel="noopener">abrilo en Drive</a>.</p>`}
+      ${SIN_DRIVE ? `<audio controls preload="none" src="${MAN_DIR}manual-relevamiento.mp3" style="width:100%"></audio>` : `<div style="height:110px;border-radius:10px;overflow:hidden;background:#000"><iframe src="https:\/\/drive.google.com/file/d/${AUDIO_ID}/preview" style="width:100%;height:110px;border:0" allow="autoplay" title="Audio del manual"></iframe></div>
+      <p class="small muted">Si no se escucha, <a href="https:\/\/drive.google.com/file/d/${AUDIO_ID}/view" target="_blank" rel="noopener">abrilo en Drive</a>.</p>`}
       <h2 style="margin-top:16px">Qué significa el puntaje</h2>
       <p style="margin:6px 0"><span class="pill g">Bueno: 80 o más</span> <span class="pill y">Regular: 60 a 79</span> <span class="pill r">Crítico: menos de 60</span></p>
       <p class="small muted" style="margin:0">Se parte de 100 y se descuenta: hasta 30 por equipos que no funcionan, 2 por cada teclado o ratón faltante (máx. 10), 5 por teclas faltantes, 7 si internet es parcial o 15 si no hay, 4 o 8 por cada uno de cables de poder, cables de video, limpieza y orden en Regular o Malo, y 3 por mobiliario rayado.</p></section>
