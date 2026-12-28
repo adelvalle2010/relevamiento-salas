@@ -115,6 +115,19 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ft b{font-weight:500;color:var(--muted)}
 .firmas{display:grid;grid-template-columns:repeat(var(--n,2),1fr);gap:12mm;margin:8mm 0 5mm}
 .firmas div{border-top:.3mm solid var(--ink);padding-top:1.5mm;font-size:8.5pt;color:var(--muted);text-align:center}
+/* registros (bitácora y deberes) */
+.per{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.seg.marca input:checked+span::before{content:'✓ '}
+.tk{border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer;color:var(--teal)}
+.tk i{width:4.2mm;height:4.2mm;border:.3mm solid var(--slate);border-radius:.8mm;display:grid;place-items:center;font-size:3.6mm;background:var(--paper)}
+.tk[aria-checked=true] i{border-color:var(--teal);background:var(--mist)}
+.tk .ico{visibility:hidden;stroke-width:3}
+.tk[aria-checked=true] .ico{visibility:visible}
+.tk:hover i{border-color:var(--teal)}
+.tk:focus-visible{outline:2px solid var(--teal);outline-offset:-1px}
+.aviso-largo{color:#b9503f}
+:root[data-theme=dark] .aviso-largo{color:#ff9b8f}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .aviso-largo{color:#ff9b8f}}
 /* hoja oscura */
 /* hoja oscura: misma paleta del modo oscuro (Raycast) */
 .hoja.oscura{--paper:#07080a;--ink:#e6e6e6;--muted:#9c9c9d;--line:#363739;--abyss:#ffffff;--mist:#111214;--kelp:#1b1c1e;--slate:#6a6b6c;--teal:#ff6363;--grad:linear-gradient(90deg,#ff6363 0%,#63a1ff 100%)}

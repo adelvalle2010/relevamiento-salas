@@ -6,7 +6,7 @@
 <title>Imprimibles de la sala</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comun.css?v=5">
+<link rel="stylesheet" href="comun.css?v=6">
 <style>
 body{background:var(--abyss);color:var(--mist)}
 .bar{position:static}
@@ -38,7 +38,7 @@ a.card:focus-visible{outline:2px solid var(--aqua);outline-offset:3px}
 </section>
 <div class="cards" id="cards"></div>
 <footer class="foot"><div class="in">Los datos que completes quedan guardados solo en este navegador. Si la app está conectada a tu planilla, podés elegir la sala desde ahí. <a href="../index.html">Volver al inicio</a></div></footer>
-<script src="comun.js?v=5"></script>
+<script src="comun.js?v=6"></script>
 <script>
 (function () {
   const { icon, esc } = IMP;
@@ -47,7 +47,9 @@ a.card:focus-visible{outline:2px solid var(--aqua);outline-offset:3px}
   const C = [
     ['horarios', 'clock', 'Horarios de la sala', 'Horario semanal de los asistentes de laboratorio, con la sala, los docentes y el centro educativo.', 'A4 vertical'],
     ['numeracion', 'hash', 'Numeración de equipos', 'Etiquetas con el número de cada equipo y el logo del centro, para recortar y pegar.', '4 tamaños · claro u oscuro'],
-    ['reglamento', 'book', 'Reglamento de la sala', 'Buen uso, cuidado de los equipos, orden, higiene y alimentos. El texto se edita sobre la hoja.', 'A4 vertical · editable']
+    ['reglamento', 'book', 'Reglamento de la sala', 'Buen uso, cuidado de los equipos, orden, higiene y alimentos. El texto se edita sobre la hoja.', 'A4 vertical · editable'],
+    ['bitacora', 'pen', 'Bitácora de trabajo', 'Cuaderno de novedades del asistente: qué se hizo, qué hay por hacer, qué falta y las fallas de cada semana.', '2 hojas por semana · se completa en pantalla o a mano'],
+    ['deberes', 'tasks', 'Deberes del asistente 433', 'Lista para tildar con las tareas del reglamento, por día, semana, mes, semestre y año.', '4 hojas A4 · guarda lo tildado']
   ];
   document.getElementById('cards').innerHTML = C.map(([id, ic, t, d, k]) => `<a class="card" href="${id}.html${esc(qs)}">
     <div class="top"><span class="ic">${icon(ic)}</span><span class="go">${icon('arrow')}</span></div>
