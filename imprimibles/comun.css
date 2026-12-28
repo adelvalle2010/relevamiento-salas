@@ -45,12 +45,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 .sin-panel .panel{display:none}
 .sin-panel .lay{grid-template-columns:minmax(0,1fr)}
 @media (max-width:1400px){.bar .in{column-gap:12px}.tabs{gap:0}.tabs a{letter-spacing:.05em;padding:9px 8px}.bar .btn{letter-spacing:.04em;padding:10px 12px}}
-@media (min-width:901px) and (max-width:1360px){.tabs .ico{display:none}.tabs a{letter-spacing:.03em}}
+/* Las pestañas van en su propia fila */
+.bar .tabs{order:9;flex:0 0 100%}
 @media (max-width:480px){.bar .in{column-gap:10px}.bar .btn{padding:10px 11px;letter-spacing:.04em}}
 .bar .tema{background:transparent;color:var(--silver);border:1px solid rgba(255,255,255,.14);min-height:42px;width:42px;padding:0;border-radius:6px;cursor:pointer;display:grid;place-items:center;font-size:17px}
 .bar .tema:hover{color:#fff;border-color:rgba(255,255,255,.3)}
 .lay{display:grid;grid-template-columns:minmax(320px,410px) minmax(0,1fr);gap:0;align-items:start}
-.panel{--paper:var(--ui);--ink:var(--ui-tx);--muted:var(--ui-muted);--line:var(--ui-line);--mist:var(--ui-hover);--abyss:var(--ui-strong);background:var(--ui);color:var(--ui-tx);border-right:1px solid var(--line);padding:22px max(16px,1.6vw) 40px;min-height:calc(100vh - 64px);position:sticky;top:64px;max-height:calc(100vh - 64px);overflow:auto}
+.panel{--paper:var(--ui);--ink:var(--ui-tx);--muted:var(--ui-muted);--line:var(--ui-line);--mist:var(--ui-hover);--abyss:var(--ui-strong);background:var(--ui);color:var(--ui-tx);border-right:1px solid var(--line);padding:22px max(16px,1.6vw) 40px;min-height:calc(100vh - var(--bh,71px));position:sticky;top:var(--bh,71px);max-height:calc(100vh - var(--bh,71px));overflow:auto}
 .preview{padding:28px 16px 60px;display:flex;flex-direction:column;align-items:center;gap:24px;overflow-x:auto}
 @media (max-width:900px){
   .bar{position:static}

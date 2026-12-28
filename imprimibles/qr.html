@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR de horarios</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun.css?v=8">
+<style>
+.hoja.qh{align-items:stretch;text-align:center}
+.qh .hd{text-align:left}
+.qh .cuerpo{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.qh .tit{font-size:34pt;max-width:100%;overflow-wrap:anywhere;margin-bottom:3mm}
+.qh .tsub{font-size:13pt;margin-bottom:9mm;max-width:150mm}
+.qh .cod{width:145mm;height:145mm;background:#fff}
+.qh .cod svg{display:block;width:100%;height:100%}
+.estado{border:1px solid var(--line);border-radius:6px;padding:14px;font-size:14px;margin-bottom:12px}
+.estado p{margin:0 0 10px}
+.estado .btn{margin-right:6px}
+</style>
+</head>
+<body>
+<div class="lay">
+  <aside class="panel" id="panel">
+    <section class="grp" id="arriba"><h2>Qué QR imprimir</h2>
+      <div class="estado" id="q-est" role="status">Leyendo los horarios de tu planilla…</div>
+      <div id="q-op" hidden>
+        <label class="fld">Escuela<select id="q-esc"></select></label>
+        <div id="q-salas"></div>
+        <p class="hint" style="margin-top:4px">Cada QR sale en su propia hoja. No da acceso a tu planilla. Los horarios quedan escritos en el código: si cambian, imprimilo de nuevo.</p>
+        <p class="hint" id="q-saque"></p>
+      </div>
+    </section>
+  </aside>
+  <main class="preview" id="hojas"></main>
+</div>
+<script src="../app-web/qrcode.js"></script>
+<script src="comun.js?v=8"></script>
+<script>
+(function () {
+  const { S, esc, $, icon, fecha, DIAS } = IMP;
+  let DB = null, sel = new Set();
+  const min = (h) => { const m = String(h || '').match(/^(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : NaN; };
+  const clases = (e, s) => (DB.hor || []).filter((c) => c.escuela === e && c.sala === s && DIAS.includes(c.dia) && min(c.fin) > min(c.inicio));
+  const TODAS = '\u0000todas';
+
+  // Mismo formato que enlaceHorario en app-web/Index.html; lo lee horario/index.html
+  function enlace(e, salas, campos) {
+    let j = {}; try { j = JSON.parse(localStorage.getItem('relev.ocup.jornada')) || {}; } catch (x) {}
+    const textos = [''], n36 = (n, l) => n.toString(36).padStart(l, '0');
+    const ref = (t) => { t = String(t || '').trim(); let i = textos.indexOf(t); if (i < 0) i = textos.push(t) - 1; return n36(i, 2); };
+    const cl = salas.map((s) => clases(e, s).map((c) => DIAS.indexOf(c.dia) + n36(min(c.inicio), 3) + n36(min(c.fin), 3) + ['grupo', 'docente', 'materia', 'obs'].map((k) => ref(campos.includes(k) ? c[k] : '')).join('')).join(''));
+    const b = new TextEncoder().encode(JSON.stringify([e, fecha.hoy(), min(j.desde || '07:30'), min(j.hasta || '18:00'), salas, textos.slice(1)]));
+    return new URL('../horario/', location.href).href + '#h=' + btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') + cl.map((x) => '.' + x).join('');
+  }
+  // Saca detalle si el código queda demasiado denso para leerlo con el celular
+  function codigo(e, salas) {
+    for (const [campos, falta] of [[['grupo', 'docente', 'materia', 'obs'], ''], [['grupo', 'docente'], 'la materia ni la observación'], [['grupo'], 'el docente, la materia ni la observación']]) {
+      try { const q = qrcode(0, 'L'); q.addData(enlace(e, salas, campos)); q.make(); if (q.getModuleCount() <= 113) return { q, falta }; } catch (x) { /* no entra en un QR */ }
+    }
+    return null;
+  }
+  function svg(q) {
+    const n = q.getModuleCount(); let d = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + 4} ${r + 4}h1v1h-1z`;
+    return `<svg viewBox="0 0 ${n + 8} ${n + 8}" shape-rendering="crispEdges" role="img" aria-label="Código QR"><path d="${d}" fill="#000"/></svg>`;
+  }
+  const salasDe = (e) => DB.salas.filter((s) => s.escuela === e).map((s) => s.sala);
+  function opciones() {
+    const e = $('#q-esc').value, ss = salasDe(e), hay = ss.filter((s) => clases(e, s).length);
+    sel = new Set(hay.length ? [TODAS, ...hay] : []);
+    $('#q-salas').innerHTML = [[TODAS, 'Todas las salas', hay.length]].concat(ss.map((s) => [s, s, clases(e, s).length])).map(([v, t, n], i) => `<label class="chkl"><input type="checkbox" data-i="${i - 1}"${sel.has(v) ? ' checked' : ''}${n ? '' : ' disabled'}><span>${esc(t)}${n ? '' : ' (sin horarios cargados)'}</span></label>`).join('');
+    hojas();
+  }
+  function hojas() {
+    const e = $('#q-esc').value, notas = [];
+    const h = [TODAS, ...salasDe(e)].filter((s) => sel.has(s)).map((s) => {
+      const todas = s === TODAS, t = todas ? 'Todas las salas' : s, r = codigo(e, todas ? salasDe(e) : [s]);
+      if (!r) { notas.push(`${t}: hay demasiadas clases para un solo QR. Usá uno por sala.`); return ''; }
+      if (r.falta) notas.push(`${t}: para que se pueda leer, el QR no incluye ${r.falta}.`);
+      return `<article class="hoja qh">${IMP.cabecera('Horarios', t)}<div class="cuerpo"><h1 class="tit">${esc(todas ? 'Horarios de las salas' : 'Horarios de ' + s)}</h1>
+        <p class="tsub">Apuntá la cámara del celular al código para ver qué grupo está en ${todas ? 'cada sala' : 'la sala'} y cuándo queda libre.</p><div class="cod">${svg(r.q)}</div></div>
+        <footer class="ft"><span>${esc(e)}</span><span>Horarios al ${fecha.hoy().split('-').reverse().join('/')}</span></footer></article>`;
+    }).join('');
+    $('#q-saque').textContent = notas.join(' ');
+    $('#hojas').innerHTML = `<div class="zoom-note">${h ? 'Vista previa · A4 vertical' : 'Elegí al menos un QR para verlo acá'}</div>${h}`;
+    IMP.pintarComun();
+    // El encabezado lleva la escuela de los horarios, aunque en «Centro y sala» haya otra
+    document.querySelectorAll('.qh .esc').forEach((x) => { x.textContent = e; });
+  }
+  $('#q-salas').addEventListener('change', (ev) => { const i = +ev.target.dataset.i, v = i < 0 ? TODAS : salasDe($('#q-esc').value)[i]; if (ev.target.checked) sel.add(v); else sel.delete(v); hojas(); });
+  $('#q-esc').addEventListener('change', opciones);
+
+  IMP.init({ pagina: 'qr', titulo: 'QR de horarios', desc: 'Un código con los horarios de una sala y otro con los de todas las salas, para pegar en la puerta o la cartelera.' });
+  $('#panel .d').after($('#arriba'));
+  IMP.onCambio = () => { if (DB) hojas(); };
+  const est = $('#q-est'), app = '<a class="btn sec mini" href="../app-web/Index.html#ocupacion">Abrir la app</a>';
+  IMP.planilla().then((d) => {
+    if (!d) { est.innerHTML = `<p>Este navegador todavía no está conectado a tu planilla, y los horarios salen de ahí. En la app tocá «Conectar mi planilla» y volvé a esta página.</p>${app}`; $('#hojas').innerHTML = '<div class="zoom-note">Los QR van a aparecer acá</div>'; return; }
+    DB = { salas: d.salas || [], hor: d.hor || [] };
+    const es = [...new Set(DB.salas.map((s) => s.escuela))], con = es.find((e) => salasDe(e).some((s) => clases(e, s).length));
+    if (!con) { est.innerHTML = `<p>Tu planilla no tiene horarios cargados. Cargalos en la pestaña Ocupación de la app.</p>${app}`; return; }
+    est.hidden = true; $('#q-op').hidden = false;
+    $('#q-esc').innerHTML = es.map((e) => `<option>${esc(e)}</option>`).join('');
+    $('#q-esc').value = es.includes(S.escuela) && salasDe(S.escuela).some((s) => clases(S.escuela, s).length) ? S.escuela : con;
+    opciones();
+  }).catch(() => { est.innerHTML = `<p>No pude leer tu planilla. Revisá la conexión a internet y recargá la página.</p>${app}`; });
+})();
+</script>
+</body>
+</html>
