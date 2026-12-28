@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitácora de trabajo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun.css?v=6">
+<style>
+.hoja.bt{font-size:8.5pt;--r:6mm}
+.hoja.bt .tit{font-size:22pt}
+.hoja.bt .tsub{margin-bottom:4mm}
+.hoja.bt .rule{margin-bottom:5mm}
+/* renglones para escribir a mano: solo donde no hay texto. Son bordes reales porque un degradé se pierde al imprimir */
+.cel{position:relative;display:flex;flex-direction:column;flex:1}
+.cel .ed{flex:1}
+.ren{display:none;position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.ed:empty+.ren{display:block}
+.ren i{display:block;height:var(--r);border-bottom:.25mm solid var(--line)}
+.ed{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.35;padding:1mm 1.6mm}
+.cols,.dia{display:grid;grid-template-columns:30mm 1.35fr 1fr 1fr}
+.cols{font-size:7.5pt;font-weight:500;color:var(--abyss);background:var(--mist);border:.3mm solid var(--line);border-radius:2mm 2mm 0 0}
+.cols span{padding:1.6mm}
+.cols span+span,.dia>*+*{border-left:.3mm solid var(--line)}
+.dias{flex:1 1 0;display:flex;flex-direction:column;border:.3mm solid var(--line);border-top:0;border-radius:0 0 2mm 2mm;margin-bottom:4mm}
+.dw{flex:1 1 0;min-height:min-content;display:flex;flex-direction:column;border-top:.3mm solid var(--line)}
+.dw:first-child{border-top:0}
+.dia{flex:1}
+.quien{display:flex;flex-direction:column;padding:1.6mm}
+.quien b{font-weight:500;font-size:11pt;letter-spacing:-.01em;color:var(--abyss)}
+.quien small{font-size:8pt;color:var(--muted)}
+.quien span{font-size:7pt;color:var(--slate);margin-top:auto}
+.quien .cel{flex:none}
+.quien .ed{padding:0;min-height:var(--r);font-size:8pt}
+.rut{display:flex;justify-content:space-between;gap:2mm;padding:1mm 1.6mm;border-top:.2mm solid var(--line);font-size:7.2pt;color:var(--muted)}
+.rut .tk{white-space:nowrap;display:inline-flex;align-items:center;gap:1.2mm;color:inherit;font:inherit}
+.rut .tk i{width:3.2mm;height:3.2mm;font-size:2.7mm;color:var(--teal)}
+.bt h2{font-size:11pt;font-weight:500;letter-spacing:-.01em;color:var(--abyss);margin:0 0 1.5mm}
+.bt h2 small{font-size:8pt;font-weight:400;color:var(--muted);letter-spacing:0}
+.fal{border-collapse:collapse;width:100%;table-layout:fixed;margin-bottom:5mm}
+.fal th{font-size:7.5pt;font-weight:500;text-align:left;color:var(--abyss);background:var(--mist);padding:1.6mm}
+.fal th,.fal td{border:.3mm solid var(--line)}
+.fal td{padding:0;height:9mm;vertical-align:top}
+.fal .ed{min-height:9mm}
+.fal .ed:empty+.ren{display:none}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:6mm;flex:1 1 0}
+.dos>div,.caja{display:flex;flex-direction:column}
+.dos .cel,.caja .cel{border:.3mm solid var(--line);border-radius:2mm}
+.caja{flex:.8 1 0;margin-top:4mm}
+.hoja.bt .firmas{margin:12mm 0 4mm}
+.hoja.bt .ft{margin-top:0}
+</style>
+</head>
+<body>
+<div class="lay">
+  <aside class="panel" id="panel">
+    <section class="grp" id="arriba"><h2>Semana y hoja</h2>
+      <div id="b-sem"></div>
+      <div class="seg marca" role="radiogroup" aria-label="Contenido de la hoja">
+        <label><input type="radio" name="modo" value="escrita"><span>Con lo escrito</span></label>
+        <label><input type="radio" name="modo" value="blanco"><span>En blanco</span></label>
+        <label><input type="radio" name="modo" value="sinfecha"><span>Sin fechas</span></label>
+      </div>
+      <div class="row2">
+        <label class="fld">Semanas a imprimir<select id="b-n"><option>1</option><option>2</option><option>4</option><option>8</option></select></label>
+        <label class="chkl" style="margin-top:22px"><input type="checkbox" id="b-sab"> Incluir sábado</label>
+      </div>
+      <p class="hint aviso-largo" id="b-aviso" role="status" hidden>Una hoja tiene más texto del que entra y saldría cortada al imprimir. Acortá algún texto.</p>
+    </section>
+    <section class="grp" id="anotar"><h2>Anotar el día</h2>
+      <label class="fld">Día<select id="a-dia"></select></label>
+      <label class="fld">Asistente y horario<input data-a="q" placeholder="Ej.: Ana García, 8 a 12"></label>
+      <label class="fld">Lo que hice<textarea data-a="h"></textarea></label>
+      <label class="fld">Tengo por hacer<textarea data-a="p"></textarea></label>
+      <label class="fld">Falta, y por qué<textarea data-a="f" placeholder="Ej.: cambiar fuente del equipo 7, espero el repuesto"></textarea></label>
+      <div id="a-rut"></div>
+      <p class="hint">También podés escribir directamente sobre la hoja.</p>
+    </section>
+    <section class="grp"><h2>Guardar una copia</h2>
+      <p class="hint" style="margin:0 0 10px">Lo que anotás queda solo en este navegador. Bajá una copia cada tanto: también te sirve para la Memoria Anual.</p>
+      <button class="btn lin mini" type="button" id="b-csv">Descargar para Excel</button>
+      <p class="hint" style="margin-top:10px">El reglamento pide que el cuaderno esté a la vista y que Dirección e Inspección puedan consultarlo siempre: imprimí cada semana y dejala en la sala.</p>
+    </section>
+  </aside>
+  <main class="preview" id="hojas"></main>
+</div>
+<script src="comun.js?v=6"></script>
+<script>
+(function () {
+  const { S, esc, $, $$, guardar, icon, fecha, DIAS } = IMP;
+  const L = IMP.registro('relev.imp.bitacora');
+  if (!S.b) S.b = { sab: false, modo: 'escrita', n: 1 };
+  const B = S.b;
+  const RUT = [['ab', 'Sala abierta'], ['us', 'Uso registrado'], ['re', 'Reservas revisadas'], ['or', 'Sala en orden'], ['ap', 'Equipos y luces apagados'], ['ci', 'Puertas y ventanas cerradas']];
+  const FAL = [['e', 'Sala y equipo'], ['f', 'Falla'], ['h', 'Qué hice'], ['s', 'Estado']];
+  const NF = 9;
+  let lunes = fecha.lunes(fecha.hoy());
+  const dias = () => DIAS.slice(0, B.sab ? 6 : 5);
+  const blanco = () => B.modo !== 'escrita', sinF = () => B.modo === 'sinfecha';
+
+  // Claves del registro: por día «AAAA-MM-DD|campo», por semana «lunes|s|campo»
+  const ed = (k, d, et) => `<div class="cel">${blanco() ? '<div class="ed"></div>' : `<div class="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="${esc(et)}" data-k="${k}">${esc(d[k])}</div>`}<div class="ren" aria-hidden="true">${'<i></i>'.repeat(12)}</div></div>`;
+  const tilde = (k, d, t) => `<button class="tk" type="button" role="checkbox" aria-checked="${!blanco() && !!d[k]}"${blanco() ? ' disabled' : ''} data-k="${k}"><i>${icon('check')}</i>${t}</button>`;
+
+  function semana(lu, d) {
+    const fin = fecha.mas(lu, dias().length - 1), chip = sinF() ? '___/___ al ___/___' : `${fecha.dm(lu)} al ${fecha.dm(fin)}`;
+    const pie = (n) => `<footer class="ft"><span data-c="pie"></span><span>Bitácora · ${sinF() ? '' : `${chip}/${fin.slice(0, 4)} · `} hoja ${n} de 2</span></footer>`;
+    return `<article class="hoja bt">${IMP.cabecera('Semana', chip)}
+      <h1 class="tit">Bitácora de trabajo</h1><p class="tsub">Cuaderno de novedades del asistente de laboratorio informático, área 433</p>
+      <div class="cols"><span>Día</span><span>Lo que hice</span><span>Tengo por hacer</span><span>Falta, y por qué</span></div>
+      <div class="dias">${dias().map((n, i) => { const f = fecha.mas(lu, i); return `<div class="dw"><div class="dia">
+        <div class="quien"><b>${n}</b><small>${sinF() ? '___/___' : fecha.dm(f)}</small><span>Asistente y horario</span>${ed(f + '|q', d, `${n}: asistente y horario`)}</div>
+        ${ed(f + '|h', d, `${n}: lo que hice`)}${ed(f + '|p', d, `${n}: tengo por hacer`)}${ed(f + '|f', d, `${n}: falta`)}</div>
+        <div class="rut">${RUT.map(([k, t]) => tilde(`${f}|${k}`, d, t)).join('')}</div></div>`; }).join('')}</div>
+      ${pie(1)}</article>
+    <article class="hoja bt">${IMP.cabecera('Semana', chip)}
+      <h2>Fallas y reparaciones <small>Estado: reparado, en garantía, en Servicio Técnico o espera insumo</small></h2>
+      <table class="fal"><colgroup><col style="width:16mm"><col style="width:32mm"><col><col><col style="width:28mm"></colgroup>
+        <thead><tr><th>Fecha</th>${FAL.map((x) => `<th>${x[1]}</th>`).join('')}</tr></thead>
+        <tbody>${Array.from({ length: NF }, (_, i) => `<tr><td>${ed(`${lu}|s|${i}d`, d, `Falla ${i + 1}: fecha`)}</td>${FAL.map(([k, t]) => `<td>${ed(`${lu}|s|${i}${k}`, d, `Falla ${i + 1}: ${t}`)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+      <div class="dos"><div><h2>Insumos pedidos a Dirección</h2>${ed(lu + '|s|ins', d, 'Insumos pedidos a Dirección')}</div>
+        <div><h2>Avisos a Dirección, Adscripción y docentes</h2>${ed(lu + '|s|avi', d, 'Avisos')}</div></div>
+      <div class="caja"><h2>Prioridades para la próxima semana <small>Primero, que las salas funcionen</small></h2>${ed(lu + '|s|pri', d, 'Prioridades para la próxima semana')}</div>
+      <div class="firmas" style="--n:3"><div>Asistente</div><div>Visto de Dirección</div><div>Fecha</div></div>
+      ${pie(2)}</article>`;
+  }
+  function hoja() {
+    const d = L.todo();
+    $('#hojas').innerHTML = '<div class="zoom-note">Vista previa · A4 vertical</div>' + Array.from({ length: +B.n || 1 }, (_, i) => semana(fecha.mas(lunes, i * 7), d)).join('');
+    IMP.pintarComun(); medir();
+  }
+  function medir() {
+    $('#b-aviso').hidden = !$$('.hoja.bt').some((h) => h.scrollHeight > h.clientHeight + 2);
+  }
+
+  // Panel: anotar el día (cómodo en el celular)
+  function opcionesDia() {
+    const hoy = fecha.hoy(), sel = $('#a-dia');
+    sel.innerHTML = dias().map((n, i) => { const f = fecha.mas(lunes, i); return `<option value="${f}"${f === hoy ? ' selected' : ''}>${n} ${fecha.dm(f)}${f === hoy ? ' (hoy)' : ''}</option>`; }).join('');
+    cargarDia();
+  }
+  function cargarDia() {
+    const f = $('#a-dia').value, d = L.todo();
+    $$('[data-a]').forEach((el) => { el.value = d[`${f}|${el.dataset.a}`] || ''; });
+    $('#a-rut').innerHTML = RUT.map(([k, t]) => `<label class="chkl"><input type="checkbox" data-r="${k}"${d[`${f}|${k}`] ? ' checked' : ''}> ${t}</label>`).join('');
+  }
+  $('#a-dia').addEventListener('change', cargarDia);
+  $('#anotar').addEventListener('input', (e) => {
+    const t = e.target, c = t.dataset.a || t.dataset.r; if (!c) return;
+    const k = `${$('#a-dia').value}|${c}`;
+    L.poner(k, t.dataset.r ? t.checked : t.value.trim());
+    const el = $(`#hojas [data-k="${k}"]`); if (!el) return;
+    if (t.dataset.r) el.setAttribute('aria-checked', t.checked); else el.textContent = t.value.trim();
+    medir();
+  });
+
+  // Sobre la hoja
+  $('#hojas').addEventListener('input', (e) => {
+    const el = e.target.closest('.ed[data-k]'); if (!el) return;
+    const v = el.innerText.replace(/\u00a0/g, ' ').trim();
+    if (!v) el.textContent = '';
+    L.poner(el.dataset.k, v); cargarDia(); medir();
+  });
+  $('#hojas').addEventListener('paste', (e) => {
+    if (!e.target.closest('.ed[data-k]')) return;
+    e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+  });
+  $('#hojas').addEventListener('click', (e) => {
+    const b = e.target.closest('.tk[data-k]'); if (!b || b.disabled) return;
+    const v = b.getAttribute('aria-checked') !== 'true';
+    b.setAttribute('aria-checked', v); L.poner(b.dataset.k, v); cargarDia();
+  });
+
+  // Copia en CSV para Excel en español: separador ; y BOM
+  function csv() {
+    const d = L.todo(), filas = [['Fecha', 'Registro', 'Asistente o equipo', 'Qué hice o qué pasó', 'Por hacer', 'Falta o estado', 'Rutina']];
+    [...new Set(Object.keys(d).map((k) => k.split('|').slice(0, k.includes('|s|') ? 2 : 1).join('|')))].sort().forEach((g) => {
+      const v = (c) => d[`${g}|${c}`] || '', f = g.slice(0, 10);
+      if (!g.endsWith('|s')) { filas.push([f, 'Día', v('q'), v('h'), v('p'), v('f'), RUT.filter(([k]) => v(k)).map((x) => x[1]).join(', ')]); return; }
+      for (let i = 0; i < NF; i++) if (['d', 'e', 'f', 'h', 's'].some((c) => v(i + c))) filas.push([v(i + 'd') || f, 'Falla', v(i + 'e'), [v(i + 'f'), v(i + 'h')].filter(Boolean).join('. Qué hice: '), '', v(i + 's'), '']);
+      [['ins', 'Insumos pedidos'], ['avi', 'Avisos']].forEach(([c, t]) => { if (v(c)) filas.push([f, t, '', v(c), '', '', '']); });
+      if (v('pri')) filas.push([f, 'Prioridades', '', '', v('pri'), '', '']);
+    });
+    if (filas.length === 1) return IMP.aviso('Todavía no hay nada anotado.');
+    // El apóstrofo evita que Excel tome como fórmula un texto que empieza con - o =
+    const celda = (x) => { const t = String(x).replace(/^(?=[=+\-@])/, "'"); return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + filas.map((r) => r.map(celda).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = `Bitacora ${fecha.hoy()}.csv`; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  $('#b-csv').addEventListener('click', csv);
+
+  $$('input[name=modo]').forEach((r) => { r.checked = r.value === B.modo; r.addEventListener('change', () => { B.modo = r.value; guardar(); hoja(); }); });
+  $('#b-n').value = B.n; $('#b-n').addEventListener('change', (e) => { B.n = +e.target.value; guardar(); hoja(); });
+  $('#b-sab').checked = B.sab; $('#b-sab').addEventListener('change', (e) => { B.sab = e.target.checked; guardar(); opcionesDia(); hoja(); });
+  IMP.selectorSemana($('#b-sem'), lunes, (l) => { lunes = l; opcionesDia(); hoja(); });
+  L.alCambiar(() => { cargarDia(); hoja(); });
+
+  IMP.init({ pagina: 'bitacora', titulo: 'Bitácora de trabajo', desc: 'El cuaderno de novedades del asistente 433: lo que hiciste, lo que tenés por hacer y lo que falta. Completala acá o imprimila en blanco.' });
+  $('#panel .d').after($('#arriba'), $('#anotar'));
+  IMP.onCambio = medir;
+  opcionesDia(); hoja();
+  if (document.fonts) document.fonts.ready.then(medir);
+})();
+</script>
+</body>
+</html>

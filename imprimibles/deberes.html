@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deberes del asistente 433</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun.css?v=6">
+<style>
+.hoja.db{font-size:8.6pt}
+.hoja.db .tit{font-size:21pt}
+.hoja.db .tsub{margin-bottom:3mm;font-size:9pt}
+.hoja.db .rule{margin-bottom:4mm}
+.blq{margin-bottom:3mm}
+.blq h2{font-size:12.5pt;font-weight:500;letter-spacing:-.015em;color:var(--abyss);margin:0 0 1.4mm}
+.tb{border-collapse:collapse;width:100%;table-layout:fixed}
+.tb th{font-size:7pt;font-weight:500;color:var(--abyss);background:var(--mist);padding:1.2mm .4mm;text-align:center}
+.tb th.t{text-align:left;padding-left:1.6mm}
+.tb td{border-top:.25mm solid var(--line);padding:.8mm 1.6mm;line-height:1.25;vertical-align:middle}
+.tb td.ar{font-size:7.4pt;font-weight:500;color:var(--teal);vertical-align:top;padding-left:0;line-height:1.25}
+.tb td.ar.sig{border-top-color:transparent}
+.tb td.rf{font-size:7pt;color:var(--slate);white-space:nowrap}
+.tb td.c{padding:0;height:1px}
+.tb .tk{width:100%;height:100%;min-height:5.2mm}
+.propia{min-height:4.4mm;border-bottom:.2mm dotted var(--slate)}
+.no{border:.3mm solid var(--line);border-radius:3mm;padding:3mm 4mm;margin-bottom:4mm}
+.no h2{font-size:11pt;font-weight:500;color:var(--abyss);margin:0 0 1.5mm}
+.no ul{margin:0;padding:0;list-style:none;columns:2;column-gap:8mm}
+.no li{display:grid;grid-template-columns:4mm 1fr;gap:1mm;padding:.6mm 0;break-inside:avoid;line-height:1.3}
+.no .ico{color:#b9503f;margin-top:.2em}
+.ley{font-size:7.4pt;color:var(--muted);margin:auto 0 2.5mm;line-height:1.4}
+.hoja.db .ft{margin-top:0}
+.hoja.db .firmas{margin:8mm 0 3mm}
+.av{height:6px;border-radius:3px;background:var(--ui-line);overflow:hidden;margin:0 0 12px}
+.av i{display:block;height:100%;background:var(--teal)}
+#q-lista .chkl{align-items:flex-start;margin:0;padding:8px 0;border-top:1px solid var(--line);line-height:1.35}
+#q-lista .chkl input{flex:none;margin:1px 0 0}
+#q-lista{margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="lay">
+  <aside class="panel" id="panel">
+    <section class="grp" id="arriba"><h2>Hojas y semana</h2>
+      <div class="fld" style="margin-bottom:4px">Qué hojas ver e imprimir</div>
+      <div class="seg marca" role="radiogroup" aria-label="Qué hojas ver e imprimir" id="d-ver"></div>
+      <div id="d-sem"></div>
+      <label class="chkl"><input type="checkbox" id="d-bl"> Hoja sin tildes ni semana, para completar a mano</label>
+      <p class="hint aviso-largo" id="d-aviso" role="status" hidden>Una hoja tiene más texto del que entra y saldría cortada al imprimir. Acortá las tareas propias.</p>
+    </section>
+    <section class="grp" id="rapido"><h2>Tildar rápido</h2>
+      <label class="fld">Lista<select id="q-que"></select></label>
+      <p class="hint" id="q-cta" aria-live="polite" style="margin-bottom:6px"></p>
+      <div class="av"><i></i></div>
+      <div id="q-lista"></div>
+      <p class="hint">También podés tildar sobre la hoja. Lo tildado queda en este navegador: la semana elegida para lo diario y semanal, y el año lectivo para el resto.</p>
+    </section>
+  </aside>
+  <main class="preview" id="hojas"></main>
+</div>
+<script src="comun.js?v=6"></script>
+<script>
+(function () {
+  const { S, esc, $, $$, guardar, icon, fecha, DIAS } = IMP;
+  const L = IMP.registro('relev.imp.deberes');
+  if (!S.d) S.d = { ver: 'todas' };
+  const D = S.d;
+  let lunes = fecha.lunes(fecha.hoy());
+  const anio = () => String(S.anio || '').trim() || String(new Date().getFullYear());
+
+  /* Tareas: [id, área, texto, origen]. No cambiar los id: con ellos se guarda lo tildado.
+     Origen: F = «Funciones del asistente de laboratorio informático área 433» (número de función);
+     S = «Sugerencias de trabajo para el asistente 433» (sección). El * marca frecuencia sugerida:
+     el documento pide la tarea pero no dice cada cuánto. */
+  const T = {
+    dia: [
+      ['d1', 'Sala', 'Tener la sala abierta durante todo mi horario, nunca con llave por dentro', 'F 8'],
+      ['d2', 'Sala', 'Estar en el laboratorio; si tiene clase, abrir el ERMA u otra sala libre', 'F 14'],
+      ['d3', 'Docentes y alumnos', 'Preparar el aula para las clases coordinadas y entregar el material del docente', 'F 5, 12 *'],
+      ['d4', 'Docentes y alumnos', 'Orientar las consultas y cuidar que el uso sea adecuado y pedagógico', 'F 10, 24, 25 *'],
+      ['d5', 'Equipos', 'Atender las fallas detectadas: reparar, no solo diagnosticar', 'F 19 *'],
+      ['d6', 'Documentación', 'Registrar quién usó cada computadora y en qué horario', 'F 6, 31'],
+      ['d7', 'Documentación', 'Revisar la planilla de reservas de la sala', 'F 6 *'],
+      ['d8', 'Documentación', 'Anotar en la bitácora lo hecho, lo que hay por hacer y lo que falta', 'F 35'],
+      ['d9', 'Cierre', 'Dejar la sala limpia y ordenada', 'F 27, S Estética'],
+      ['d10', 'Cierre', 'Apagar los equipos y las luces', 'F 19, S Eléctrico'],
+      ['d11', 'Cierre', 'Cerrar puertas y ventanas; activar la alarma si corresponde', 'F 19']
+    ],
+    sem: [
+      ['s1', 'Equipos', 'Completar la planilla de chequeo: monitor, ratón, teclado, sistema operativo y programas de cada equipo', 'F 32 *'],
+      ['s2', 'Equipos', 'Dar apoyo a la Sala ERMA o Multimedia', 'F 13 *'],
+      ['s3', 'Red', 'Comprobar que Internet y la red funcionan en las salas y en la administración', 'F 20, S Red *'],
+      ['s4', 'Dirección', 'Seguir los pedidos de insumos, las garantías y los equipos en Servicio Técnico', 'F 19 *'],
+      ['s5', 'Documentación', 'Revisar los pendientes de la bitácora y ordenar las prioridades', 'F 35, 40 *'],
+      ['s6', 'Sala', 'Aplicar las 5S: separar lo que no se usa, ordenar y limpiar', 'S Estética *']
+    ],
+    mes: [
+      ['m1', 'Equipos', 'Revisar computadoras, medios fijos y extraíbles', 'F 19 *'],
+      ['m2', 'Equipos', 'Mantener las computadoras de talleres, laboratorios, ERMA y Multimedia, y las XO', 'F 20 *'],
+      ['m3', 'Equipos', 'Mantener computadoras, impresoras y periféricos de la administración', 'F 20 *'],
+      ['m4', 'Equipos', 'Verificar la imagen y el congelado del disco C, y que se guarde en D', 'S Imagen *'],
+      ['m5', 'Red', 'Comprobar con ipconfig que salas y administración están cada una en su red', 'S Internet *'],
+      ['m6', 'Red', 'Revisar que cables y dispositivos de red estén rotulados', 'S Red *'],
+      ['m7', 'Eléctrico', 'Mirar alargues: autorizados por URSEA, sin roturas, con tierra, sin calentarse', 'S Eléctrico *'],
+      ['m8', 'Eléctrico', 'Controlar que no haya más de 8 máquinas por alargue o tomacorriente, ni estufas o jarras', 'S Eléctrico *'],
+      ['m9', 'Eléctrico', 'Mirar que no haya protecciones rotas ni contactos a la vista; si hay, informar', 'S Eléctrico *'],
+      ['m10', 'Documentación', 'Registrar altas y bajas en el inventario', 'F 33 *'],
+      ['m11', 'Dirección', 'Pedir a Dirección los insumos que hacen falta', 'F 19 *'],
+      ['m12', 'Mejora', 'Investigar y probar programas nuevos (para usarlos, aval de Inspección)', 'F 21 *']
+    ],
+    smt: [
+      ['t1', 'Seguridad', 'Controlar los matafuegos de la sala y cerca de la puerta: cargados y vigentes (carga 2 años, prueba hidrostática 4 años)', 'F 22'],
+      ['t2', 'Seguridad', 'Si falta un matafuego o está vencido, denunciarlo por carta a Dirección', 'F 22'],
+      ['t3', 'Seguridad', 'Presionar el botón de prueba del disyuntor (corta la energía de la sala); si no corta, informar', 'S Eléctrico'],
+      ['t4', 'Red', 'Actualizar el mapa de la red', 'S Red *'],
+      ['t5', 'Documentación', 'Actualizar los horarios de asistentes y de uso de la sala, en la puerta y ante Inspección', 'F 37 *']
+    ],
+    ini: [
+      ['i1', 'Dirección', 'Entregar a Dirección el plan anual de trabajo, con tareas por semana, mes, semestre, inicio, vacaciones y fin de año', 'F 3, 36'],
+      ['i2', 'Dirección', 'Acordar con Dirección, Inspección, coordinación y docentes el contenido de los discos y las imágenes', 'F 3'],
+      ['i3', 'Dirección', 'Elevar el pedido anual de materiales', 'F 34 *'],
+      ['i4', 'Dirección', 'Pedir pinza de red, tester, punteros y cables si faltan', 'S Red *'],
+      ['i5', 'Documentación', 'Hacer el inventario inicial', 'F 33'],
+      ['i6', 'Documentación', 'Tener listos la bitácora, la planilla de uso, la de reservas y el inventario', 'F 39 *'],
+      ['i7', 'Documentación', 'Publicar las Normas de uso y los protocolos de cada equipamiento', 'F 6, 23 *'],
+      ['i8', 'Documentación', 'Pegar los horarios de los asistentes en la puerta de la sala o cerca de ella', 'F 37 *'],
+      ['i9', 'Documentación', 'Colaborar para que Inspección tenga los horarios docentes en formato electrónico', 'F 37 *'],
+      ['i10', 'Equipos', 'Relevar el software, crear la imagen, clonarla y congelar el disco C', 'S Imagen *'],
+      ['i11', 'Equipos', 'Colocar el cartel que avisa que los datos se guardan en el disco D', 'S Imagen *'],
+      ['i12', 'Equipos', 'Numerar todas las computadoras', 'S Distribución *'],
+      ['i13', 'Red', 'Hacer el mapa de la red, darle copia a Dirección y publicarlo', 'S Red *'],
+      ['i14', 'Eléctrico', 'Verificar que la sala tenga térmicas y disyuntor; si falta algo, informar', 'S Eléctrico *'],
+      ['i15', 'Sitio web', 'Si hay sitio del centro, darle a Dirección copia de usuarios y claves', 'F 38 *']
+    ],
+    fin: [
+      ['z1', 'Dirección', 'Entregar la Memoria Anual a Dirección o Coordinación, con mis datos y las tareas realizadas', 'F 36'],
+      ['z2', 'Documentación', 'Hacer el inventario final, con las altas y bajas del año', 'F 33'],
+      ['z3', 'Documentación', 'Dejar anotado en la bitácora lo que queda pendiente para el año siguiente', 'F 35 *'],
+      ['z4', 'Equipos', 'Dar de baja el material obsoleto, con el consentimiento de Dirección', 'S Estética *'],
+      ['z5', 'Eléctrico', 'Desconectar los equipos desde la térmica general antes del receso', 'S Eléctrico *']
+    ],
+    oca: [
+      ['o1', 'Equipos', 'Equipo con falla en garantía: derivarlo a la garantía', 'F 19'],
+      ['o2', 'Equipos', 'Equipo con falla sin garantía: repararlo, hardware, software o red', 'F 19'],
+      ['o3', 'Equipos', 'Si no tiene otra solución: enviarlo con Dirección al Servicio Técnico del CETP y seguir el pedido', 'F 19'],
+      ['o4', 'Equipos', 'Computadora con Sistema de Bedelía: trabajar solo con supervisión de su soporte', 'F 20'],
+      ['o5', 'Equipos', 'Entregar o instalar el equipamiento multimedia, y trasladar equipos cuando la jerarquía lo determine', 'F 18, 19'],
+      ['o6', 'Docentes y alumnos', 'Colaborar en escritos, exámenes y prácticos cuando el docente de Informática lo pide', 'F 4'],
+      ['o7', 'Docentes y alumnos', 'Atender un grupo con la ejercitación que dejó preparada su docente', 'F 9'],
+      ['o8', 'Docentes y alumnos', 'Docente de otra asignatura: pedir reserva previa y darle el protocolo de uso', 'F 6'],
+      ['o9', 'Convivencia', 'Uso inadecuado o falta a las normas: informar a Dirección y pedir la observación con Adscripción', 'F 26'],
+      ['o10', 'Convivencia', 'Conducta inapropiada en clase: avisar al docente; si no actúa, al coordinador o al director', 'F 26'],
+      ['o11', 'Eléctrico', 'Olor a quemado: apagar el interruptor general e informar enseguida al director', 'S Eléctrico'],
+      ['o12', 'Eléctrico', 'Alargue que calienta o está roto: informar para que lo vea un técnico', 'S Eléctrico'],
+      ['o13', 'Dirección', 'Trabajar en otra escuela: tener antes la autorización del director de la mía', 'F 29'],
+      ['o14', 'Dirección', 'Eliminar hardware: consentimiento del director y baja del inventario', 'S Estética']
+    ]
+  };
+  const NO = [['Dictar clase ni calificar a los estudiantes', 'F 10, 30'], ['Hacer tareas administrativas', 'F 30'], ['Mantener o reparar la instalación eléctrica', 'F 19, 30'], ['Permanecer en administración o adscripción, salvo para reparar equipos', 'F 15'], ['Asistir a demanda: el horario es fijo', 'F 1, 37']];
+  const MES = ['Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Set', 'Oct', 'Nov', 'Dic'];
+  const UNA = [['x', 'Hecho']], DOS = [['1', '1.º sem.'], ['2', '2.º sem.']];
+  // Cada bloque: título, casillas [clave, rótulo], ancho de casilla en mm, filas propias, período
+  const BL = {
+    dia: ['Cada día', DIAS.map((n, i) => [String(i), n.slice(0, 3)]), 7.5, 1, 's'],
+    sem: ['Cada semana', UNA, 14, 2, 's'],
+    mes: ['Cada mes', MES.map((n, i) => [String(i + 2), n]), 6, 1, 'a'],
+    smt: ['Cada semestre', DOS, 14, 1, 'a'],
+    ini: ['Al inicio del año', UNA, 14, 2, 'a'],
+    fin: ['Al fin del año', UNA, 14, 2, 'a'],
+    oca: ['Cuando ocurra', DOS, 14, 2, 'a']
+  };
+  const HOJAS = [['semana', 'Semana', ['dia', 'sem']], ['mes', 'Mes', ['mes', 'smt']], ['anio', 'Año', ['ini', 'fin']], ['ocurra', 'Casos', ['oca']]];
+  const per = (b) => BL[b][4] === 's' ? lunes : anio();
+  const propias = (b) => Array.from({ length: BL[b][3] }, (_, i) => `p-${b}${i}`);
+
+  function bloque(b, d) {
+    const [t, cs, w] = BL[b], p = per(b);
+    const caja = (id, txt) => cs.map(([c, r]) => { const k = `${p}|${id}|${c}`; return `<td class="c"><button class="tk" type="button" role="checkbox" aria-checked="${!D.blanco && !!d[k]}" aria-label="${esc(txt)}: ${r}" data-k="${k}"><i>${icon('check')}</i></button></td>`; }).join('');
+    let ant = '';
+    return `<section class="blq"><h2>${t}</h2><table class="tb"><colgroup><col style="width:23mm"><col><col style="width:23mm">${cs.map(() => `<col style="width:${w}mm">`).join('')}</colgroup>
+      <thead><tr><th class="t" style="padding-left:0">Área</th><th class="t">Tarea</th><th class="t">Origen</th>${cs.map((c) => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>
+      ${T[b].map(([id, ar, tx, rf]) => { const ig = ar === ant; ant = ar; return `<tr><td class="ar${ig ? ' sig' : ''}">${ig ? '' : ar}</td><td>${tx}</td><td class="rf">${rf}</td>${caja(id, tx)}</tr>`; }).join('')}
+      ${propias(b).map((id, i) => `<tr><td class="ar${i ? ' sig' : ''}">${i ? '' : 'Propias'}</td><td colspan="2"><div class="propia" contenteditable="true" role="textbox" aria-label="Tarea propia" data-p="${id}">${esc(d[id])}</div></td>${caja(id, d[id] || 'Tarea propia')}</tr>`).join('')}
+      </tbody></table></section>`;
+  }
+  function hoja() {
+    const d = L.todo(), hs = HOJAS.filter((h) => D.ver === 'todas' || D.ver === h[0]);
+    $('#hojas').innerHTML = '<div class="zoom-note">Vista previa · A4 vertical</div>' + hs.map(([id, , bs]) => {
+      const sem = id === 'semana', chip = D.blanco ? '___/___ al ___/___' : `${fecha.dm(lunes)} al ${fecha.dm(fecha.mas(lunes, 5))}`;
+      return `<article class="hoja db">${sem ? IMP.cabecera('Semana', chip) : IMP.cabecera('Año lectivo', anio())}
+      <h1 class="tit">Deberes del asistente 433</h1><p class="tsub">Asistente de laboratorio informático. Tildá cada tarea cuando la cumplas.</p>
+      ${bs.map((b) => bloque(b, d)).join('')}
+      ${id === 'ocurra' ? `<section class="no"><h2>No le corresponde al asistente</h2><ul>${NO.map(([t, r]) => `<li>${icon('x')}<span>${t} (${r})</span></li>`).join('')}</ul></section>` : ''}
+      <p class="ley">Origen: F = Funciones del asistente de laboratorio informático área 433, con su número. S = Sugerencias de trabajo para el asistente 433, con su sección.${id === 'ocurra' ? '' : ' El * indica frecuencia sugerida: el documento pide la tarea, pero no fija cada cuánto.'}</p>
+      ${id !== 'anio' ? '' : '<div class="firmas" style="--n:3"><div>Asistente</div><div>Dirección</div><div>Fecha</div></div>'}
+      <footer class="ft"><span data-c="pie"></span><span>${sem ? 'Tareas diarias y semanales' : `Año lectivo ${esc(anio())}`}</span></footer></article>`;
+    }).join('');
+    IMP.pintarComun(); medir();
+  }
+  function medir() { $('#d-aviso').hidden = !$$('.hoja.db').some((h) => h.scrollHeight > h.clientHeight + 2); }
+
+  // Panel: tildar rápido, con casillas grandes para el celular
+  function opciones() {
+    const sel = $('#q-que'), hoy = fecha.hoy(), m = new Date().getMonth() + 1, ops = [];
+    DIAS.forEach((n, i) => { const f = fecha.mas(lunes, i); ops.push([`dia|${i}`, `${n} ${fecha.dm(f)}${f === hoy ? ' (hoy)' : ''}`, f === hoy]); });
+    ops.push(['sem|x', 'Tareas de la semana']);
+    MES.forEach((n, i) => ops.push([`mes|${i + 2}`, `Mes: ${n}${i + 2 === m ? ' (este mes)' : ''}`]));
+    ops.push(['smt|1', '1.º semestre'], ['smt|2', '2.º semestre'], ['ini|x', 'Inicio del año'], ['fin|x', 'Fin del año'], ['oca|1', 'Cuando ocurra, 1.º semestre'], ['oca|2', 'Cuando ocurra, 2.º semestre']);
+    const antes = sel.value;
+    sel.innerHTML = ops.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+    const h = ops.find((o) => o[2]);
+    sel.value = antes && !antes.startsWith('dia') ? antes : h ? h[0] : antes || 'dia|0';
+    lista();
+  }
+  function lista() {
+    const [b, c] = $('#q-que').value.split('|'), d = L.todo();
+    const it = T[b].map((x) => [x[0], x[2]]).concat(propias(b).filter((id) => d[id]).map((id) => [id, d[id]]));
+    const ya = it.filter(([id]) => d[`${per(b)}|${id}|${c}`]).length;
+    $('#q-cta').textContent = `${ya} de ${it.length} hechas`;
+    $('.av i').style.width = `${ya / it.length * 100}%`;
+    $('#q-lista').innerHTML = it.map(([id, t]) => { const k = `${per(b)}|${id}|${c}`; return `<label class="chkl"><input type="checkbox" data-q="${k}"${d[k] ? ' checked' : ''}><span>${esc(t)}</span></label>`; }).join('');
+  }
+  $('#q-que').addEventListener('change', lista);
+  $('#q-lista').addEventListener('change', (e) => {
+    const k = e.target.dataset.q; L.poner(k, e.target.checked);
+    const el = $(`#hojas [data-k="${k}"]`); if (el && !D.blanco) el.setAttribute('aria-checked', e.target.checked);
+    lista(); const v = $(`[data-q="${k}"]`); if (v) v.focus();
+  });
+  $('#hojas').addEventListener('click', (e) => {
+    const b = e.target.closest('.tk'); if (!b) return;
+    if (D.blanco) return IMP.aviso('Estás viendo la hoja sin tildes. Destildá esa opción para marcar tareas.');
+    const v = b.getAttribute('aria-checked') !== 'true';
+    b.setAttribute('aria-checked', v); L.poner(b.dataset.k, v); lista();
+  });
+  $('#hojas').addEventListener('input', (e) => {
+    const el = e.target.closest('[data-p]'); if (!el) return;
+    L.poner(el.dataset.p, el.innerText.replace(/\s+/g, ' ').trim()); lista(); medir();
+  });
+  $('#hojas').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.closest('[data-p]')) { e.preventDefault(); e.target.blur(); } });
+  $('#hojas').addEventListener('paste', (e) => {
+    if (!e.target.closest('[data-p]')) return;
+    e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain').replace(/\s+/g, ' '));
+  });
+
+  $('#d-ver').innerHTML = [['todas', 'Todas']].concat(HOJAS).map(([v, t]) => `<label><input type="radio" name="ver" value="${v}"${v === D.ver ? ' checked' : ''}><span>${t}</span></label>`).join('');
+  $('#d-ver').addEventListener('change', (e) => { D.ver = e.target.value; guardar(); hoja(); });
+  $('#d-bl').checked = !!D.blanco; $('#d-bl').addEventListener('change', (e) => { D.blanco = e.target.checked; guardar(); hoja(); });
+  IMP.selectorSemana($('#d-sem'), lunes, (l) => { lunes = l; opciones(); hoja(); });
+  L.alCambiar(() => { lista(); hoja(); });
+
+  IMP.init({ pagina: 'deberes', titulo: 'Deberes del asistente 433', desc: 'Las tareas del reglamento, ordenadas por frecuencia y por área, para ir tildando. Imprimilas o usalas desde el celular.' });
+  $('#panel .d').after($('#arriba'), $('#rapido'));
+  IMP.onCambio = (k) => { if (k === 'anio') { hoja(); lista(); } else medir(); };
+  opciones(); hoja();
+  if (document.fonts) document.fonts.ready.then(medir);
+})();
+</script>
+</body>
+</html>

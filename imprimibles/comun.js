@@ -47,6 +47,8 @@
     palette: '<path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.7-.9 1.4-1.9-.3-1 .4-2.1 1.5-2.1H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/>',
     ext: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
     minus: '<path d="M5 12h14"/>',
+    pen: '<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',
+    tasks: '<path d="m3 6 1.5 1.5L7.5 4.5M3 13l1.5 1.5L7.5 11.5M3 20h4"/><path d="M11 6h10M11 13h10M11 20h10"/>',
     sort: '<path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/>'
   };
   const icon = (n) => P(ICON[n] || '');
@@ -131,7 +133,9 @@
   const PAGINAS = [
     ['horarios', 'Horarios', 'clock'],
     ['numeracion', 'Numeración', 'hash'],
-    ['reglamento', 'Reglamento', 'book']
+    ['reglamento', 'Reglamento', 'book'],
+    ['bitacora', 'Bitácora', 'pen'],
+    ['deberes', 'Deberes 433', 'tasks']
   ];
   function barra(actual) {
     return `<header class="bar"><div class="in">
@@ -266,5 +270,40 @@
     });
   }
 
-  window.IMP = { S, icon, esc, $, $$, guardar, aviso, docentes, logoHTML, cabecera, pintarComun, init, iniciales, arrastrar, onCambio: null };
+  // Registro que se va llenando con el tiempo (bitácora, deberes). Va en su propia clave y relee antes de
+  // escribir, para que dos pestañas abiertas no se pisen lo anotado.
+  function registro(clave) {
+    const leer = () => { try { return JSON.parse(localStorage.getItem(clave) || '{}'); } catch (e) { return {}; } };
+    return {
+      todo: leer,
+      ver: (k) => leer()[k],
+      poner(k, v) {
+        const d = leer();
+        if (v === '' || v == null || v === false) delete d[k]; else d[k] = v;
+        try { localStorage.setItem(clave, JSON.stringify(d)); } catch (e) { aviso('No pude guardar en este navegador.'); }
+      },
+      alCambiar(fn) { addEventListener('storage', (e) => { if (e.key === clave) fn(); }); }
+    };
+  }
+  // Fechas locales (al mediodía, para que el cambio de hora no corra el día)
+  const fecha = {
+    iso: (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
+    de: (t) => new Date(t + 'T12:00:00'),
+    mas: (t, n) => { const d = fecha.de(t); d.setDate(d.getDate() + n); return fecha.iso(d); },
+    lunes: (t) => fecha.mas(t, -((fecha.de(t).getDay() + 6) % 7)),
+    dm: (t) => `${+t.slice(8)}/${+t.slice(5, 7)}`,
+    hoy: () => fecha.iso(new Date())
+  };
+  const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+  // Selector de semana del panel: avisa con el lunes elegido
+  function selectorSemana(el, lunes, alElegir) {
+    el.innerHTML = `<label class="fld">Semana (elegí cualquier día)<input type="date" value="${lunes}"></label>
+      <div class="per"><button class="btn lin mini" type="button" data-n="-7">${icon('back')}Anterior</button><button class="btn lin mini" type="button" data-n="0">Esta semana</button><button class="btn lin mini" type="button" data-n="7">Siguiente</button></div>`;
+    const inp = $('input', el);
+    const ir = (t) => { lunes = fecha.lunes(t); inp.value = lunes; alElegir(lunes); };
+    inp.addEventListener('change', () => { if (inp.value) ir(inp.value); });
+    el.addEventListener('click', (e) => { const b = e.target.closest('[data-n]'); if (b) ir(+b.dataset.n ? fecha.mas(lunes, +b.dataset.n) : fecha.hoy()); });
+  }
+
+  window.IMP = { registro, fecha, DIAS, selectorSemana, S, icon, esc, $, $$, guardar, aviso, docentes, logoHTML, cabecera, pintarComun, init, iniciales, arrastrar, onCambio: null };
 })();
