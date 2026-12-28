@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400&family=IBM+Plex+Mono:wght@300;400&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <script>document.documentElement.className='js';
 // Si en este navegador se eligió otro estilo de portada, se abre ese (salvo que el enlace pida uno).
-try{var e=localStorage.getItem('relev.portada');if(e==='senal')e='consola';if(!/[?&]estilo=/.test(location.search)&&(e==='plano'||e==='consola'))location.replace('estilos/'+e+'.html'+location.hash)}catch(x){}</script>
+try{var e=localStorage.getItem('relev.portada');if(e==='senal')e='consola';if(e==='plano')e='recreo';if(!/[?&]estilo=/.test(location.search)&&(e==='recreo'||e==='consola'))location.replace('estilos/'+e+'.html'+location.hash)}catch(x){}</script>
 <link rel="stylesheet" href="estilos/portada-base.css?v=2">
 <style>
 /* Portada Nocturno (DESIGN.md que pasó el autor el 28 dic 2026). Negro casi total, serif editorial grande, etiquetas mono
@@ -214,7 +214,7 @@ footer .fila ul a{color:var(--tx)}
   <p class="nombre" aria-hidden="true">Relevamiento</p>
   <div class="fila"><ul><li><a href="app-web/Index.html">Abrir la app</a></li><li><a href="manual/manual.html">Manual</a></li><li><a href="imprimibles/index.html">Imprimibles</a></li><li><a href="estilos/index.html">Otras versiones</a></li></ul><a href="https://github.com/adelvalle2010/relevamiento-salas">Hecho por Prof. Andrés del Valle · código en GitHub</a></div>
 </footer>
-<script src="estilos/portada.js?v=8"></script>
+<script src="estilos/portada.js?v=9"></script>
 <script>
 // La sala: 20 equipos en tres filas. Dos llegan con falla; tocar uno lo marca o lo saca. Los ojos siguen al puntero.
 (function(){

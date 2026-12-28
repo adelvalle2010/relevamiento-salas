@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&family=Cormorant+Garamond:wght@400&family=IBM+Plex+Mono:wght@400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<script>try{var t=localStorage.getItem('relev.portada');if(t==='taller'||t==='lino'||t==='senal'){t=t==='senal'?'consola':'nocturno';localStorage.setItem('relev.portada',t)}if(t==='plano'||t==='nocturno'||t==='consola')document.documentElement.setAttribute('data-tema',t)}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Nunito:wght@800;900&family=Nunito+Sans:wght@500;700;800&family=Cormorant+Garamond:wght@400&family=IBM+Plex+Mono:wght@400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('relev.portada');if(t==='taller'||t==='lino'||t==='senal'||t==='plano'){t=t==='senal'?'consola':t==='plano'?'recreo':'nocturno';localStorage.setItem('relev.portada',t)}if(t==='recreo'||t==='nocturno'||t==='consola')document.documentElement.setAttribute('data-tema',t)}catch(e){}</script>
 <style>
 /* Estilo: terminal oscura en verde azulado (ver DESIGN.md de referencia).
    Superficies abyss #012624 → deep #011d1c → kelp #003734, sin sombras, radios 16 (tarjetas) y 6 (controles).
@@ -254,16 +254,17 @@ footer p{margin:4px 0;max-width:60ch}
   dialog,dialog[open]{transform:none!important;transition:opacity 200ms ease,overlay 200ms allow-discrete,display 200ms allow-discrete}dialog:not([open]){opacity:0}@starting-style{dialog[open]{opacity:0;transform:none}}
   .toast{transition:opacity 200ms ease}@starting-style{.toast{opacity:0;transform:translateX(-50%)}}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:7px 5px}.chk{grid-template-columns:minmax(0,1fr)}.hbar{grid-template-columns:minmax(0,7em) minmax(0,1fr) 2.4em}.months{height:150px}.mo span{font-size:11px}.bar .ring{width:48px;height:48px}.ring b{width:38px;height:38px;font-size:15px}.big{font-size:40px}.bar .btn{padding:10px 14px}}
-/* Estilos de la app: Original (el de siempre), Plano, Nocturno y Consola. Solo cambian las variables de color y letra. */
+/* Estilos de la app: Original (el de siempre), Recreo, Nocturno y Consola. Solo cambian las variables de color y letra. */
 .temas{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);flex-wrap:wrap}
 .temas .seg{display:flex;gap:2px;border:1px solid var(--line2);border-radius:999px;padding:2px}
 .temas button{appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;min-height:32px;padding:0 11px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .temas button:hover{color:var(--ink)}
 .temas button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:600}
-:root[data-tema=plano]{color-scheme:light;--bg:#f3eee4;--deep:#e9e2d4;--panel:#fbf8f2;--panel2:#efe8da;--ink:#1d1b17;--mist:#1d1b17;--muted:#655e54;--slate:#8b8478;--line:#d3cab9;--line2:#b9ae99;--blue:#1d1b17;--pink:#c8331f;--teal:#1d1b17;--aurora:#1d1b17;--on-ac:#f3eee4;--nav-bg:rgba(243,238,228,.86);
-  --ok:#1f6b3a;--warn:#8a5200;--bad:#c8331f;--okbg:#e3eee2;--warnbg:#f6ead2;--badbg:#f8e1dc;--hov:rgba(29,27,23,.05);--chip:rgba(29,27,23,.07);--velo:rgba(29,27,23,.45);
-  --scr-a:#fffdf8;--scr-b:#efe8da;--scr-tx:#1d1b17;--off-a:#f8e1dc;--off-b:#f1cdc5;--off-tx:#8f1f10;--wa-a:#fbefd6;--wa-b:#f3dfb4;--wa-tx:#6b4200;--barh:#c8331f;--go:#1d1b17;--go-tx:#f3eee4;
-  --f:"Instrument Sans",system-ui,sans-serif;--fh:"Instrument Serif",Georgia,serif}
+/* Recreo: en la app el verde y el azul van más oscuros que en la portada, para que los textos chicos se lean bien. */
+:root[data-tema=recreo]{color-scheme:light;--bg:#ffffff;--deep:#f7f7f7;--panel:#ffffff;--panel2:#f0f0f0;--ink:#4b4b4b;--mist:#4b4b4b;--muted:#6f6f6f;--slate:#8a8a8a;--line:#e5e5e5;--line2:#afafaf;--blue:#0b7fb8;--pink:#3f8a00;--teal:#58cc02;--aurora:#3f8a00;--on-ac:#ffffff;--nav-bg:rgba(255,255,255,.92);
+  --ok:#357500;--warn:#8a5a00;--bad:#c92a2a;--okbg:#d7ffb8;--warnbg:#fff0c2;--badbg:#ffe0e0;--hov:#f4f4f4;--chip:#f0f0f0;--velo:rgba(0,4,55,.45);
+  --scr-a:#d7ffb8;--scr-b:#d7ffb8;--scr-tx:#2a5c00;--off-a:#ffc9c9;--off-b:#ffabab;--off-tx:#8a1414;--wa-a:#ffd95c;--wa-b:#ffd95c;--wa-tx:#5c4300;--barh:#1cb0f6;--go:#0b7fb8;--go-tx:#ffffff;
+  --f:"Nunito Sans",system-ui,sans-serif;--fh:Nunito,"Arial Rounded MT Bold",system-ui,sans-serif}
 /* Nocturno: tonos de estado casi sin saturar, porque la app necesita distinguir lo que anda de lo que falla. */
 :root[data-tema=nocturno]{--bg:#010101;--deep:#0b0d0e;--panel:#16191b;--panel2:#1f1f23;--ink:#e0e0e0;--mist:#e0e0e0;--muted:#8f989a;--slate:#646e71;--line:#2a2d2f;--line2:#444444;--blue:#e0e0e0;--pink:#e0e0e0;--teal:#444444;--aurora:#e0e0e0;--on-ac:#010101;--nav-bg:rgba(1,1,1,.86);
   --ok:#a9cfc4;--warn:#d8c69c;--bad:#e0a79d;--okbg:rgba(169,207,196,.1);--warnbg:rgba(216,198,156,.11);--badbg:rgba(224,167,157,.12);--hov:rgba(224,224,224,.05);--chip:rgba(54,61,67,.4);--velo:rgba(1,1,1,.8);
@@ -273,11 +274,26 @@ footer p{margin:4px 0;max-width:60ch}
   --ok:#7bd88f;--warn:#f2a154;--bad:#ff8a8a;--okbg:rgba(123,216,143,.12);--warnbg:rgba(242,161,84,.14);--badbg:rgba(255,138,138,.13);--hov:rgba(231,231,238,.05);--chip:rgba(231,231,238,.07);--velo:rgba(10,10,16,.8);
   --scr-a:#14151d;--scr-b:#191a23;--scr-tx:#7bd88f;--off-a:#3a2222;--off-b:#2e1b1b;--off-tx:#ff9a9a;--wa-a:#3a2a1c;--wa-b:#33251a;--wa-tx:#f2a154;--barh:#f2a154;--go:#f2a154;--go-tx:#191a23;
   --f:Inter,system-ui,sans-serif;--fh:Inter,system-ui,sans-serif}
-:root[data-tema=plano] input[type=date],:root[data-tema=plano] input[type=time]{color-scheme:light}
+:root[data-tema=recreo] input[type=date],:root[data-tema=recreo] input[type=time]{color-scheme:light}
 :root[data-tema] h1,:root[data-tema] h2,:root[data-tema] h3{font-family:var(--fh)}
-:root[data-tema=plano] h1,:root[data-tema=plano] h2{font-weight:400;letter-spacing:-.01em}
-:root[data-tema=plano] .btn,:root[data-tema=plano] .vozbtn{border-radius:2px;letter-spacing:.02em;text-transform:none;font-size:15px}
-:root[data-tema=plano] .panel{border:1px solid var(--line2)}
+:root[data-tema=recreo] h1,:root[data-tema=recreo] h2{font-weight:900;letter-spacing:-.02em;color:var(--pink)}
+:root[data-tema=recreo] h3{font-weight:800}
+:root[data-tema=recreo] body{font-weight:500}
+:root[data-tema=recreo] .btn,:root[data-tema=recreo] .vozbtn,:root[data-tema=recreo] nav a,:root[data-tema=recreo] input:not([type=checkbox]):not([type=radio]),:root[data-tema=recreo] select,:root[data-tema=recreo] textarea,:root[data-tema=recreo] .status button{border-radius:12px}
+:root[data-tema=recreo] .btn,:root[data-tema=recreo] .vozbtn,:root[data-tema=recreo] .status button{font-weight:800;letter-spacing:.053em}
+:root[data-tema=recreo] .btn.ghost,:root[data-tema=recreo] .status button{border:2px solid var(--line2);color:var(--blue)}
+:root[data-tema=recreo] .btn.kelp{border:2px solid var(--line2)}
+:root[data-tema=recreo] input:not([type=checkbox]):not([type=radio]),:root[data-tema=recreo] select,:root[data-tema=recreo] textarea{border-width:2px}
+:root[data-tema=recreo] .panel,:root[data-tema=recreo] .kpi,:root[data-tema=recreo] .card-link,:root[data-tema=recreo] .sem{border:2px solid var(--line)}
+:root[data-tema=recreo] nav a{font-weight:700;letter-spacing:.053em}
+:root[data-tema=recreo] nav a[aria-selected=true],:root[data-tema=recreo] nav a.on,:root[data-tema=recreo] nav a[aria-current]{background:var(--okbg);color:var(--ok)}
+:root[data-tema=recreo] .temas .seg,:root[data-tema=recreo] .temas button{border-radius:12px}
+:root[data-tema=recreo] .temas button[aria-pressed=true]{background:var(--okbg);color:var(--ok);box-shadow:none;font-weight:800}
+:root[data-tema=recreo] .brand .mark{background:var(--okbg);color:var(--ok);border-radius:12px}
+:root[data-tema=recreo] .vozbtn .mic{color:var(--pink)}
+:root[data-tema=recreo] .pc .scr{border-color:var(--ink)}:root[data-tema=recreo] .pc::after{background:var(--ink)}
+:root[data-tema=recreo] .mo i.sel{background:var(--pink)}
+:root[data-tema=recreo] .big,:root[data-tema=recreo] .kpi .v,:root[data-tema=recreo] .cnt,:root[data-tema=recreo] .ring b{font-family:var(--fh);font-weight:900}
 :root[data-tema=nocturno] h1,:root[data-tema=nocturno] h2{font-weight:400;font-feature-settings:"lnum";letter-spacing:-.03em;line-height:1.05}
 :root[data-tema=nocturno] h1{font-size:36px}
 :root[data-tema=nocturno] h2{font-size:clamp(34px,4.4vw,48px)}
@@ -294,6 +310,7 @@ footer p{margin:4px 0;max-width:60ch}
 :root[data-tema=nocturno] .kpi .v{font-size:44px}
 :root[data-tema=consola] h1,:root[data-tema=consola] h2,:root[data-tema=consola] h3{font-weight:600;letter-spacing:-.02em}
 :root[data-tema=consola] .btn,:root[data-tema=consola] .vozbtn{border-radius:8px;font-weight:600}
+:root[data-tema=consola] .vozbtn .mic{color:var(--blue)}
 :root[data-tema=consola] .big,:root[data-tema=consola] .ring b{font-family:"JetBrains Mono",Consolas,monospace}
 /* Ocupación: semana de cada sala con las clases y los huecos libres. Solo usa variables que existen en los cuatro estilos. */
 .oc-ahora{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))}
@@ -363,7 +380,7 @@ footer p{margin:4px 0;max-width:60ch}
     <div class="top">
       <div class="brand"><div class="mark" id="mark"></div><div><div class="eyebrow">Salas de informática</div><h1>Relevamiento de salas</h1></div></div>
       <div class="status" id="status"><span><span class="dot demo"></span>Cargando…</span></div>
-      <div class="temas" id="temas" role="group" aria-label="Estilo de la app"><span>Estilo</span><div class="seg"><button type="button" data-t="">Original</button><button type="button" data-t="plano">Plano</button><button type="button" data-t="nocturno">Nocturno</button><button type="button" data-t="consola">Consola</button></div></div>
+      <div class="temas" id="temas" role="group" aria-label="Estilo de la app"><span>Estilo</span><div class="seg"><button type="button" data-t="">Original</button><button type="button" data-t="recreo">Recreo</button><button type="button" data-t="nocturno">Nocturno</button><button type="button" data-t="consola">Consola</button></div></div>
     </div>
     <nav id="tabs">
       <a href="#relevar" data-i="relevar">Relevar</a>
@@ -489,7 +506,7 @@ const money = n => '$ ' + Math.round(n).toLocaleString('es-UY');
 const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Set','Oct','Nov','Dic'];
 const MESES_L = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
 const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
-// Selector de estilo: Original, Plano, Nocturno o Consola. Se recuerda en este navegador (la portada usa la misma elección).
+// Selector de estilo: Original, Recreo, Nocturno o Consola. Se recuerda en este navegador (la portada usa la misma elección).
 (function () {
   const caja = document.getElementById('temas'); if (!caja) return;
   const poner = t => {
@@ -1861,7 +1878,7 @@ function vAyuda() {
     ['Imprimí el material', 'En <b>Salas</b>, junto a cada sala: horarios, numeración de equipos y reglamento, con los datos de la sala ya cargados. En horarios podés arrastrar los bloques y elegir la paleta.'],
     ['Mirá la ocupación', 'En <b>Ocupación</b> ves qué grupo está en cada sala ahora y la semana con los huecos libres. Tocá un hueco para anotar una clase. <b>QR de la sala</b> y <b>QR de todas las salas</b> arman un código para pegar en la puerta o la cartelera.'],
     ['Importá los horarios', 'En <b>Ocupación</b>, <b>Importar Excel</b> carga los horarios desde una lista o una grilla; la app reconoce las columnas y avisa los choques.'],
-    ['Elegí el estilo', 'Arriba, en <b>Estilo</b>: Original, Plano, Nocturno o Consola. Cambian los colores, no los datos.']];
+    ['Elegí el estilo', 'Arriba, en <b>Estilo</b>: Original, Recreo, Nocturno o Consola. Cambian los colores, no los datos.']];
   const manual = ONLINE ? (PAGINA_PUBLICA ? PAGINA_PUBLICA.replace(/app-web\/[^/]*$/, 'manual/manual.html') : '') : '../manual/manual.html';
   return `<div class="head"><div><div class="eyebrow">${ico('ayuda')} Ayuda</div><h2>Manual de ayuda</h2><p class="sub">Mirá el video o seguí los pasos.${manual ? ` También está el <a href="${esc(manual)}" target="_blank" rel="noopener" style="color:var(--blue)">manual completo</a>.` : ''}</p></div></div>
   <div class="grid2" style="margin-top:0">
