@@ -54,7 +54,7 @@ Reglas de diseño de este repo, salidas de correcciones del autor. Antes de crea
 
 - **Volver a la portada:** en la app, los imprimibles y el manual, el logo o el encabezado lleva a la portada y lo dice a la vista
   («← Volver a la portada»). Los enlaces a otros sitios se abren en pestaña nueva y llevan ↗; «Asistente de Laboratorio» va
-  también en el pie de las tres portadas.
+  también en el pie de las tres portadas y, en la app, arriba junto a «Volver a la portada» y en el pie.
   <!-- 2026-12-28: "quiero que se abra en una nueva pestaña y que esté a la vista" y "un botón o en el logo poder volver a la portada". -->
 
 ## App (diciembre 2026)
