@@ -27,7 +27,7 @@
     var secs=[].slice.call(document.querySelectorAll('main section[id]')).map(function(s){var h=s.dataset.menu||(s.querySelector('h2')||{}).textContent;return h?[s.id,h.replace(/\s*\/\s*/g,' ').trim()]:null}).filter(Boolean);
     var APP=[['relevar','Relevar','Estado de cada equipo y de la sala'],['mantenimiento','Mantenimiento','Reposiciones, reparaciones y mejoras'],['pendientes','Pendientes','Lo que falta arreglar'],['ocupacion','Ocupación','Horarios y huecos libres de cada sala',1],['reportes','Reportes','Mes, semestre y año'],['aplicaciones','Aplicaciones','Programas instalados por sala'],['fotos','Fotos','Evidencia de cada relevamiento'],['salas','Salas','Alta de salas y código QR'],['ayuda','Ayuda','Video y audio del manual']];
     var REC=[['manual/manual.html','Manual','Paso a paso, con capturas'],['manual/manual.html#vid','Video del manual','3 min 20 s, narrado y con subtítulos'],['imprimibles/horarios.html','Horarios','Imprimible A4 con colores'],['imprimibles/qr.html','QR de horarios','De una sala y de todas'],['imprimibles/numeracion.html','Numeración de equipos','Etiquetas para pegar'],['imprimibles/reglamento.html','Reglamento de la sala','Para colgar en la puerta'],['imprimibles/bitacora.html','Bitácora de trabajo','Cuaderno de novedades semanal'],['imprimibles/deberes.html','Deberes del asistente 433','Lista para tildar'],['imprimibles/insumos.html','Lista de insumos','Pedido de materiales informáticos'],['https://sites.google.com/view/profesoradoeninformtica/asistente','Asistente de Laboratorio','Página del profesor en Google Sites'],['planilla/Relevamiento%20de%20salas%20informaticas.xlsx','Planilla .xlsx','Para abrir en Google Sheets'],['https://github.com/adelvalle2010/relevamiento-salas','Código en GitHub','Instalación y archivos']];
-    var li=function(href,t,d,nuevo){return '<li><a href="'+href+'"><b>'+esc(t)+(nuevo?' <em>nuevo</em>':'')+'</b>'+(d?'<span>'+esc(d)+'</span>':'')+'</a></li>'};
+    var li=function(href,t,d,nuevo){var ext=/^http/.test(href);return '<li><a href="'+href+'"'+(ext?' target="_blank" rel="noopener" title="Se abre en otra pestaña"':'')+'><b>'+esc(t)+(ext?' ↗':'')+(nuevo?' <em>nuevo</em>':'')+'</b>'+(d?'<span>'+esc(d)+'</span>':'')+'</a></li>'};
     var ul=barra.querySelector('ul');
     var bt=document.createElement('li');bt.className='m-li';
     bt.innerHTML='<button type="button" class="m-bt" aria-expanded="false" aria-controls="menu-panel"><span class="m-ic" aria-hidden="true"><i></i><i></i><i></i></span><span class="m-tx">Menú</span></button>';
@@ -118,7 +118,7 @@
   },{passive:true});
 
   // Puntero redondo sobre imágenes con data-puntero.
-  if(conMouse&&!quieto){
+  if(conMouse&&!quieto&&document.querySelector('[data-puntero]')){
     var p=document.createElement('div');p.className='puntero';p.setAttribute('aria-hidden','true');document.body.appendChild(p);
     var x=0,y=0,px=0,py=0,anda=false;
     document.addEventListener('pointermove',function(e){x=e.clientX;y=e.clientY;var t=e.target.closest('[data-puntero]');

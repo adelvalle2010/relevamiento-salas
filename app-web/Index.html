@@ -31,7 +31,10 @@ header{margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(saf
 @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){header{background:var(--nav-bg);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}}
 @media(prefers-reduced-transparency:reduce){header{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-bottom:18px}
-.brand{display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none;border-radius:6px}
+.brand .eyebrow{color:var(--blue)}
+.brand:hover .eyebrow{text-decoration:underline;text-underline-offset:3px}
+.brand:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
 .brand .mark{width:44px;height:44px;border-radius:6px;background:var(--panel);display:grid;place-items:center;color:var(--blue);flex:none}
 .brand .mark .i{width:24px;height:24px}
 .eyebrow{font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
@@ -378,7 +381,7 @@ footer p{margin:4px 0;max-width:60ch}
 <header>
   <div class="wrap">
     <div class="top">
-      <div class="brand"><div class="mark" id="mark"></div><div><div class="eyebrow">Salas de informática</div><h1>Relevamiento de salas</h1></div></div>
+      <a class="brand" id="ir-portada" href="../index.html"><div class="mark" id="mark"></div><div><div class="eyebrow">← Volver a la portada</div><h1>Relevamiento de salas</h1></div></a>
       <div class="status" id="status"><span><span class="dot demo"></span>Cargando…</span></div>
       <div class="temas" id="temas" role="group" aria-label="Estilo de la app"><span>Estilo</span><div class="seg"><button type="button" data-t="">Original</button><button type="button" data-t="recreo">Recreo</button><button type="button" data-t="nocturno">Nocturno</button><button type="button" data-t="consola">Consola</button></div></div>
     </div>
@@ -1935,6 +1938,10 @@ function abrirConectar() {
   $('c-url').value = API; $('c-clave').value = CLAVE; $('c-err').hidden = true;
   $('conectar').showModal();
 }
+// Volver a la portada desde el logo. Si hay un relevamiento empezado, avisa antes de salir porque se perdería.
+const sinGuardar = () => !!F && (F.limpieza !== 'Bueno' || F.orden !== 'Bueno' || F.rayado !== 'No' || !!F.obs || F.fotos.length > 0 || Object.keys(F.manual).length > 0 || Object.keys(F.eq).some(n => fallasEq(eqDe(n)).length || F.eq[n].obs));
+if (ONLINE) { $('ir-portada').href = PAGINA_PUBLICA.replace(/app-web\/[^/]*$/, 'index.html'); $('ir-portada').target = '_top'; }
+$('ir-portada').addEventListener('click', e => { if (sinGuardar() && !confirm('Tenés un relevamiento sin guardar. Si volvés a la portada, se pierde. ¿Salir igual?')) e.preventDefault(); });
 document.addEventListener('click', e => {
   if (e.target.closest('[data-conectar]')) abrirConectar();
   if (e.target.closest('[data-desconectar]')) {

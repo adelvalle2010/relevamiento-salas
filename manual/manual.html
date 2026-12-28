@@ -15,6 +15,7 @@ body{background:var(--bg);color:var(--mist);font:400 17px/1.6 Inter,system-ui,sa
 .in{max-width:1180px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 a{color:var(--aqua)}
 .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500;margin:0 0 6px}
+.volver{display:inline-block;padding:6px 0 14px;color:inherit;font-weight:500;text-decoration:none}.volver:hover{text-decoration:underline;text-underline-offset:4px}
 header{background:var(--deep);border-bottom:1px solid var(--line);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 40px);padding-bottom:40px}
 h1{font-size:clamp(32px,4.6vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:500;color:var(--ink)}
 .lead{color:var(--muted);margin:0 0 26px;max-width:64ch}
@@ -72,6 +73,7 @@ footer p{margin:0 0 4px}
 
 <header>
   <div class="in">
+    <a class="volver" href="../index.html">← Volver a la portada</a>
     <p class="eyebrow">Salas de informática · manual de usuario</p>
     <h1>Manual de relevamiento de salas <span class="ver">versión 3.1.0</span></h1>
     <p class="lead">Cómo usar la app para relevar las salas equipo por equipo, desde la computadora o el celular, anotar los arreglos, seguir los pendientes, ver qué grupo ocupa cada sala y cuándo queda libre, registrar las aplicaciones, ver las fotos, sacar reportes e imprimir el material de cada sala.</p>
