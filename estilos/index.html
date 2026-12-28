@@ -46,10 +46,10 @@ article p{margin:0;color:var(--m);font-size:15px;max-width:52ch}
     <a class="ir" href="../index.html?estilo=nocturno">Ver la 1 →</a>
   </article>
   <article>
-    <a class="marco" href="plano.html" aria-label="Abrir la versión 2"><iframe src="plano.html" title="Vista previa de la versión 2" loading="lazy" tabindex="-1"></iframe></a>
-    <div class="tit"><b>2 · Plano</b><span>Papel, tinta y lapicera roja</span></div>
-    <p>La sala como plano de arquitectura que se dibuja solo, con las fallas encerradas en rojo como al corregir. La planilla aparece fila por fila y un formulario se tilda solo.</p>
-    <a class="ir" href="plano.html">Ver la 2 →</a>
+    <a class="marco" href="recreo.html" aria-label="Abrir la versión 2"><iframe src="recreo.html" title="Vista previa de la versión 2" loading="lazy" tabindex="-1"></iframe></a>
+    <div class="tit"><b>2 · Recreo</b><span>Blanco, verde y personajes</span></div>
+    <p>Papel blanco, títulos redondos en verde y botones como calcomanías. La sala son 20 computadoras con cara: tocás una y se pone triste. La lista de controles avanza con cada tilde.</p>
+    <a class="ir" href="recreo.html">Ver la 2 →</a>
   </article>
   <article>
     <a class="marco" href="consola.html" aria-label="Abrir la versión 3"><iframe src="consola.html" title="Vista previa de la versión 3" loading="lazy" tabindex="-1"></iframe></a>
@@ -65,7 +65,7 @@ article p{margin:0;color:var(--m);font-size:15px;max-width:52ch}
   document.querySelectorAll('.vista button').forEach(function(b){b.onclick=function(){document.body.classList.toggle('cel',b.dataset.v==='cel');
     document.querySelectorAll('.vista button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});ajustar()}});
   addEventListener('resize',ajustar);ajustar();
-  document.querySelectorAll('a.ir,a.marco').forEach(function(a){a.addEventListener('click',function(){var h=a.getAttribute('href');try{localStorage.setItem('relev.portada',/plano/.test(h)?'plano':/consola/.test(h)?'consola':'nocturno')}catch(e){}})});
+  document.querySelectorAll('a.ir,a.marco').forEach(function(a){a.addEventListener('click',function(){var h=a.getAttribute('href');try{localStorage.setItem('relev.portada',/recreo/.test(h)?'recreo':/consola/.test(h)?'consola':'nocturno')}catch(e){}})});
 })();
 </script>
 </body>

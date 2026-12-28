@@ -24,25 +24,28 @@ Reglas de diseño de este repo, salidas de correcciones del autor. Antes de crea
 ## Portada (diciembre 2026)
 
 - **La portada no usa capturas de la app como imagen.** Las imágenes son dibujos propios (SVG) que
-  se animan y se pueden tocar: la sala de 20 equipos como colcha de parches, en plano o como terminal.
+  se animan y se pueden tocar: la sala de 20 equipos como personajes o como terminal.
   Por qué: el usuario rechazó las capturas («no me gustan para nada», 3 dic 2026) y antes el
   rediseño índigo/turquesa (PR #14).
 - **Tres versiones publicadas** (3 dic 2026; Taller y Señal reemplazadas el 4 dic 2026 por elección del usuario):
   1 Nocturno (`index.html`, reemplazó a Lino el 28 dic 2026 con el DESIGN.md «AWE» que pasó el autor: fondo `#010101`,
   paneles `#16191b`, pastillas `#1f1f23`, texto `#e0e0e0` y secundario `#828b8d`, filetes `#252525`; Cormorant Garamond 400
   para títulos, Inter para texto, IBM Plex Mono 300 en mayúscula para etiquetas; sin sombras ni botones llenos de color;
-  el cian va solo dentro del dibujo; la sala son 20 equipos de porcelana con ojos), 2 Plano
-  (`estilos/plano.html`, papel y tinta con lapicera roja) y 3 Consola (`estilos/consola.html`, ficha
+  el cian va solo dentro del dibujo; la sala son 20 equipos de porcelana con ojos), 2 Recreo
+  (`estilos/recreo.html`, reemplazó a Plano el 28 dic 2026 con el DESIGN.md «Duolingo» que pasó el autor: blanco, verde
+  `#58cc02` en títulos, botón principal y pie, azul para enlaces, grises `#4b4b4b`/`#777777`, bordes de 2px y radio de 12px,
+  sin sombras ni degradados; Nunito 900 y Nunito Sans; la sala son 20 computadoras con cara, y los colores de los personajes
+  no se usan en la interfaz; personajes propios, nunca los de Duolingo) y 3 Consola (`estilos/consola.html`, ficha
   *Dark Dev Guide*: `#191a23`, tarjetas `#22232f`, un solo acento ámbar `#f2a154`, verde `#7bd88f` para lo que
   anda, Inter + JetBrains Mono; la sala es una terminal que releva línea por línea). Arriba de cada una, en la
-  barra, hay un selector «1 Nocturno · 2 Plano · 3 Consola» con el activo marcado ✓; el navegador recuerda el elegido
+  barra, hay un selector «1 Nocturno · 2 Recreo · 3 Consola» con el activo marcado ✓; el navegador recuerda el elegido
   (`localStorage relev.portada`) y `index.html` abre ese, salvo con `?estilo=nocturno`. Los valores viejos
-  `taller` y `lino` se pasan solos a `nocturno`, y `senal` a `consola`; `estilos/senal.html` redirige a Consola.
+  `taller` y `lino` se pasan solos a `nocturno`, `plano` a `recreo` y `senal` a `consola`; `estilos/senal.html` redirige a Consola y `estilos/plano.html` a Recreo.
   Comparador en `estilos/index.html`. Un cambio de contenido de la portada va en las tres.
 - Nocturno y Consola comparten la estructura en `estilos/portada-base.css` (cada página pone sus colores y
   letras en `:root`). Movimiento, gráficas y menú comunes en `estilos/portada.js` (subir `?v=` al cambiarlos).
   Los imprimibles siguen con su estilo propio.
-- No volver a Taller (ORYZO) ni a Señal ni a Lino sin preguntar: el usuario los reemplazó.
+- No volver a Taller (ORYZO) ni a Señal, Lino o Plano sin preguntar: el usuario los reemplazó.
 - **Menú ampliado** (4 dic 2026): botón «Menú» al final de la barra en las tres portadas, armado por
   `estilos/portada.js`. Abre un panel con «En esta página» (secciones con `id` y `data-menu`), «La app»
   (cada pestaña, enlazada con `app-web/Index.html#pestaña`) y «Recursos». Una pestaña nueva de la app se
@@ -52,12 +55,13 @@ Reglas de diseño de este repo, salidas de correcciones del autor. Antes de crea
 ## App (diciembre 2026)
 
 - La app (`app-web/Index.html`) tiene cuatro estilos: Original (el verde azulado de siempre, por
-  defecto), Plano, Nocturno y Consola. Selector «Estilo» arriba,
+  defecto), Recreo, Nocturno y Consola. Selector «Estilo» arriba,
   con el activo marcado ✓. Comparte la clave `localStorage relev.portada` con la portada.
-- Los estilos solo cambian variables (`:root[data-tema=plano|nocturno|consola]`). Un color nuevo en la app
+- Los estilos solo cambian variables (`:root[data-tema=recreo|nocturno|consola]`). Un color nuevo en la app
   va como variable con valor en los cuatro estilos, nunca fijo en una regla.
 - En Nocturno los estados (anda, regular, falla) llevan tonos casi sin saturar: su DESIGN.md no usa colores de
   estado, pero la app necesita distinguirlos de un vistazo.
+- En Recreo, la app usa verde `#3f8a00` y azul `#0b7fb8`, más oscuros que en la portada, para que los textos chicos se lean.
 
 ## Apps Script (HtmlService)
 

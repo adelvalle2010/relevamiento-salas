@@ -1,12 +1,12 @@
 // Movimiento y piezas comunes de la portada: títulos que suben, apariciones, cifras que cuentan y gráficas de ejemplo.
 (function(){
-  // Selector de estilo de la portada (1 Nocturno, 2 Plano, 3 Consola). El elegido se recuerda en este navegador.
+  // Selector de estilo de la portada (1 Nocturno, 2 Recreo, 3 Consola). El elegido se recuerda en este navegador.
   var sel=document.querySelector('[data-estilos]');
-  // Estilos reemplazados: Taller y Lino pasaron a Nocturno, Señal a Consola. Se pasa la elección guardada al nuevo.
-  try{var g=localStorage.getItem('relev.portada');if(g==='taller'||g==='lino')localStorage.setItem('relev.portada','nocturno');if(g==='senal')localStorage.setItem('relev.portada','consola')}catch(e){}
+  // Estilos reemplazados: Taller y Lino pasaron a Nocturno, Plano a Recreo, Señal a Consola. Se pasa la elección guardada al nuevo.
+  try{var g=localStorage.getItem('relev.portada');if(g==='taller'||g==='lino')localStorage.setItem('relev.portada','nocturno');if(g==='plano')localStorage.setItem('relev.portada','recreo');if(g==='senal')localStorage.setItem('relev.portada','consola')}catch(e){}
   if(sel){
     var raiz=sel.dataset.estilos==='raiz'?'':'../',act=sel.dataset.actual;
-    var E=[['nocturno','1','Nocturno',raiz+'index.html?estilo=nocturno'],['plano','2','Plano',raiz+'estilos/plano.html'],['consola','3','Consola',raiz+'estilos/consola.html']];
+    var E=[['nocturno','1','Nocturno',raiz+'index.html?estilo=nocturno'],['recreo','2','Recreo',raiz+'estilos/recreo.html'],['consola','3','Consola',raiz+'estilos/consola.html']];
     sel.className='estilos';sel.setAttribute('role','group');sel.setAttribute('aria-label','Estilo de la página');
     sel.innerHTML=E.map(function(e){var on=e[0]===act;return '<a href="'+e[3]+'" data-e="'+e[0]+'"'+(on?' aria-current="page"':'')+' title="Estilo '+e[1]+': '+e[2]+'">'+(on?'✓ ':'')+e[1]+'<span class="t"> '+e[2]+'</span></a>'}).join('');
     sel.addEventListener('click',function(ev){var a=ev.target.closest('a');if(a)try{localStorage.setItem('relev.portada',a.dataset.e)}catch(e){}});
