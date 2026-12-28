@@ -6,7 +6,7 @@
 <title>Bitácora de trabajo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comun.css?v=7">
+<link rel="stylesheet" href="comun.css?v=8">
 <style>
 .hoja.bt{font-size:8.5pt;--r:6mm}
 .hoja.bt .tit{font-size:22pt}
@@ -85,7 +85,7 @@
   </aside>
   <main class="preview" id="hojas"></main>
 </div>
-<script src="comun.js?v=7"></script>
+<script src="comun.js?v=8"></script>
 <script>
 (function () {
   const { S, esc, $, $$, guardar, icon, fecha, DIAS } = IMP;
@@ -172,7 +172,7 @@
     b.setAttribute('aria-checked', v); L.poner(b.dataset.k, v); cargarDia();
   });
 
-  // Copia en CSV para Excel en español: separador ; y BOM
+  // Copia para Excel
   function csv() {
     const d = L.todo(), filas = [['Fecha', 'Registro', 'Asistente o equipo', 'Qué hice o qué pasó', 'Por hacer', 'Falta o estado', 'Rutina']];
     [...new Set(Object.keys(d).map((k) => k.split('|').slice(0, k.includes('|s|') ? 2 : 1).join('|')))].sort().forEach((g) => {
@@ -183,12 +183,7 @@
       if (v('pri')) filas.push([f, 'Prioridades', '', '', v('pri'), '', '']);
     });
     if (filas.length === 1) return IMP.aviso('Todavía no hay nada anotado.');
-    // El apóstrofo evita que Excel tome como fórmula un texto que empieza con - o =
-    const celda = (x) => { const t = String(x).replace(/^(?=[=+\-@])/, "'"); return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob(['\ufeff' + filas.map((r) => r.map(celda).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
-    a.download = `Bitacora ${fecha.hoy()}.csv`; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    IMP.csv(`Bitacora ${fecha.hoy()}.csv`, filas);
   }
   $('#b-csv').addEventListener('click', csv);
 

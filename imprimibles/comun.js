@@ -48,6 +48,8 @@
     ext: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
     minus: '<path d="M5 12h14"/>',
     panel: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
+    qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4"/>',
+    box: '<path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/>',
     pen: '<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',
     tasks: '<path d="m3 6 1.5 1.5L7.5 4.5M3 13l1.5 1.5L7.5 11.5M3 20h4"/><path d="M11 6h10M11 13h10M11 20h10"/>',
     sort: '<path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/>'
@@ -133,10 +135,12 @@
 
   const PAGINAS = [
     ['horarios', 'Horarios', 'clock'],
+    ['qr', 'QR de horarios', 'qr'],
     ['numeracion', 'Numeración', 'hash'],
     ['reglamento', 'Reglamento', 'book'],
     ['bitacora', 'Bitácora', 'pen'],
-    ['deberes', 'Deberes 433', 'tasks']
+    ['deberes', 'Deberes 433', 'tasks'],
+    ['insumos', 'Insumos', 'box']
   ];
   function barra(actual) {
     return `<header class="bar"><div class="in">
@@ -187,17 +191,22 @@
     r.readAsDataURL(file);
   }
 
-  async function salasDePlanilla() {
+  // Datos de la planilla conectada en este navegador (null si no hay ninguna). Se piden una sola vez por página.
+  let pedido;
+  function planilla() {
+    if (pedido) return pedido;
     let api = '', clave = '';
     try { api = JSON.parse(localStorage.getItem('relev.api') || '""'); clave = JSON.parse(localStorage.getItem('relev.clave') || '""'); } catch (e) {}
-    if (!api) return;
+    pedido = !api ? Promise.resolve(null) : fetch(api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'obtenerDatos', args: [], clave }) })
+      .then((r) => r.json()).then((j) => { if (!j.ok) throw new Error(j.error); return j.data || {}; });
+    return pedido;
+  }
+  async function salasDePlanilla() {
+    if (!localStorage.getItem('relev.api') || localStorage.getItem('relev.api') === '""') return;
     const box = $('#desde-planilla');
     box.innerHTML = `<p class="hint" style="margin:0 0 10px">${icon('sheet')} Leyendo salas de tu planilla…</p>`;
     try {
-      const r = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'obtenerDatos', args: [], clave }) });
-      const j = await r.json();
-      if (!j.ok) throw new Error(j.error);
-      const salas = (j.data && j.data.salas) || [];
+      const salas = ((await planilla()) || {}).salas || [];
       if (!salas.length) { box.innerHTML = ''; return; }
       box.innerHTML = `<label class="fld">${'Cargar desde mi planilla'}<select id="c-planilla"><option value="">Elegí una sala…</option>${salas.map((s, i) => `<option value="${i}">${esc(s.sala)} · ${esc(s.escuela)}</option>`).join('')}</select></label>`;
       $('#c-planilla').addEventListener('change', (e) => {
@@ -226,6 +235,9 @@
     });
     zoomBarra();
     botonPanel();
+    // El panel fijo empieza donde termina la barra, que puede ocupar una o dos filas
+    const alto = () => document.documentElement.style.setProperty('--bh', $('.bar').offsetHeight + 'px');
+    alto(); addEventListener('resize', alto); if (document.fonts) document.fonts.ready.then(alto);
     if (q.toString()) guardar();
     salasDePlanilla();
   }
@@ -323,5 +335,15 @@
     el.addEventListener('click', (e) => { const b = e.target.closest('[data-n]'); if (b) ir(+b.dataset.n ? fecha.mas(lunes, +b.dataset.n) : fecha.hoy()); });
   }
 
-  window.IMP = { registro, fecha, DIAS, selectorSemana, S, icon, esc, $, $$, guardar, aviso, docentes, logoHTML, cabecera, pintarComun, init, iniciales, arrastrar, onCambio: null };
+  // Descarga en CSV para Excel en español: separador ; y BOM para las tildes
+  function csv(nombre, filas) {
+    // El apóstrofo evita que Excel tome como fórmula un texto que empieza con - o =
+    const celda = (x) => { const t = typeof x === 'number' ? String(x).replace('.', ',') : String(x).replace(/^(?=[=+\-@])/, "'"); return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + filas.map((r) => r.map(celda).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+
+  window.IMP = { planilla, csv, registro, fecha, DIAS, selectorSemana, S, icon, esc, $, $$, guardar, aviso, docentes, logoHTML, cabecera, pintarComun, init, iniciales, arrastrar, onCambio: null };
 })();
