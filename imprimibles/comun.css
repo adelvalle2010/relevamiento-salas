@@ -40,6 +40,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn:focus-visible,.tabs a:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
 
 /* ---------- Distribución ---------- */
+.ver-panel{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.2)}
+.ver-panel:hover{border-color:rgba(255,255,255,.4)}
+.sin-panel .panel{display:none}
+.sin-panel .lay{grid-template-columns:minmax(0,1fr)}
+@media (max-width:1400px){.bar .in{column-gap:12px}.tabs{gap:0}.tabs a{letter-spacing:.05em;padding:9px 8px}.bar .btn{letter-spacing:.04em;padding:10px 12px}}
+@media (min-width:901px) and (max-width:1360px){.tabs .ico{display:none}.tabs a{letter-spacing:.03em}}
+@media (max-width:480px){.bar .in{column-gap:10px}.bar .btn{padding:10px 11px;letter-spacing:.04em}}
 .bar .tema{background:transparent;color:var(--silver);border:1px solid rgba(255,255,255,.14);min-height:42px;width:42px;padding:0;border-radius:6px;cursor:pointer;display:grid;place-items:center;font-size:17px}
 .bar .tema:hover{color:#fff;border-color:rgba(255,255,255,.3)}
 .lay{display:grid;grid-template-columns:minmax(320px,410px) minmax(0,1fr);gap:0;align-items:start}

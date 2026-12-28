@@ -383,8 +383,8 @@ footer p{margin:4px 0;max-width:60ch}
 <dialog id="qr" aria-labelledby="qr-t">
   <form method="dialog">
     <div><h2 id="qr-t">Código QR de la sala</h2>
-      <p class="sub" style="margin:0">Imprimilo y pegalo en la puerta. Al escanearlo se abre en el celular el relevamiento de esta sala, con el docente, la fecha y la hora ya cargados.</p></div>
-    <label class="f">Docente<input id="qr-doc" placeholder="Ej. Prof. Ana Pérez" autocomplete="off"><span class="hint">Queda escrito en el QR y se carga solo al escanearlo</span></label>
+      <p class="sub" id="qr-sub" style="margin:0">Imprimilo y pegalo en la puerta. Al escanearlo se abre en el celular el relevamiento de esta sala, con el docente, la fecha y la hora ya cargados.</p></div>
+    <label class="f" id="qr-doc-l">Docente<input id="qr-doc" placeholder="Ej. Prof. Ana Pérez" autocomplete="off"><span class="hint">Queda escrito en el QR y se carga solo al escanearlo</span></label>
     <div class="qr-card" id="qr-card"></div>
     <p class="small muted" id="qr-aviso" style="margin:0"></p>
     <div class="acts"><button class="btn ghost" type="submit" value="cerrar">Cerrar</button><button class="btn ghost" type="button" id="qr-png">Descargar imagen</button><button class="btn" type="button" id="qr-print">Imprimir</button></div>
@@ -1365,7 +1365,7 @@ function vOcup() {
   const ed = OC.editar != null ? (DB.hor || []).find(c => c.fila === OC.editar) || {} : (OC.pre || {});
   const diasSel = OC.editar != null ? [diaIdx(ed.dia)] : (ed.dias || [OC.dia]);
   return `<div class="head"><div><div class="eyebrow">${ico('calendario')} Horarios</div><h2>Ocupación de las salas</h2><p class="sub">Qué grupo usa cada sala y cuándo queda libre para trabajar.</p></div>
-    <div class="tools"><button class="btn sm" type="button" id="oc-imp">${ico('excel')} Importar Excel</button><button class="btn ghost sm" type="button" id="oc-csv">${ico('descargar')} Descargar</button><button class="btn ghost sm" type="button" id="oc-print">${ico('imprimir')} Imprimir</button></div></div>
+    <div class="tools"><button class="btn sm" type="button" id="oc-imp">${ico('excel')} Importar Excel</button><button class="btn ghost sm" type="button" id="oc-csv">${ico('descargar')} Descargar</button><button class="btn ghost sm" type="button" id="oc-print">${ico('imprimir')} Imprimir</button>${OC.sala ? `<button class="btn ghost sm" type="button" id="oc-qr">${ico('qr')} QR de ${esc(OC.sala)}</button><button class="btn ghost sm" type="button" id="oc-qr-todas">${ico('qr')} QR de todas las salas</button>` : ''}</div></div>
   <div class="panel row" style="align-items:end"><label class="f">Escuela<select id="oc-esc">${optEsc(OC.escuela)}</select></label><label class="f">Sala<select id="oc-sala">${optSala(OC.escuela, OC.sala)}</select></label>
     <label class="f">El centro abre<input type="time" id="oc-desde" value="${j.desde}"><span class="hint">Los huecos se cuentan desde acá</span></label><label class="f">Y cierra<input type="time" id="oc-hasta" value="${j.hasta}"><span class="hint">…hasta acá</span></label></div>
   <section style="margin-top:20px"><div class="eyebrow" style="margin-bottom:10px">Ahora · ${hoyI < 0 ? 'Domingo' : DIAS_S[hoyI]} ${ahora()}</div>
@@ -1407,6 +1407,8 @@ function bindOcup() {
     if (t.closest('#oc-cancel')) { OC.editar = null; OC.pre = null; OC.forzar = false; return render(); }
     if (t.closest('#oc-del')) { const c = (DB.hor || []).find(x => x.fila === OC.editar); if (!c) return; const b = t.closest('button'); b.disabled = true; try { DB = await call('borrarHorario', c.fila); toast(`Clase de ${c.grupo || 'la sala'} quitada`); OC.editar = null; render(); } catch (err) { toast('No se pudo quitar: ' + (err.message || err)); b.disabled = false; } return; }
     if (t.closest('#oc-imp')) return abrirImportar();
+    if (t.closest('#oc-qr')) return mostrarQRHorario(false);
+    if (t.closest('#oc-qr-todas')) return mostrarQRHorario(true);
     const todas = () => (DB.hor || []).filter(c => c.escuela === OC.escuela).sort((a, b) => a.sala.localeCompare(b.sala) || diaIdx(a.dia) - diaIdx(b.dia) || aMin(a.inicio) - aMin(b.inicio));
     if (t.closest('#oc-csv')) { const l = todas(); descargar(`Horarios ${OC.escuela}.csv`.replace(/[\\/:*?"<>|]/g, ''), csv([['Sala', 'Día', 'Inicio', 'Fin', 'Grupo', 'Docente', 'Materia', 'Observación'], ...l.map(c => [c.sala, c.dia, c.inicio, c.fin, c.grupo, c.docente, c.materia, c.obs])]), 'text/csv;charset=utf-8'); return; }
     if (t.closest('#oc-print')) {
@@ -1708,9 +1710,46 @@ function enlaceSala(s, docente) {
   return u;
 }
 let QR_ACTUAL = null;
+const QR_SUB = $('qr-sub').textContent;
+function textosQR(titulo, sub, conDocente) { $('qr-t').textContent = titulo; $('qr-sub').textContent = sub; $('qr-doc-l').style.display = conDocente ? '' : 'none'; }
+
+/* ---------- QR DE HORARIOS (una sala o todas las de la escuela) ----------
+   El horario va escrito dentro del enlace, después del #: el que lo escanea ve los horarios sin conectarse a la
+   planilla, así que se puede pegar en la puerta. No lleva la URL /exec. Lo lee horario/index.html.
+   Formato: #h= base64url(JSON [escuela, fecha, abre, cierra, salas, textos]) y por cada sala .clases, de 15
+   caracteres cada una: día (1), inicio (3) y fin (3) en minutos, y grupo, docente, materia y observación (2 c/u,
+   posición en textos, 0 = vacío), todo en base 36. */
+function enlaceHorario(salas, campos) {
+  const b = baseImprimibles().replace(/imprimibles\/$/, 'horario/'), j = jornada(), textos = [''];
+  const n36 = (n, largo) => n.toString(36).padStart(largo, '0');
+  const ref = t => { t = String(t || '').trim(); let i = textos.indexOf(t); if (i < 0) i = textos.push(t) - 1; return n36(i, 2); };
+  const clases = salas.map(s => clasesSala(OC.escuela, s).map(c => diaIdx(c.dia) + n36(aMin(c.inicio), 3) + n36(aMin(c.fin), 3) + ['grupo', 'docente', 'materia', 'obs'].map(k => ref(campos.includes(k) ? c[k] : '')).join('')).join(''));
+  const bytes = new TextEncoder().encode(JSON.stringify([OC.escuela, hoy(), aMin(j.desde), aMin(j.hasta), salas, textos.slice(1)]));
+  return b + '#h=' + btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').split('/').join('_').replace(/=+$/, '') + clases.map(x => '.' + x).join('');
+}
+function mostrarQRHorario(todas) {
+  if (typeof qrcode === 'undefined') { toast('No se pudo cargar el generador de QR. Revisá la conexión.'); return; }
+  const salas = todas ? DB.salas.filter(x => x.escuela === OC.escuela).map(x => x.sala) : [OC.sala];
+  if (!salas.some(s => clasesSala(OC.escuela, s).length)) { toast(todas ? 'Todavía no hay horarios cargados en esta escuela' : `Todavía no hay horarios para ${OC.sala}`); return; }
+  // Con muchos datos el QR queda demasiado denso para el celular: se prueba con menos detalle hasta que se lea bien
+  let qr = null, url = '', saque = '';
+  for (const [campos, falta] of [[['grupo', 'docente', 'materia', 'obs'], ''], [['grupo', 'docente'], 'la materia ni la observación'], [['grupo'], 'el docente, la materia ni la observación']]) {
+    url = enlaceHorario(salas, campos); saque = falta; qr = null;
+    // Corrección «L»: menos cuadraditos y más grandes. Más de 113 por lado no se lee bien; si no entra, la librería da error.
+    try { const q = qrcode(0, 'L'); q.addData(url); q.make(); if (q.getModuleCount() <= 113) { qr = q; break; } } catch (e) { qr = null; }
+  }
+  if (!qr) { toast('Hay demasiadas clases para un solo QR. Generá uno por sala.'); return; }
+  const s = { escuela: OC.escuela, sala: todas ? 'Todas las salas' : OC.sala };
+  textosQR(todas ? 'QR con los horarios de todas las salas' : 'QR con los horarios de la sala', `Imprimilo y pegalo ${todas ? 'en la cartelera' : 'en la puerta'}. Al escanearlo se ve la semana de ${todas ? 'cada sala de la escuela' : 'esta sala'}, con los huecos libres.`, false);
+  QR_ACTUAL = { s, url, qr, cuando: `Horarios al ${fmtF(hoy())}`, docente: '', nombre: 'QR horarios', ancho: '12cm' };
+  tarjetaQR();
+  $('qr-aviso').textContent = 'No da acceso a tu planilla. Los horarios quedan escritos en el QR: si cambian, generalo de nuevo.' + (saque ? ` Para que se pueda leer, no incluye ${saque}.` : '');
+  $('qr').showModal();
+}
 function mostrarQR(s) {
   if (!s) return;
   if (typeof qrcode === 'undefined') { toast('No se pudo cargar el generador de QR. Revisá la conexión.'); return; }
+  textosQR('Código QR de la sala', QR_SUB, true);
   $('qr-doc').value = s.referente || '';
   pintarQR(s);
   $('qr-aviso').textContent = ONLINE ? (PAGINA_PUBLICA ? 'Se abre en el celular en la vista de la sala, conectada a esta planilla. Pegalo solo donde lo vean personas de confianza.' : 'Se abre en la app de la planilla.') : (API ? 'Este QR incluye la dirección de tu planilla: el celular que lo escanee queda conectado solo. Pegalo solo donde lo vean personas de confianza.' : 'Ojo: esta página está en vista previa. Conectá tu planilla para que el QR cargue datos reales.');
@@ -1720,6 +1759,10 @@ function pintarQR(s) {
   const docente = $('qr-doc').value.trim(), url = enlaceSala(s, docente), qr = qrcode(0, 'M'); qr.addData(url); qr.make();
   const cuando = `Generado el ${fmtF(hoy())} a las ${ahora()}`;
   QR_ACTUAL = { s, url, qr, cuando, docente };
+  tarjetaQR();
+}
+function tarjetaQR() {
+  const { s, qr, cuando, docente } = QR_ACTUAL;
   $('qr-card').innerHTML = `<img alt="Código QR de ${esc(s.sala)}" src="${qr.createDataURL(8, 2)}"><div class="esc">${esc(s.escuela)}</div><div class="sala">${esc(s.sala)}</div>${docente ? `<div class="esc">Docente: ${esc(docente)}</div>` : ''}<div class="cuando">${esc(cuando)}</div>`;
 }
 $('qr-doc').oninput = () => { if (QR_ACTUAL) pintarQR(QR_ACTUAL.s); };
@@ -1737,7 +1780,7 @@ function canvasQR() {
 }
 $('qr-png').onclick = () => {
   if (!QR_ACTUAL) return;
-  const nombre = ('QR ' + QR_ACTUAL.s.escuela + ' - ' + QR_ACTUAL.s.sala).replace(/[\\/:*?"<>|]/g, '') + '.png';
+  const nombre = ((QR_ACTUAL.nombre || 'QR') + ' ' + QR_ACTUAL.s.escuela + ' - ' + QR_ACTUAL.s.sala).replace(/[\\/:*?"<>|]/g, '') + '.png';
   canvasQR().toBlob(blob => {
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
@@ -1747,7 +1790,7 @@ $('qr-print').onclick = () => {
   if (!QR_ACTUAL) return;
   const img = canvasQR().toDataURL('image/png'), w = window.open('', '_blank');
   if (!w) { toast('El navegador bloqueó la ventana. Usá “Descargar imagen”.'); return; }
-  w.document.write(`<!doctype html><meta charset="utf-8"><title>QR ${esc(QR_ACTUAL.s.sala)}</title><style>body{margin:0;display:grid;place-items:center;min-height:100vh}img{width:9cm}</style><img src="${img}" onload="setTimeout(function(){print()},200)">`);
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>QR ${esc(QR_ACTUAL.s.sala)}</title><style>body{margin:0;display:grid;place-items:center;min-height:100vh}img{width:${QR_ACTUAL.ancho || '9cm'}}</style><img src="${img}" onload="setTimeout(function(){print()},200)">`);
   w.document.close();
 };
 // Al abrir el enlace de un QR: cargar la sala en Relevar con la fecha y hora de ese momento
@@ -1796,7 +1839,7 @@ function vAyuda() {
     ['Registrá el software', 'En <b>Aplicaciones</b> anotá los programas de cada sala, su versión y en qué equipos están.'],
     ['Mirá las fotos', 'En <b>Fotos</b> ves las fotos guardadas en tu Drive, por sala.'],
     ['Imprimí el material', 'En <b>Salas</b>, junto a cada sala: horarios, numeración de equipos y reglamento, con los datos de la sala ya cargados. En horarios podés arrastrar los bloques y elegir la paleta.'],
-    ['Mirá la ocupación', 'En <b>Ocupación</b> ves qué grupo está en cada sala ahora y la semana con los huecos libres. Tocá un hueco para anotar una clase.'],
+    ['Mirá la ocupación', 'En <b>Ocupación</b> ves qué grupo está en cada sala ahora y la semana con los huecos libres. Tocá un hueco para anotar una clase. <b>QR de la sala</b> y <b>QR de todas las salas</b> arman un código para pegar en la puerta o la cartelera.'],
     ['Importá los horarios', 'En <b>Ocupación</b>, <b>Importar Excel</b> carga los horarios desde una lista o una grilla; la app reconoce las columnas y avisa los choques.'],
     ['Elegí el estilo', 'Arriba, en <b>Estilo</b>: Original, Plano, Lino o Consola. Cambian los colores, no los datos.']];
   const manual = ONLINE ? (PAGINA_PUBLICA ? PAGINA_PUBLICA.replace(/app-web\/[^/]*$/, 'manual/manual.html') : '') : '../manual/manual.html';

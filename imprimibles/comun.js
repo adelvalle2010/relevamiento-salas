@@ -47,6 +47,7 @@
     palette: '<path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.7-.9 1.4-1.9-.3-1 .4-2.1 1.5-2.1H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/>',
     ext: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
     minus: '<path d="M5 12h14"/>',
+    panel: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
     pen: '<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',
     tasks: '<path d="m3 6 1.5 1.5L7.5 4.5M3 13l1.5 1.5L7.5 11.5M3 20h4"/><path d="M11 6h10M11 13h10M11 20h10"/>',
     sort: '<path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/>'
@@ -141,6 +142,7 @@
     return `<header class="bar"><div class="in">
       <a class="brand" href="index.html"><span class="mk">${icon('printer')}</span><span><small>Relevamiento de salas</small>Imprimibles de la sala</span></a>
       <nav class="tabs" aria-label="Imprimibles">${PAGINAS.map(([id, t, i]) => `<a href="${id}.html"${id === actual ? ' aria-current="page"' : ''}>${icon(i)}${t}</a>`).join('')}</nav>
+      <button class="btn ver-panel" type="button" id="ver-panel" aria-controls="panel"></button>
       <button class="tema" type="button" id="tema" title="${temaInfo()[1]}" aria-label="${temaInfo()[1]}">${icon(temaInfo()[0])}</button>
       <button class="btn pri" type="button" id="imprimir">${icon('printer')}Imprimir</button>
     </div></header>`;
@@ -223,12 +225,27 @@
       const b = e.currentTarget, [ic, t] = temaInfo(); b.innerHTML = icon(ic); b.title = t; b.setAttribute('aria-label', t); aviso(t + '.');
     });
     zoomBarra();
+    botonPanel();
     if (q.toString()) guardar();
     salasDePlanilla();
   }
 
   // Zoom de la vista previa (la impresión siempre sale al 100 %)
-  let Z = null;
+  let Z = null, ajustarZoom = () => {};
+  // Ocultar el panel deja solo la hoja; el navegador recuerda la elección
+  function botonPanel() {
+    const PK = 'relev.imp.panel', b = $('#ver-panel');
+    let oculto = false;
+    try { oculto = localStorage.getItem(PK) === 'oculto'; } catch (e) {}
+    const poner = () => {
+      document.body.classList.toggle('sin-panel', oculto);
+      b.innerHTML = icon('panel') + (oculto ? 'Mostrar panel' : 'Ocultar panel');
+      b.setAttribute('aria-expanded', !oculto);
+      ajustarZoom();
+    };
+    b.addEventListener('click', () => { oculto = !oculto; try { localStorage.setItem(PK, oculto ? 'oculto' : 'visible'); } catch (e) {} poner(); });
+    poner();
+  }
   function zoomBarra() {
     const pv = $('#hojas'); if (!pv) return;
     const el = document.createElement('div'); el.className = 'zoom'; el.setAttribute('role', 'toolbar'); el.setAttribute('aria-label', 'Zoom de la vista previa');
@@ -237,7 +254,8 @@
     const ajustar = () => { const w = pv.clientWidth - 32; return Math.max(.3, Math.min(1.5, w / (210 * 96 / 25.4))); };
     const poner = (z) => { Z = Math.round(z * 100) / 100; pv.style.setProperty('--z', Z); el.querySelector('output').textContent = Math.round(Z * 100) + ' %'; };
     el.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.z; poner(k === 'fit' ? ajustar() : Math.max(.3, Math.min(2, (Z || 1) + (k === '+' ? .1 : -.1)))); });
-    poner(Math.min(1, ajustar()));
+    ajustarZoom = () => poner(Math.min(1, ajustar()));
+    ajustarZoom();
   }
 
   // Arrastrar y soltar con el mouse o con el dedo (Pointer Events).
