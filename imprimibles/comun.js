@@ -144,7 +144,7 @@
   ];
   function barra(actual) {
     return `<header class="bar"><div class="in">
-      <a class="brand" href="index.html"><span class="mk">${icon('printer')}</span><span><small>Relevamiento de salas</small>Imprimibles de la sala</span></a>
+      <a class="brand" href="../index.html"><span class="mk">${icon('printer')}</span><span><small>← Volver a la portada</small>Imprimibles de la sala</span></a>
       <nav class="tabs" aria-label="Imprimibles">${PAGINAS.map(([id, t, i]) => `<a href="${id}.html"${id === actual ? ' aria-current="page"' : ''}>${icon(i)}${t}</a>`).join('')}</nav>
       <button class="btn ver-panel" type="button" id="ver-panel" aria-controls="panel"></button>
       <button class="tema" type="button" id="tema" title="${temaInfo()[1]}" aria-label="${temaInfo()[1]}">${icon(temaInfo()[0])}</button>

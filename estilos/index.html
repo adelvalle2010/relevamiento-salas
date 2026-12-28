@@ -15,6 +15,7 @@ a{color:inherit}
 header{padding:40px clamp(16px,3vw,48px) 28px;border-bottom:1px solid var(--l);display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;align-items:end}
 h1{margin:0;font-weight:600;font-size:clamp(28px,3vw,40px);letter-spacing:-.02em}
 header p{margin:0;color:var(--m);max-width:56ch}
+.volver{display:inline-block;padding:6px 0 10px;font-weight:600;text-decoration:none}.volver:hover{text-decoration:underline;text-underline-offset:4px}
 .vista{display:flex;gap:6px}
 .vista button{appearance:none;font:inherit;font-size:14px;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--l);background:none;color:var(--m);cursor:pointer}
 .vista button[aria-pressed=true]{border-color:var(--t);color:var(--t)}
@@ -35,7 +36,7 @@ article p{margin:0;color:var(--m);font-size:15px;max-width:52ch}
 </head>
 <body>
 <header>
-  <div><h1>Tres versiones de la portada</h1><p>Ninguna usa capturas de la app: las imágenes son dibujos propios que se mueven y se pueden tocar. Las tres quedan publicadas: arriba de cada página hay un selector para pasar de una a otra, y cada navegador recuerda la última elegida.</p></div>
+  <div><a class="volver" href="../index.html">← Volver a la portada</a><h1>Tres versiones de la portada</h1><p>Ninguna usa capturas de la app: las imágenes son dibujos propios que se mueven y se pueden tocar. Las tres quedan publicadas: arriba de cada página hay un selector para pasar de una a otra, y cada navegador recuerda la última elegida.</p></div>
   <div class="vista" role="group" aria-label="Tamaño de la vista previa"><button type="button" aria-pressed="true" data-v="pc">Computadora</button><button type="button" aria-pressed="false" data-v="cel">Celular</button></div>
 </header>
 <main>
