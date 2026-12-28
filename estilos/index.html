@@ -40,10 +40,10 @@ article p{margin:0;color:var(--m);font-size:15px;max-width:52ch}
 </header>
 <main>
   <article>
-    <a class="marco" href="../index.html?estilo=lino" aria-label="Abrir la versión 1"><iframe src="../index.html?estilo=lino" title="Vista previa de la versión 1" loading="lazy" tabindex="-1"></iframe></a>
-    <div class="tit"><b>1 · Lino</b><span>Claro y cálido · oliva y mostaza</span></div>
-    <p>Del banco de estilos: lino, oliva y mostaza, títulos altos en mayúscula. La sala es una colcha de 20 parches cosidos; tocás uno para marcarle una falla.</p>
-    <a class="ir" href="../index.html?estilo=lino">Ver la 1 →</a>
+    <a class="marco" href="../index.html?estilo=nocturno" aria-label="Abrir la versión 1"><iframe src="../index.html?estilo=nocturno" title="Vista previa de la versión 1" loading="lazy" tabindex="-1"></iframe></a>
+    <div class="tit"><b>1 · Nocturno</b><span>Negro de galería · serif grande</span></div>
+    <p>Fondo casi negro, títulos con serif editorial y etiquetas en pastillas. La sala son 20 equipos de porcelana con pantallas cian; tocás uno para marcarle una falla.</p>
+    <a class="ir" href="../index.html?estilo=nocturno">Ver la 1 →</a>
   </article>
   <article>
     <a class="marco" href="plano.html" aria-label="Abrir la versión 2"><iframe src="plano.html" title="Vista previa de la versión 2" loading="lazy" tabindex="-1"></iframe></a>
@@ -65,7 +65,7 @@ article p{margin:0;color:var(--m);font-size:15px;max-width:52ch}
   document.querySelectorAll('.vista button').forEach(function(b){b.onclick=function(){document.body.classList.toggle('cel',b.dataset.v==='cel');
     document.querySelectorAll('.vista button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});ajustar()}});
   addEventListener('resize',ajustar);ajustar();
-  document.querySelectorAll('a.ir,a.marco').forEach(function(a){a.addEventListener('click',function(){var h=a.getAttribute('href');try{localStorage.setItem('relev.portada',/plano/.test(h)?'plano':/consola/.test(h)?'consola':'lino')}catch(e){}})});
+  document.querySelectorAll('a.ir,a.marco').forEach(function(a){a.addEventListener('click',function(){var h=a.getAttribute('href');try{localStorage.setItem('relev.portada',/plano/.test(h)?'plano':/consola/.test(h)?'consola':'nocturno')}catch(e){}})});
 })();
 </script>
 </body>
