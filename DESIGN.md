@@ -28,19 +28,21 @@ Reglas de diseño de este repo, salidas de correcciones del autor. Antes de crea
   Por qué: el usuario rechazó las capturas («no me gustan para nada», 3 dic 2026) y antes el
   rediseño índigo/turquesa (PR #14).
 - **Tres versiones publicadas** (3 dic 2026; Taller y Señal reemplazadas el 4 dic 2026 por elección del usuario):
-  1 Lino (`index.html`, ficha *Fabric Texture* del banco de estilos del autor: lino `#e5dfd3`, oliva `#333f26`,
-  mostaza `#e2891e`, Anton en mayúscula + Nunito; la sala es una colcha de 20 parches), 2 Plano
+  1 Nocturno (`index.html`, reemplazó a Lino el 28 dic 2026 con el DESIGN.md «AWE» que pasó el autor: fondo `#010101`,
+  paneles `#16191b`, pastillas `#1f1f23`, texto `#e0e0e0` y secundario `#828b8d`, filetes `#252525`; Cormorant Garamond 400
+  para títulos, Inter para texto, IBM Plex Mono 300 en mayúscula para etiquetas; sin sombras ni botones llenos de color;
+  el cian va solo dentro del dibujo; la sala son 20 equipos de porcelana con ojos), 2 Plano
   (`estilos/plano.html`, papel y tinta con lapicera roja) y 3 Consola (`estilos/consola.html`, ficha
   *Dark Dev Guide*: `#191a23`, tarjetas `#22232f`, un solo acento ámbar `#f2a154`, verde `#7bd88f` para lo que
   anda, Inter + JetBrains Mono; la sala es una terminal que releva línea por línea). Arriba de cada una, en la
-  barra, hay un selector «1 Lino · 2 Plano · 3 Consola» con el activo marcado ✓; el navegador recuerda el elegido
-  (`localStorage relev.portada`) y `index.html` abre ese, salvo con `?estilo=lino`. Los valores viejos
-  `taller` y `senal` se pasan solos a `lino` y `consola`; `estilos/senal.html` redirige a Consola.
+  barra, hay un selector «1 Nocturno · 2 Plano · 3 Consola» con el activo marcado ✓; el navegador recuerda el elegido
+  (`localStorage relev.portada`) y `index.html` abre ese, salvo con `?estilo=nocturno`. Los valores viejos
+  `taller` y `lino` se pasan solos a `nocturno`, y `senal` a `consola`; `estilos/senal.html` redirige a Consola.
   Comparador en `estilos/index.html`. Un cambio de contenido de la portada va en las tres.
-- Lino y Consola comparten la estructura en `estilos/portada-base.css` (cada página pone sus colores y
+- Nocturno y Consola comparten la estructura en `estilos/portada-base.css` (cada página pone sus colores y
   letras en `:root`). Movimiento, gráficas y menú comunes en `estilos/portada.js` (subir `?v=` al cambiarlos).
   Los imprimibles siguen con su estilo propio.
-- No volver a Taller (ORYZO) ni a Señal sin preguntar: el usuario los reemplazó.
+- No volver a Taller (ORYZO) ni a Señal ni a Lino sin preguntar: el usuario los reemplazó.
 - **Menú ampliado** (4 dic 2026): botón «Menú» al final de la barra en las tres portadas, armado por
   `estilos/portada.js`. Abre un panel con «En esta página» (secciones con `id` y `data-menu`), «La app»
   (cada pestaña, enlazada con `app-web/Index.html#pestaña`) y «Recursos». Una pestaña nueva de la app se
@@ -50,10 +52,12 @@ Reglas de diseño de este repo, salidas de correcciones del autor. Antes de crea
 ## App (diciembre 2026)
 
 - La app (`app-web/Index.html`) tiene cuatro estilos: Original (el verde azulado de siempre, por
-  defecto), Plano, Lino y Consola (Taller y Señal se reemplazaron el 4 dic 2026). Selector «Estilo» arriba,
+  defecto), Plano, Nocturno y Consola. Selector «Estilo» arriba,
   con el activo marcado ✓. Comparte la clave `localStorage relev.portada` con la portada.
-- Los estilos solo cambian variables (`:root[data-tema=plano|lino|consola]`). Un color nuevo en la app
+- Los estilos solo cambian variables (`:root[data-tema=plano|nocturno|consola]`). Un color nuevo en la app
   va como variable con valor en los cuatro estilos, nunca fijo en una regla.
+- En Nocturno los estados (anda, regular, falla) llevan tonos casi sin saturar: su DESIGN.md no usa colores de
+  estado, pero la app necesita distinguirlos de un vistazo.
 
 ## Apps Script (HtmlService)
 
